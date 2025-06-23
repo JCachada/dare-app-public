@@ -1,7 +1,7 @@
 // ABOUTME: Unit tests for health controller
 // ABOUTME: Ensures health endpoint returns correct response
 import { Test, TestingModule } from '@nestjs/testing';
-import { HealthController } from './health.controller';
+import { HealthController } from '../../src/health/health.controller';
 
 describe('HealthController', () => {
   let controller: HealthController;
