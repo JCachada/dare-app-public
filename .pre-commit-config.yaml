@@ -1,0 +1,68 @@
+# .pre-commit-config.yaml
+repos:
+  # Basic hygiene: trailing whitespace, EOF fixer, YAML sanity, big files
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+
+  # JSON, Markdown, YAML formatting via Prettier
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v3.0.0
+    hooks:
+      - id: prettier
+        name: prettier (js/ts/json/md/yml)
+        additional_dependencies: [prettier@3.0.0]
+        files: \.(js|jsx|ts|tsx|json|md|markdown|yml|yaml)$
+
+  # ESLint for TypeScript & JavaScript
+  - repo: https://github.com/pre-commit/mirrors-eslint
+    rev: v8.39.0
+    hooks:
+      - id: eslint
+        name: eslint (js/ts)
+        entry: eslint --max-warnings=0
+        language: node
+        types: [javascript, typescript]
+        files: \.(js|jsx|ts|tsx)$
+
+  # ktlint for Kotlin formatting
+  - repo: https://github.com/pinterest/ktlint
+    rev: v0.48.2
+    hooks:
+      - id: ktlint
+        name: ktlint (Kotlin formatter & linter)
+        files: \.kt$
+
+  # detekt for deeper Kotlin static analysis
+  - repo: https://github.com/detekt/detekt
+    rev: v1.22.0
+    hooks:
+      - id: detekt
+        name: detekt (Kotlin code smell detector)
+        entry: detekt --input buildSrc,app,backend/src,shared
+        language: system
+
+  # Shell script linting
+  - repo: https://github.com/pre-commit/mirrors-shellcheck
+    rev: v0.8.0
+    hooks:
+      - id: shellcheck
+        files: \.(sh|bash)$
+
+  # Dockerfile linting
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.12.0
+    hooks:
+      - id: hadolint
+        files: (?i)Dockerfile$
+
+  # Markdown style checks
+  - repo: https://github.com/markdownlint/markdownlint
+    rev: v0.32.1
+    hooks:
+      - id: markdownlint
+        files: \.(md|markdown)$
