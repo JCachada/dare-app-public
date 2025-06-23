@@ -31,41 +31,41 @@ An Android application for two users to engage in a structured dare-based intera
 
 - `Dare`
 
-  - id, session\_id, title, conditions, points, state (`PROPOSED`, `ACTIVE`, `COMPLETED`, `REJECTED`)
-  - proposer\_device\_id (if proposed)
+  - id, session_id, title, conditions, points, state (`PROPOSED`, `ACTIVE`, `COMPLETED`, `REJECTED`)
+  - proposer_device_id (if proposed)
   - comments (optional)
 
 - `Prize`
 
-  - id, session\_id, name, cost, state (`AVAILABLE`, `REDEEMED`, `PROPOSED`, `REJECTED`)
-  - proposer\_device\_id (if proposed)
+  - id, session_id, name, cost, state (`AVAILABLE`, `REDEEMED`, `PROPOSED`, `REJECTED`)
+  - proposer_device_id (if proposed)
   - comments (optional)
 
 - `Session`
 
-  - id (UUID), created\_at
-  - darer\_friendly\_name, dare\_doer\_friendly\_name
-  - created\_by\_device\_id
+  - id (UUID), created_at
+  - darer_friendly_name, dare_doer_friendly_name
+  - created_by_device_id
 
 - `Device`
 
-  - id (UUID), session\_id, role, friendly\_name, last\_seen\_at
+  - id (UUID), session_id, role, friendly_name, last_seen_at
 
 - `Points`
 
-  - session\_id, current\_total (numeric counter)
+  - session_id, current_total (numeric counter)
 
 - `Notification`
 
-  - id, session\_id, message, created\_at, read\_by\_device\_id (nullable)
+  - id, session_id, message, created_at, read_by_device_id (nullable)
 
 - `NotificationPreference`
 
-  - device\_id, event\_type, push\_enabled (boolean)
+  - device_id, event_type, push_enabled (boolean)
 
 - `AuditLog`
 
-  - id, session\_id, timestamp, event\_type, device\_id, entity\_type, entity\_id, metadata
+  - id, session_id, timestamp, event_type, device_id, entity_type, entity_id, metadata
 
 ---
 
@@ -75,7 +75,7 @@ An Android application for two users to engage in a structured dare-based intera
 
 - Real-time: Pull-based on screen open, using query params (e.g. `GET /dares?state=active&session_id=...`).
 - Minimal payloads to reduce DB costs.
-- Actions must include device\_id for traceability.
+- Actions must include device_id for traceability.
 
 ### API (minimal sample)
 
@@ -171,4 +171,3 @@ POST /notification_preferences
 ## Conclusion
 
 This document defines the initial MVP for the Dare App in full detail. The next step is implementation of backend endpoints, local storage scaffolding, and UI/UX according to these rules. Ask for modular exports or further breakdowns if needed.
-

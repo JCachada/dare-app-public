@@ -12,7 +12,7 @@
 | ------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | **Backend**         | **TypeScript + NestJS, PostgreSQL**                             | Strong typing, modular DI, WebSocket support; SQL schemas map directly to entities |
 | **Realtime / Sync** | WebSocket gateway + REST                                        | Low‑latency push with simple pull‑on‑open fallback                                 |
-| **Auth / Identity** | Anonymous UUID per device + session UUID pairing                | Mirrors *Device* and *Session* entities                                            |
+| **Auth / Identity** | Anonymous UUID per device + session UUID pairing                | Mirrors _Device_ and _Session_ entities                                            |
 | **CI/CD**           | GitHub Actions → Play Console + Fly.io                          | Automates tests, migrations, container deploy                                      |
 | **Testing**         | JUnit 5 (Android); Jest & Supertest (backend); Playwright (E2E) | Full pyramid coverage                                                              |
 
@@ -30,7 +30,7 @@ NestJS API Gateway  ──┬── Business Services  ──┬── Postgr
 
 ### 1.3 Domain Model Mapping
 
-PostgreSQL tables map 1‑to‑1 with the spec’s entities (primary keys are `UUID`).  Triggers write to an **AuditLog** table and Kafka topic for analytics.
+PostgreSQL tables map 1‑to‑1 with the spec’s entities (primary keys are `UUID`). Triggers write to an **AuditLog** table and Kafka topic for analytics.
 
 ### 1.4 API Surface (v1)
 
@@ -95,7 +95,7 @@ OpenTelemetry traces, structured JSON logs, Prometheus metrics (requests, errors
 7) Reset pairing flow with confirmation.
 8) Integration test: two emulators join same session.
 
-*(Milestones 2‑6 follow with 6‑9 granular tasks each.)*
+_(Milestones 2‑6 follow with 6‑9 granular tasks each.)_
 
 ---
 
@@ -137,24 +137,24 @@ Context: Repo from Prompt 1. Database running via docker-compose.
 
 **Task:** Implement Session + Device pairing core.
 
-Backend steps  
-1. Add `sessions` and `devices` entities in `src/entities/`.  
-2. `Session` fields: id (uuid pk), createdAt, darerFriendlyName, dareDoerFriendlyName, createdByDeviceId.  
-3. `Device` fields: id (uuid pk), sessionId (fk), role (enum: DARER|DOER), friendlyName, lastSeenAt.  
-4. Write migrations.  
-5. POST `/sessions` – body: `{ role, friendlyName }`. Response: `{ sessionId, deviceId, role }`.  
-6. POST `/devices` – body: `{ sessionId, role, friendlyName }`. Must error 409 if session locked for that role.  
-7. Add unit & integration tests (Supertest) for: happy path, duplicate role, invalid session.  
+Backend steps
+1. Add `sessions` and `devices` entities in `src/entities/`.
+2. `Session` fields: id (uuid pk), createdAt, darerFriendlyName, dareDoerFriendlyName, createdByDeviceId.
+3. `Device` fields: id (uuid pk), sessionId (fk), role (enum: DARER|DOER), friendlyName, lastSeenAt.
+4. Write migrations.
+5. POST `/sessions` – body: `{ role, friendlyName }`. Response: `{ sessionId, deviceId, role }`.
+6. POST `/devices` – body: `{ sessionId, role, friendlyName }`. Must error 409 if session locked for that role.
+7. Add unit & integration tests (Supertest) for: happy path, duplicate role, invalid session.
 
-Mobile steps  
-8. Create `data/session/SessionApi.kt` Retrofit interface for above endpoints.  
-9. Build Compose “PickRoleScreen”: two buttons (Darer, Dare Doer). On click → calls `/sessions`; on success navigate to “PairingScreen” which shows QR with session UUID.  
-10. Use `androidx.camera` + MLKit barcode scanner to scan a QR and POST `/devices`.  
-11. Persist device & session IDs in `DataStore`.  
+Mobile steps
+8. Create `data/session/SessionApi.kt` Retrofit interface for above endpoints.
+9. Build Compose “PickRoleScreen”: two buttons (Darer, Dare Doer). On click → calls `/sessions`; on success navigate to “PairingScreen” which shows QR with session UUID.
+10. Use `androidx.camera` + MLKit barcode scanner to scan a QR and POST `/devices`.
+11. Persist device & session IDs in `DataStore`.
 
-Deliverables  
-* Updated entity code, migrations, controllers, tests, Compose screens.  
-* All new Kotlin & TS files must include unit tests.  
+Deliverables
+* Updated entity code, migrations, controllers, tests, Compose screens.
+* All new Kotlin & TS files must include unit tests.
 
 Return the full patch.
 ```
@@ -164,21 +164,21 @@ Return the full patch.
 ```text
 Implement Dare and Prize CRUD with permission rules.
 
-Backend  
-1. Entities `Dare`, `Prize` (see Dare App spec for fields & states).  
-2. State transition service enforcing valid moves + duplicate active dare check.  
-3. Endpoints:  
-   * POST /dares  (role = DOER propose, DARER create active)  
-   * PATCH /dares/:id (DARER can approve/reject/edit)  
-   * POST /prizes  
-   * PATCH /prizes/:id  
-   * GET lists with ?state & sessionId filters.  
+Backend
+1. Entities `Dare`, `Prize` (see Dare App spec for fields & states).
+2. State transition service enforcing valid moves + duplicate active dare check.
+3. Endpoints:
+   * POST /dares  (role = DOER propose, DARER create active)
+   * PATCH /dares/:id (DARER can approve/reject/edit)
+   * POST /prizes
+   * PATCH /prizes/:id
+   * GET lists with ?state & sessionId filters.
 4. Unit tests for transitions, validation, and limit caps (20 active, 5 proposed).
 
-Mobile  
-5. Domain models mirroring backend enums.  
-6. Compose screens: DareListScreen, DareDetailBottomSheet, AddDareDialog. Swipe-to-approve if role=Darer.  
-7. Repository pulls via `/dares?state=active&session_id=…` on screen open.  
+Mobile
+5. Domain models mirroring backend enums.
+6. Compose screens: DareListScreen, DareDetailBottomSheet, AddDareDialog. Swipe-to-approve if role=Darer.
+7. Repository pulls via `/dares?state=active&session_id=…` on screen open.
 
 Return only diff.
 ```
@@ -188,16 +188,16 @@ Return only diff.
 ```text
 Add Points ledger and AuditLog.
 
-Backend  
-1. Create entity `Points` (sessionId pk, currentTotal).  
-2. Endpoint POST `/points/award` – body: `{ sessionId, dareId, points }`. Only DARER can award when Dare.state == COMPLETED. Increment Points.currentTotal atomically.  
-3. Insert corresponding AuditLog event for every endpoint mutating state (generic `logEvent()` decorator).  
-4. Jest tests: concurrent award calls, audit entry presence.  
+Backend
+1. Create entity `Points` (sessionId pk, currentTotal).
+2. Endpoint POST `/points/award` – body: `{ sessionId, dareId, points }`. Only DARER can award when Dare.state == COMPLETED. Increment Points.currentTotal atomically.
+3. Insert corresponding AuditLog event for every endpoint mutating state (generic `logEvent()` decorator).
+4. Jest tests: concurrent award calls, audit entry presence.
 
-Mobile  
-5. Show total points in toolbar badge.  
-6. After Dare marked COMPLETE on Doer device, poll until state update then trigger snack “Awaiting approval…”.  
-7. Darer device shows dialog to set points and award.  
+Mobile
+5. Show total points in toolbar badge.
+6. After Dare marked COMPLETE on Doer device, poll until state update then trigger snack “Awaiting approval…”.
+7. Darer device shows dialog to set points and award.
 
 Return diff.
 ```
@@ -207,19 +207,19 @@ Return diff.
 ```text
 Goal: Realtime updates + notification center.
 
-Backend  
-1. NestJS Gateway at `/ws/:sessionId/:deviceId` emitting events `{ type, payload }`.  
-2. On DB entity change, publish event to channel.  
-3. Notifications entity + POST /notifications on each cross-role action.  
-4. Implement `/notifications` GET and mark-read endpoints.  
+Backend
+1. NestJS Gateway at `/ws/:sessionId/:deviceId` emitting events `{ type, payload }`.
+2. On DB entity change, publish event to channel.
+3. Notifications entity + POST /notifications on each cross-role action.
+4. Implement `/notifications` GET and mark-read endpoints.
 
-Mobile  
-5. Add WebSocket client (OkHttp) reconnecting with backoff.  
-6. Shared flow `SyncEvent`, reducers update Room cache.  
-7. Build NotificationCenterScreen with “Mark all as read”.  
+Mobile
+5. Add WebSocket client (OkHttp) reconnecting with backoff.
+6. Shared flow `SyncEvent`, reducers update Room cache.
+7. Build NotificationCenterScreen with “Mark all as read”.
 
-Tests  
-8. E2E Playwright: two headless emulators, propose-approve flows show live updates.  
+Tests
+8. E2E Playwright: two headless emulators, propose-approve flows show live updates.
 
 Return patch.
 ```
@@ -227,14 +227,14 @@ Return patch.
 ### Prompt 6 – Validation Rules, TTL Jobs & Error UX
 
 ```text
-Backend  
-1. Cron job (Nest Schedule) daily to hard-delete sessions inactive > 90 days and proposals rejected > 30 days.  
-2. Guards for limits (max 20 active dares / prizes).  
-3. Global ExceptionFilter mapping to error codes used by mobile.  
+Backend
+1. Cron job (Nest Schedule) daily to hard-delete sessions inactive > 90 days and proposals rejected > 30 days.
+2. Guards for limits (max 20 active dares / prizes).
+3. Global ExceptionFilter mapping to error codes used by mobile.
 
-Mobile  
-4. Error screens for: offline, invalid session, entity limit, unauthorized. Use Lottie animation for offline.  
-5. Add SettingsScreen with notification toggles persisted to `/notification_preferences`.  
+Mobile
+4. Error screens for: offline, invalid session, entity limit, unauthorized. Use Lottie animation for offline.
+5. Add SettingsScreen with notification toggles persisted to `/notification_preferences`.
 
 Return diff.
 ```
@@ -244,11 +244,11 @@ Return diff.
 ```text
 Tasks
 
-1. Implement sorting (creationDate, points, A-Z) & filtering (comments >0, points range, proposer) locally.  
-2. Empty state illustrations with Material Icons.  
-3. Replace placeholder assets with finalized Branding (provided in /assets).  
-4. Write Play Store listing scripts: fastlane supply metadata, screenshots via `ui-test-screenshot` rule.  
-5. Switch backend to Fly.io with `fly.toml`, GitHub Action deploy on tag pattern `v*.*.*`.  
+1. Implement sorting (creationDate, points, A-Z) & filtering (comments >0, points range, proposer) locally.
+2. Empty state illustrations with Material Icons.
+3. Replace placeholder assets with finalized Branding (provided in /assets).
+4. Write Play Store listing scripts: fastlane supply metadata, screenshots via `ui-test-screenshot` rule.
+5. Switch backend to Fly.io with `fly.toml`, GitHub Action deploy on tag pattern `v*.*.*`.
 6. Bump versionCode & versionName.
 
 Return diff and release notes template.
@@ -259,9 +259,9 @@ Return diff and release notes template.
 ```text
 Wire everything and harden.
 
-1. Add SmokeTest in Playwright spinning two web‑socket clients, completing a full dare cycle, asserting points and notifications.  
-2. Ensure Android instrumentation test seeds backend via new `/test/seed` endpoint.  
-3. Run `npm run test:e2e && ./gradlew connectedCheck` in CI.  
+1. Add SmokeTest in Playwright spinning two web‑socket clients, completing a full dare cycle, asserting points and notifications.
+2. Ensure Android instrumentation test seeds backend via new `/test/seed` endpoint.
+3. Run `npm run test:e2e && ./gradlew connectedCheck` in CI.
 4. Update README with architecture diagram (ASCII) and setup commands.
 
 Return patch and updated README section only.
@@ -274,4 +274,3 @@ Produce docs/ROADMAP.md outlining: offline‑first queue, multi‑Doer support, 
 
 Return new files only.
 ```
-
