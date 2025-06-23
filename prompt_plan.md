@@ -104,6 +104,20 @@ _(Milestones 2‑6 follow with 6‑9 granular tasks each.)_
 > Copy‑paste each fenced block into a code‑gen model (e.g. GPT‑4o‑coder).\
 > Every later prompt builds strictly on artefacts from earlier ones.
 
+### Implementation Status
+
+- ✅ **Prompt 1** – Initialise Monorepo & CI - **COMPLETED**
+- ✅ **Prompt 2** – Session & Device Schema + API - **COMPLETED**
+- ⏳ **Prompt 3** – Dares & Prizes Models - _Pending_
+- ⏳ **Prompt 4** – Points, AuditLog & Award Flow - _Pending_
+- ⏳ **Prompt 5** – WebSocket Sync & In‑App Notifications - _Pending_
+- ⏳ **Prompt 6** – Validation Rules, TTL Jobs & Error UX - _Pending_
+- ⏳ **Prompt 7** – Final Polish & Store Release - _Pending_
+- ⏳ **Prompt 8** – Cross‑Module Wiring & Regression Suite - _Pending_
+- ⏳ **Prompt 9** – Post‑MVP Maintenance Blueprint - _Pending_
+
+---
+
 ### Prompt 1 – Initialise Monorepo & CI
 
 ```text
