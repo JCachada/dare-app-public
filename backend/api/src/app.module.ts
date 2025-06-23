@@ -3,6 +3,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { HealthController } from './health/health.controller';
+import { SessionsModule } from './sessions/sessions.module';
+import { Session } from './entities/session.entity';
+import { Device } from './entities/device.entity';
 
 @Module({
   imports: [
@@ -13,10 +16,11 @@ import { HealthController } from './health/health.controller';
       username: process.env.DB_USERNAME || 'postgres',
       password: process.env.DB_PASSWORD || 'postgres',
       database: process.env.DB_NAME || 'dare_app',
-      entities: [__dirname + '/entities/*.entity{.ts,.js}'],
+      entities: [Session, Device],
       synchronize: process.env.NODE_ENV !== 'production',
       logging: process.env.NODE_ENV === 'development',
     }),
+    SessionsModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],
