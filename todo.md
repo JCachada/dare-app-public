@@ -1,170 +1,140 @@
-# ✅ Dare App - TODO Checklist
+# Dare App MVP — TODO Checklist
 
-This checklist tracks the full implementation of the Dare App MVP across all milestones (A–P), including setup, backend, mobile, testing, and release tasks.
+## 0 · Project Kick-off
+- [x] Create private Git repository (`android`, `backend`, `docs` folders)
+- [x] Copy this `todo.md` into `/docs`
+- [ ] Add licence + code-of-conduct
+- [ ] Set up issue templates (bug / feature / chore)
+- [x] Enable branch protection & PR reviews
 
----
+## 1 · Dev Environment
+- [ ] Pick **backend stack** (e.g. Kotlin + Ktor, Node + Express, or Firebase Functions)
+- [ ] Pick **DB** (PostgreSQL / Supabase / Firestore)
+- [ ] Install Android Studio Hedgehog 🐛
+- [ ] Define shared environment variables schema (`.env.example`)
+- [ ] Configure linting + formatting (KTlint / ESLint / Prettier)
+- [ ] Set up CI (GitHub Actions) to run unit tests + Android lint on every PR
 
-## 📁 Milestone A: Repo & CI Setup
+## 2 · Data Model & Database
+- [ ] Translate spec entities into SQL / NoSQL schema  
+    - [ ] `Session`
+    - [ ] `Device`
+    - [ ] `Dare`
+    - [ ] `Prize`
+    - [ ] `Points`
+    - [ ] `Notification`
+    - [ ] `NotificationPreference`
+    - [ ] `AuditLog`
+- [ ] Add indexes on `{session_id, state}`, `{device_id}`, TTL fields
+- [ ] Write migrations / seed scripts
+- [ ] Automate **3 month inactivity cleanup** job (cron or DB TTL)
 
-- [ ] A1: Initialize Git repo with `.gitignore`, README, and empty CI config
-- [ ] A2: Create root `package.json` with Yarn workspaces for `backend` and `mobile`
-- [ ] A2: Setup basic `package.json` in `backend` and `mobile` with `lint`, `test`, `start` scripts
-- [ ] A3: Install ESLint in both workspaces with shared config (semicolon, 2-space indent)
-- [ ] A3: Add `lint` job to CI to run on push
-- [ ] A4: Install and configure Jest for both `backend` and `mobile`
-- [ ] A4: Create sample sanity tests in each package
-- [ ] A4: Add tests to CI workflow
-- [ ] A5: Finalize `.github/workflows/ci.yml` with matrix jobs:
-  - [ ] `lint-backend`
-  - [ ] `lint-mobile`
-  - [ ] `test-backend`
-  - [ ] `test-mobile`
+## 3 · API Layer & Sync
+- [ ] Design REST surface exactly as spec (CRUD + query params)
+- [ ] Enforce role-based permissions middleware
+- [ ] Require `device_id` on every mutating call
+- [ ] Implement pagination + minimal/selective fields
+- [ ] Handle optimistic concurrency (ETag or updated_at checks)
+- [ ] Unit-test each endpoint, happy + failure paths
+- [ ] Draft OpenAPI / Swagger docs
 
----
+## 4 · Session & Pairing Flow
+- [ ] **Darer** flow: create session ➜ show QR/UUID
+- [ ] **Dare Doer** flow: scan/enter UUID ➜ POST `/devices`
+- [ ] Lock roles after pairing
+- [ ] Support multiple devices per role
+- [ ] Implement **reset session** (keeps data, unbinds devices)
+- [ ] Store `friendly_name` locally; patch to server
 
-## 🗄️ Milestone B: DB & Models
+## 5 · Dares & Prizes
+- [ ] Create dare **proposal** screen (Doer)
+- [ ] Darer can **approve / reject / edit**
+- [ ] Enforce max 20 active + max 5 proposed limits
+- [ ] Duplicate detection on ACTIVE dares (title + conditions)
+- [ ] Similar flow for prizes (including cost field)
+- [ ] TTL auto-delete rejected proposals > 30 days
 
-- [ ] B1: Create migrations for `Session` and `Device` tables
-- [ ] B1: Write test to create and read Session and Device
-- [ ] B2: Define `Session` and `Device` ORM entities
-- [ ] B2: Add service functions `createSession()` and `addDeviceToSession()`
-- [ ] B2: Write unit tests for service functions
-- [ ] B3: Implement TTL cleanup job (delete sessions inactive > 3 months)
-- [ ] B3: Test cascade delete for Devices
-- [ ] B4: Create migrations and models for `Dare` and `Prize`
-- [ ] B4: Validate migration and ORM functionality
-- [ ] B5: Write tests for valid and invalid Dare state transitions
-- [ ] B6: Create `Points` and `Notification` migrations/models
-- [ ] B6: Validate ORM operations on both
-- [ ] B7: Implement `awardPoints` service:
-  - [ ] Persist Points
-  - [ ] Update `points_balance`
-  - [ ] Emit Notification
-- [ ] B7: Write unit tests for `awardPoints`
-- [ ] B8: Create `AuditLog` migration and model
-- [ ] B8: Add audit logging to key flows: session, dare, prize, points
-- [ ] B8: Write tests that validate correct audit entries
+## 6 · Points System
+- [ ] Endpoint `POST /points/award`
+- [ ] Increment `current_total`
+- [ ] Display running total on both apps
+- [ ] Edge cases: negative points, large numbers
 
----
+## 7 · Notifications
+- [ ] Model creation in DB
+- [ ] Generate notifications for every cross-role action
+- [ ] Push toggle stored in `NotificationPreference`
+- [ ] Implement in-app **Notification Center**  
+    - [ ] Mark one as read  
+    - [ ] Mark all as read
+- [ ] Integrate FCM for push (Android)
 
-## 🔗 Milestone C: Session Pairing API
+## 8 · Android App (Shared Basics)
+- [ ] Set up multi-module Gradle (core, ui-darer, ui-doer, data)
+- [ ] Implement local cache + pull-on-open sync strategy
+- [ ] Nice empty states (illustrations + messages)
+- [ ] Global offline blocker with retry
+- [ ] Error banners for validation / auth / limits
+- [ ] Settings screen (session ID, names, push toggles)
 
-- [ ] C1: Implement `POST /sessions` and `POST /sessions/:id/devices`
-- [ ] C1: Return deviceId, QR payload
-- [ ] C1: Write API tests
-- [ ] C2: Implement `DELETE /sessions/:id/devices/:deviceId`
-- [ ] C2: Implement `GET /sessions/:id/devices`
-- [ ] C2: Test device removal and list filtering
-- [ ] C3: Implement session TTL check (404 if expired)
-- [ ] C3: Update `last_seen_at` on device access
-- [ ] C4: Add WebSocket support at `/ws/:sessionId`
-- [ ] C4: Broadcast CRUD events
-- [ ] C4: Write WebSocket tests
-- [ ] C5: Generate OpenAPI documentation for session/device endpoints
-- [ ] C5: Validate with Swagger UI
+### 8.1 Darer UI
+- [ ] Home list: Proposed Dares, Active Dares, Proposed Prizes
+- [ ] Approve/reject/edit dialogs
+- [ ] Award points & mark dare as completed
 
----
+### 8.2 Dare Doer UI
+- [ ] Home list: Active Dares, Available Prizes, Points
+- [ ] Submit dare as done
+- [ ] Redeem prize (cost deduction)
 
-## 🎯 Milestone D: Dare CRUD
+## 9 · Validation & Limits
+- [ ] Client-side checks mirror server limits
+- [ ] Block creation when limits exceeded, show toast
+- [ ] Confirm dialogs on delete / reset
 
-- [ ] D1: Implement `POST /sessions/:id/dares` and `GET /sessions/:id/dares`
-- [ ] D2: Add `PUT /sessions/:id/dares/:dareId` (only if PROPOSED)
-- [ ] D2: Add `DELETE /sessions/:id/dares/:dareId` (only if PROPOSED)
-- [ ] D3: Add `POST /.../activate` and `/complete` endpoints
-- [ ] D4: Enforce role-based access (Darer vs Doer)
-- [ ] D5: Log audit trail entries for each Dare action
+## 10 · Testing Suite
+### 10.1 Backend Unit Tests
+- [ ] State-transition rules (Dare + Prize)
+- [ ] Points awarding
+- [ ] Permissions guard
 
----
+### 10.2 Integration Tests
+- [ ] Pairing end-to-end with two simulated devices
+- [ ] Notification creation & read flow
+- [ ] Multi-device sync for same role
 
-## 🎁 Milestone E: Prize CRUD
+### 10.3 Android Tests
+- [ ] ViewModel unit tests
+- [ ] Espresso UI tests (pairing, create dare, approve, complete)
 
-- [ ] E1: Implement `POST /sessions/:id/prizes` and `GET /sessions/:id/prizes`
-- [ ] E2: Implement `PUT` and `DELETE` (only if not redeemed)
-- [ ] E3: Implement `POST /redeem` endpoint with balance check
-- [ ] E3: Deduct points, update prize, emit Notification
-- [ ] E4: Enforce role-based access (Darer configures, Doer redeems)
-- [ ] E5: Add audit logs for create/edit/delete/redeem
+### 10.4 Manual Test Checklist
+- [ ] QR code scan on real phones
+- [ ] Offline access denial & recovery
+- [ ] Reset session and re-pairing
 
----
+## 11 · CI/CD & Release
+- [ ] Build, test, and upload backend Docker image
+- [ ] Deploy to staging (Railway / Fly.io / AWS)
+- [ ] Android CI builds → internal testing track
+- [ ] Configure Play Store listing placeholders
+- [ ] Set up crash + analytics SDK (Firebase Crashlytics)
 
-## 🧮 Milestone F: Points Logic
+## 12 · Monitoring & Logs
+- [ ] Structured logging on backend
+- [ ] Grafana / Datadog dashboards (API latency, error rate)
+- [ ] Alert for 5xx spike
 
-- [ ] F1: Implement `GET /sessions/:id/devices/:deviceId/points` (balance)
-- [ ] F2: Implement `GET /.../points/history`
-- [ ] F3: Add transaction handling to prevent negative balances
-- [ ] F3: Write concurrency tests for simultaneous redemptions
+## 13 · Documentation
+- [ ] Update `README` with architecture diagram
+- [ ] CONTRIBUTING guide
+- [ ] API reference (Swagger link)
+- [ ] Postman collection / HTTPie examples
 
----
-
-## 🔔 Milestone G: Notification API
-
-- [ ] G1: Create `NotificationPreference` model and CRUD endpoints
-- [ ] G2: Implement notification list + mark-as-read endpoints
-- [ ] G3: Emit notifications only if preference is enabled
-- [ ] G4: Scheduled job to clean up notifications older than 30 days
-
----
-
-## 📱 Milestone H: Mobile App Scaffolding
-
-- [ ] H1: Initialize React Native app with TypeScript template
-- [ ] H1: Integrate with monorepo workspaces
-- [ ] H2: Install and configure React Navigation
-- [ ] H2: Create Darer and Doer stacks
-- [ ] H3: Build shared UI components (Button, TextInput, Card)
-- [ ] H3: Add theming support
-
----
-
-## 🔗 Milestone I: Pairing Flow UI
-
-- [ ] I1: Install `react-native-qrcode-svg`
-- [ ] I1: Render QR from `/sessions` and `/devices` responses
-- [ ] I2: Install scanner lib and implement Doer QR scan flow
-- [ ] I2: Parse QR and POST to `/sessions/:id/devices`
-- [ ] I3: Handle session expiration with user feedback
-
----
-
-## 📃 Milestone J–L: Mobile UI + Sync
-
-- [ ] J1: Dare list, create, activate/complete flow
-- [ ] J1: Sync logic on screen open (pull)
-- [ ] K1: Prize list, create/edit/redeem
-- [ ] K1: Sync as with Dares
-- [ ] L1: Points balance UI
-- [ ] L2: Notification center, read toggle
-- [ ] L2: Notification preferences UI
-
----
-
-## 🧱 Milestone M: Error & Offline
-
-- [ ] M1: Offline banner, retry logic, TTL handling
-- [ ] M2: Graceful fallback screens for failed syncs
+## 14 · Future-Proofing Stubs
+- [ ] Placeholder tables / fields for media attachments
+- [ ] Plan for multiple Dare Doers (role enum?)
+- [ ] TODO comments for offline-first queue layer
 
 ---
 
-## 📲 Milestone N: Push Notifications
-
-- [ ] N1: Integrate FCM/APNs
-- [ ] N2: Emit push for relevant events
-- [ ] N3: Respect notification preferences
-
----
-
-## ✅ Milestone O: End-to-End Testing
-
-- [ ] O1: Full scenario test: pair → propose dare → complete → redeem
-- [ ] O2: Detox or emulator testing of full flow
-
----
-
-## 🚀 Milestone P: Release
-
-- [ ] P1: Backend deployment (staging)
-- [ ] P2: Mobile build signed and uploaded (internal release)
-- [ ] P3: CI/CD pipeline for deploy + release
-- [ ] P4: Logging, crash reporting, analytics (Sentry, Firebase)
-
----
+*Happy daring!* 🚀
