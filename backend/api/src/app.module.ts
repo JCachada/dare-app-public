@@ -6,10 +6,13 @@ import { HealthController } from './health/health.controller';
 import { SessionsModule } from './sessions/sessions.module';
 import { DaresModule } from './dares/dares.module';
 import { PrizesModule } from './prizes/prizes.module';
+import { PointsModule } from './points/points.module';
 import { Session } from './entities/session.entity';
 import { Device } from './entities/device.entity';
 import { Dare } from './entities/dare.entity';
 import { Prize } from './entities/prize.entity';
+import { Points } from './entities/points.entity';
+import { AuditLog } from './entities/audit-log.entity';
 
 @Module({
   imports: [
@@ -20,13 +23,14 @@ import { Prize } from './entities/prize.entity';
       username: process.env.DB_USERNAME || 'postgres',
       password: process.env.DB_PASSWORD || 'postgres',
       database: process.env.DB_NAME || 'dare_app',
-      entities: [Session, Device, Dare, Prize],
+      entities: [Session, Device, Dare, Prize, Points, AuditLog],
       synchronize: process.env.NODE_ENV !== 'production',
       logging: process.env.NODE_ENV === 'development',
     }),
     SessionsModule,
     DaresModule,
     PrizesModule,
+    PointsModule,
   ],
   controllers: [AppController, HealthController],
   providers: [AppService],

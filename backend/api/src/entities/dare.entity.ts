@@ -48,6 +48,9 @@ export class Dare {
   @Column('text', { nullable: true })
   comments: string;
 
+  @Column({ type: 'boolean', default: false })
+  pointsAwarded: boolean;
+
   @CreateDateColumn()
   createdAt: Date;
 
