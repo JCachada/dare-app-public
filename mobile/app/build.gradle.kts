@@ -15,7 +15,7 @@ android {
         minSdk = 24
         targetSdk = 34
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.1.0-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -55,6 +55,17 @@ android {
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.8"
     }
+}
+
+// Copy config file from parent directory to assets during build
+tasks.register<Copy>("copyConfig") {
+    from("../mobile-config.properties")
+    into("src/main/assets")
+    rename("mobile-config.properties", "config.properties")
+}
+
+tasks.named("preBuild") {
+    dependsOn("copyConfig")
 }
 
 dependencies {

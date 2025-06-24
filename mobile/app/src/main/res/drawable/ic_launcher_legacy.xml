@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Background circle -->
+    <path android:fillColor="#F7F9FC"
+        android:pathData="M24,24m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0"/>
+
+    <!-- Inner circle for contrast -->
+    <path android:fillColor="@android:color/white"
+        android:pathData="M24,24m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0"/>
+
+    <!-- Star/Achievement symbol -->
+    <path android:fillColor="#FF6B35"
+        android:pathData="M24,15l2.8,5.7 6.2,0.9 -4.5,4.4 1.1,6.2L24,29.2l-5.6,2.9 1.1,-6.2 -4.5,-4.4 6.2,-0.9z"/>
+
+    <!-- Bold "D" letter -->
+    <path android:fillColor="#2E86AB"
+        android:pathData="M19,18h3c3.3,0 6,2.7 6,6s-2.7,6 -6,6h-3V18z M21,20v8h1c2.2,0 4,-1.8 4,-4s-1.8,-4 -4,-4H21z"/>
+</vector>

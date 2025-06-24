@@ -2,8 +2,8 @@
 // ABOUTME: Tests UI rendering and user interactions for different dare states
 package com.dareapp.ui.components
 
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -64,7 +64,7 @@ class DareCardTest {
             DareCard(dare = dareWithoutComments)
         }
 
-        composeTestRule.onNodeWithText("Comments:", substring = true).assertDoesNotExist()
+        composeTestRule.onNodeWithText("Comments:", substring = true).assertIsNotDisplayed()
     }
 
     @Test
@@ -75,7 +75,7 @@ class DareCardTest {
             DareCard(dare = dareWithEmptyComments)
         }
 
-        composeTestRule.onNodeWithText("Comments:", substring = true).assertDoesNotExist()
+        composeTestRule.onNodeWithText("Comments:", substring = true).assertIsNotDisplayed()
     }
 
     @Test

@@ -3,8 +3,8 @@
 package com.dareapp.ui.components
 
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -66,7 +66,7 @@ class PrizeCardTest {
             PrizeCard(prize = prizeWithoutComments)
         }
 
-        composeTestRule.onNodeWithText("Nice reward").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Nice reward").assertIsNotDisplayed()
     }
 
     @Test

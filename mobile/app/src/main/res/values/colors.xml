@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dare App Brand Colors -->
+    <color name="dare_primary">#2E86AB</color>
+    <color name="dare_primary_dark">#1A5F7A</color>
+    <color name="dare_accent">#FF6B35</color>
+    <color name="dare_background">#F7F9FC</color>
+    <color name="dare_surface">#FFFFFF</color>
+    <color name="dare_secondary">#E8F4F8</color>
+
+    <!-- Standard Material Colors -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

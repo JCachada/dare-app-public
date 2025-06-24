@@ -2,8 +2,8 @@
 // ABOUTME: Tests screen rendering, tab navigation, and prize list functionality
 package com.dareapp.ui.screens
 
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -28,6 +28,8 @@ class PrizesScreenTest {
                 name = "Available Prize",
                 cost = 50,
                 state = PrizeState.AVAILABLE,
+                proposerDeviceId = "device-1",
+                comments = "Test prize description",
                 createdAt = "2023-01-01T10:00:00Z",
                 updatedAt = "2023-01-01T10:00:00Z",
             ),
@@ -38,6 +40,7 @@ class PrizesScreenTest {
                 cost = 75,
                 state = PrizeState.PROPOSED,
                 proposerDeviceId = "device-1",
+                comments = "Test proposed prize",
                 createdAt = "2023-01-01T11:00:00Z",
                 updatedAt = "2023-01-01T11:00:00Z",
             ),
@@ -47,6 +50,8 @@ class PrizesScreenTest {
                 name = "Redeemed Prize",
                 cost = 100,
                 state = PrizeState.REDEEMED,
+                proposerDeviceId = "device-1",
+                comments = "Test redeemed prize",
                 createdAt = "2023-01-01T12:00:00Z",
                 updatedAt = "2023-01-01T12:00:00Z",
             ),
@@ -80,8 +85,8 @@ class PrizesScreenTest {
 
         // Available tab should be selected by default
         composeTestRule.onNodeWithText("Available Prize").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Proposed Prize").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Redeemed Prize").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Proposed Prize").assertIsNotDisplayed()
+        composeTestRule.onNodeWithText("Redeemed Prize").assertIsNotDisplayed()
     }
 
     @Test
@@ -95,8 +100,8 @@ class PrizesScreenTest {
 
         // Should show only proposed prizes
         composeTestRule.onNodeWithText("Proposed Prize").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Available Prize").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Redeemed Prize").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Available Prize").assertIsNotDisplayed()
+        composeTestRule.onNodeWithText("Redeemed Prize").assertIsNotDisplayed()
     }
 
     @Test
@@ -110,8 +115,8 @@ class PrizesScreenTest {
 
         // Should show only redeemed prizes
         composeTestRule.onNodeWithText("Redeemed Prize").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Available Prize").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Proposed Prize").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Available Prize").assertIsNotDisplayed()
+        composeTestRule.onNodeWithText("Proposed Prize").assertIsNotDisplayed()
     }
 
     @Test
@@ -125,22 +130,45 @@ class PrizesScreenTest {
             )
         }
 
-        composeTestRule.onNodeWithContentDescription("Create Prize").performClick()
+        composeTestRule.onNodeWithContentDescription("Add Prize").performClick()
         assert(createPrizeClicked)
     }
 
     @Test
-    fun prizesScreen_emptyState_showsCorrectMessages() {
+    fun prizesScreen_displaysSortFilterBar() {
+        composeTestRule.setContent {
+            PrizesScreen(prizes = mockPrizes)
+        }
+
+        // Check that sort button is displayed
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizesScreen_emptyState_showsWhenNoPrizes() {
         composeTestRule.setContent {
             PrizesScreen(prizes = emptyList())
         }
 
-        composeTestRule.onNodeWithText("No available prizes").assertIsDisplayed()
+        composeTestRule.onNodeWithText("No Available Prizes").assertIsDisplayed()
+        composeTestRule.onNodeWithText("All prizes have been redeemed or are awaiting approval.").assertIsDisplayed()
+    }
 
+    @Test
+    fun prizesScreen_emptyState_showsCorrectMessageForEachTab() {
+        composeTestRule.setContent {
+            PrizesScreen(prizes = emptyList())
+        }
+
+        // Available tab (default)
+        composeTestRule.onNodeWithText("No Available Prizes").assertIsDisplayed()
+
+        // Switch to Proposed tab
         composeTestRule.onNodeWithText("Proposed").performClick()
-        composeTestRule.onNodeWithText("No proposed prizes").assertIsDisplayed()
+        composeTestRule.onNodeWithText("No Proposed Prizes").assertIsDisplayed()
 
+        // Switch to Redeemed tab
         composeTestRule.onNodeWithText("Redeemed").performClick()
-        composeTestRule.onNodeWithText("No redeemed prizes").assertIsDisplayed()
+        composeTestRule.onNodeWithText("No Redeemed Prizes").assertIsDisplayed()
     }
 }

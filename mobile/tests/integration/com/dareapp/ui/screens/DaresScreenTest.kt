@@ -2,8 +2,8 @@
 // ABOUTME: Tests screen rendering, tab navigation, and list functionality
 package com.dareapp.ui.screens
 
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -29,6 +29,7 @@ class DaresScreenTest {
                 conditions = "Do something active",
                 points = 10,
                 state = DareState.ACTIVE,
+                proposerDeviceId = "device-1",
                 createdAt = "2023-01-01T10:00:00Z",
                 updatedAt = "2023-01-01T10:00:00Z",
             ),
@@ -50,6 +51,7 @@ class DaresScreenTest {
                 conditions = "Do something completed",
                 points = 20,
                 state = DareState.COMPLETED,
+                proposerDeviceId = "device-1",
                 createdAt = "2023-01-01T12:00:00Z",
                 updatedAt = "2023-01-01T12:00:00Z",
             ),
@@ -83,8 +85,8 @@ class DaresScreenTest {
 
         // Active tab should be selected by default
         composeTestRule.onNodeWithText("Active Dare").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Proposed Dare").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Completed Dare").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Proposed Dare").assertIsNotDisplayed()
+        composeTestRule.onNodeWithText("Completed Dare").assertIsNotDisplayed()
     }
 
     @Test
@@ -98,8 +100,8 @@ class DaresScreenTest {
 
         // Should show only proposed dares
         composeTestRule.onNodeWithText("Proposed Dare").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Active Dare").assertDoesNotExist()
-        composeTestRule.onNodeWithText("Completed Dare").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Active Dare").assertIsNotDisplayed()
+        composeTestRule.onNodeWithText("Completed Dare").assertIsNotDisplayed()
     }
 
     @Test
@@ -113,7 +115,60 @@ class DaresScreenTest {
             )
         }
 
-        composeTestRule.onNodeWithContentDescription("Create Dare").performClick()
+        composeTestRule.onNodeWithContentDescription("Add Dare").performClick()
         assert(createDareClicked)
+    }
+
+    @Test
+    fun daresScreen_displaysSortFilterBar() {
+        composeTestRule.setContent {
+            DaresScreen(dares = mockDares)
+        }
+
+        // Check that sort button is displayed
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
+    }
+
+    @Test
+    fun daresScreen_emptyState_showsWhenNoDares() {
+        composeTestRule.setContent {
+            DaresScreen(dares = emptyList())
+        }
+
+        composeTestRule.onNodeWithText("No Active Dares").assertIsDisplayed()
+        composeTestRule.onNodeWithText("All dares are completed or proposed. Great work!").assertIsDisplayed()
+    }
+
+    @Test
+    fun daresScreen_emptyState_showsCorrectMessageForEachTab() {
+        composeTestRule.setContent {
+            DaresScreen(dares = emptyList())
+        }
+
+        // Active tab (default)
+        composeTestRule.onNodeWithText("No Active Dares").assertIsDisplayed()
+
+        // Switch to Proposed tab
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.onNodeWithText("No Proposed Dares").assertIsDisplayed()
+
+        // Switch to Completed tab
+        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.onNodeWithText("No Completed Dares").assertIsDisplayed()
+    }
+
+    @Test
+    fun daresScreen_completedTab_showsOnlyCompletedDares() {
+        composeTestRule.setContent {
+            DaresScreen(dares = mockDares)
+        }
+
+        // Click on Completed tab
+        composeTestRule.onNodeWithText("Completed").performClick()
+
+        // Should show only completed dares
+        composeTestRule.onNodeWithText("Completed Dare").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Active Dare").assertIsNotDisplayed()
+        composeTestRule.onNodeWithText("Proposed Dare").assertIsNotDisplayed()
     }
 }

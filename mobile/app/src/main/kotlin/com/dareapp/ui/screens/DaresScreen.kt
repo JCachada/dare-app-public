@@ -43,6 +43,12 @@ import com.dareapp.data.models.Dare
 import com.dareapp.data.models.DareState
 import com.dareapp.ui.components.AwardPointsDialog
 import com.dareapp.ui.components.DareCard
+import com.dareapp.ui.components.EmptyState
+import com.dareapp.ui.components.EmptyStateType
+import com.dareapp.ui.components.FilterOptions
+import com.dareapp.ui.components.SortFilterBar
+import com.dareapp.ui.components.SortOption
+import com.dareapp.utils.ListUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,6 +69,10 @@ fun DaresScreen(
     val tabs = listOf("Active", "Proposed", "Completed")
     var showAwardDialog by remember { mutableStateOf(false) }
     var selectedDareForAward by remember { mutableStateOf<Dare?>(null) }
+
+    // Sort and filter state
+    var currentSort by remember { mutableStateOf(SortOption.CREATION_DATE) }
+    var currentFilter by remember { mutableStateOf(FilterOptions()) }
 
     Scaffold(
         topBar = {
@@ -111,7 +121,15 @@ fun DaresScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            // Sort and Filter Bar
+            SortFilterBar(
+                currentSort = currentSort,
+                currentFilter = currentFilter,
+                onSortChange = { currentSort = it },
+                onFilterChange = { currentFilter = it },
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
 
             when {
                 isLoading -> {
@@ -138,7 +156,7 @@ fun DaresScreen(
                     }
                 }
                 else -> {
-                    val filteredDares =
+                    val tabFilteredDares =
                         when (selectedTab) {
                             0 -> dares.filter { it.state == DareState.ACTIVE }
                             1 -> dares.filter { it.state == DareState.PROPOSED }
@@ -146,11 +164,18 @@ fun DaresScreen(
                             else -> emptyList()
                         }
 
+                    // Apply sorting and filtering
+                    val sortedAndFilteredDares =
+                        ListUtils.sortDares(
+                            ListUtils.filterDares(tabFilteredDares, currentFilter),
+                            currentSort,
+                        )
+
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxHeight(),
                     ) {
-                        items(filteredDares) { dare ->
+                        items(sortedAndFilteredDares) { dare ->
                             DareCard(
                                 dare = dare,
                                 onApprove = { onApproveDare(dare.id) },
@@ -165,30 +190,23 @@ fun DaresScreen(
                             )
                         }
 
-                        if (filteredDares.isEmpty()) {
+                        if (sortedAndFilteredDares.isEmpty()) {
                             item {
-                                Card(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 32.dp),
-                                ) {
-                                    Text(
-                                        text =
-                                            when (selectedTab) {
-                                                0 -> "No active dares"
-                                                1 -> "No proposed dares"
-                                                2 -> "No completed dares"
-                                                else -> "No dares found"
-                                            },
-                                        modifier =
-                                            Modifier
-                                                .padding(32.dp)
-                                                .fillMaxWidth(),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
+                                val emptyStateType =
+                                    when {
+                                        // Check if it's empty due to filtering
+                                        tabFilteredDares.isNotEmpty() -> EmptyStateType.FILTERED_EMPTY
+                                        // Check which tab is active
+                                        selectedTab == 0 -> EmptyStateType.NO_ACTIVE_DARES
+                                        selectedTab == 1 -> EmptyStateType.NO_PROPOSED_DARES
+                                        selectedTab == 2 -> EmptyStateType.NO_COMPLETED_DARES
+                                        // Fallback for all empty
+                                        else -> EmptyStateType.NO_DARES
+                                    }
+
+                                EmptyState(
+                                    type = emptyStateType,
+                                )
                             }
                         }
                     }

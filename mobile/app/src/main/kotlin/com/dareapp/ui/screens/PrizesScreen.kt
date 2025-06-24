@@ -41,7 +41,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dareapp.data.models.Prize
 import com.dareapp.data.models.PrizeState
+import com.dareapp.ui.components.EmptyState
+import com.dareapp.ui.components.EmptyStateType
+import com.dareapp.ui.components.FilterOptions
 import com.dareapp.ui.components.PrizeCard
+import com.dareapp.ui.components.SortFilterBar
+import com.dareapp.ui.components.SortOption
+import com.dareapp.utils.ListUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,6 +64,10 @@ fun PrizesScreen(
 ) {
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf("Available", "Proposed", "Redeemed")
+
+    // Sort and filter state
+    var currentSort by remember { mutableStateOf(SortOption.CREATION_DATE) }
+    var currentFilter by remember { mutableStateOf(FilterOptions()) }
 
     Scaffold(
         topBar = {
@@ -106,7 +116,15 @@ fun PrizesScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            // Sort and Filter Bar
+            SortFilterBar(
+                currentSort = currentSort,
+                currentFilter = currentFilter,
+                onSortChange = { currentSort = it },
+                onFilterChange = { currentFilter = it },
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
 
             when {
                 isLoading -> {
@@ -133,7 +151,7 @@ fun PrizesScreen(
                     }
                 }
                 else -> {
-                    val filteredPrizes =
+                    val tabFilteredPrizes =
                         when (selectedTab) {
                             0 -> prizes.filter { it.state == PrizeState.AVAILABLE }
                             1 -> prizes.filter { it.state == PrizeState.PROPOSED }
@@ -141,11 +159,18 @@ fun PrizesScreen(
                             else -> emptyList()
                         }
 
+                    // Apply sorting and filtering
+                    val sortedAndFilteredPrizes =
+                        ListUtils.sortPrizes(
+                            ListUtils.filterPrizes(tabFilteredPrizes, currentFilter),
+                            currentSort,
+                        )
+
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxHeight(),
                     ) {
-                        items(filteredPrizes) { prize ->
+                        items(sortedAndFilteredPrizes) { prize ->
                             PrizeCard(
                                 prize = prize,
                                 onApprove = { onApprovePrize(prize.id) },
@@ -155,30 +180,23 @@ fun PrizesScreen(
                             )
                         }
 
-                        if (filteredPrizes.isEmpty()) {
+                        if (sortedAndFilteredPrizes.isEmpty()) {
                             item {
-                                Card(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 32.dp),
-                                ) {
-                                    Text(
-                                        text =
-                                            when (selectedTab) {
-                                                0 -> "No available prizes"
-                                                1 -> "No proposed prizes"
-                                                2 -> "No redeemed prizes"
-                                                else -> "No prizes found"
-                                            },
-                                        modifier =
-                                            Modifier
-                                                .padding(32.dp)
-                                                .fillMaxWidth(),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
+                                val emptyStateType =
+                                    when {
+                                        // Check if it's empty due to filtering
+                                        tabFilteredPrizes.isNotEmpty() -> EmptyStateType.FILTERED_EMPTY
+                                        // Check which tab is active
+                                        selectedTab == 0 -> EmptyStateType.NO_ACTIVE_PRIZES
+                                        selectedTab == 1 -> EmptyStateType.NO_PROPOSED_PRIZES
+                                        selectedTab == 2 -> EmptyStateType.NO_REDEEMED_PRIZES
+                                        // Fallback for all empty
+                                        else -> EmptyStateType.NO_PRIZES
+                                    }
+
+                                EmptyState(
+                                    type = emptyStateType,
+                                )
                             }
                         }
                     }
