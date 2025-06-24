@@ -1,7 +1,11 @@
 // ABOUTME: Integration tests for sessions and devices endpoints
 // ABOUTME: Tests complete HTTP request/response flow with validation
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import {
+  INestApplication,
+  ValidationPipe,
+  ConflictException,
+} from '@nestjs/common';
 import * as request from 'supertest';
 import { App } from 'supertest/types';
 import {
@@ -85,8 +89,9 @@ describe('Sessions (e2e)', () => {
 
   describe('/devices (POST)', () => {
     it('should create a device successfully', () => {
+      const validSessionId = '123e4567-e89b-12d3-a456-426614174000';
       const mockResponse = {
-        sessionId: 'session-1',
+        sessionId: validSessionId,
         deviceId: 'device-2',
         role: DeviceRole.DOER,
       };
@@ -96,7 +101,7 @@ describe('Sessions (e2e)', () => {
       return request(app.getHttpServer())
         .post('/devices')
         .send({
-          sessionId: 'session-1',
+          sessionId: validSessionId,
           role: DeviceRole.DOER,
           friendlyName: 'Test Doer',
         })
@@ -116,15 +121,15 @@ describe('Sessions (e2e)', () => {
     });
 
     it('should return 409 when role is already taken', () => {
-      mockSessionsService.createDevice.mockRejectedValue({
-        status: 409,
-        message: 'Role DARER is already taken in this session',
-      });
+      const validSessionId = '123e4567-e89b-12d3-a456-426614174000';
+      mockSessionsService.createDevice.mockRejectedValue(
+        new ConflictException('Role DARER is already taken in this session'),
+      );
 
       return request(app.getHttpServer())
         .post('/devices')
         .send({
-          sessionId: 'session-1',
+          sessionId: validSessionId,
           role: DeviceRole.DARER,
           friendlyName: 'Another Darer',
         })
