@@ -20,6 +20,15 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    sourceSets {
+        getByName("test") {
+            java.srcDirs("../tests/unit")
+        }
+        getByName("androidTest") {
+            java.srcDirs("../tests/integration")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

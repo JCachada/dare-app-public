@@ -9,6 +9,7 @@ import { AppModule } from '../../src/app.module';
 import { Session } from '../../src/entities/session.entity';
 import { Device, DeviceRole } from '../../src/entities/device.entity';
 import { Dare, DareState } from '../../src/entities/dare.entity';
+import { Prize } from '../../src/entities/prize.entity';
 import { Points } from '../../src/entities/points.entity';
 import { AuditLog, AuditAction } from '../../src/entities/audit-log.entity';
 
@@ -17,6 +18,7 @@ describe('Points (e2e)', () => {
   let sessionRepository: Repository<Session>;
   let deviceRepository: Repository<Device>;
   let dareRepository: Repository<Dare>;
+  let prizeRepository: Repository<Prize>;
   let pointsRepository: Repository<Points>;
   let auditLogRepository: Repository<AuditLog>;
 
@@ -37,6 +39,9 @@ describe('Points (e2e)', () => {
     dareRepository = moduleFixture.get<Repository<Dare>>(
       getRepositoryToken(Dare),
     );
+    prizeRepository = moduleFixture.get<Repository<Prize>>(
+      getRepositoryToken(Prize),
+    );
     pointsRepository = moduleFixture.get<Repository<Points>>(
       getRepositoryToken(Points),
     );
@@ -48,6 +53,7 @@ describe('Points (e2e)', () => {
     await auditLogRepository.query('DELETE FROM audit_log');
     await pointsRepository.query('DELETE FROM points');
     await dareRepository.query('DELETE FROM dares');
+    await prizeRepository.query('DELETE FROM prizes');
     await deviceRepository.query('DELETE FROM devices');
     await sessionRepository.query('DELETE FROM sessions');
   });

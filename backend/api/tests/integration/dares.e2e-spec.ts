@@ -3,11 +3,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { DaresModule } from '../../src/dares/dares.module';
+import { AppModule } from '../../src/app.module';
 import { Dare, DareState } from '../../src/entities/dare.entity';
 import { Device, DeviceRole } from '../../src/entities/device.entity';
 import { Session } from '../../src/entities/session.entity';
+import { getRepositoryToken } from '@nestjs/typeorm';
 
 describe('DaresController (e2e)', () => {
   let app: INestApplication;
@@ -15,44 +15,32 @@ describe('DaresController (e2e)', () => {
 
   beforeAll(async () => {
     moduleFixture = await Test.createTestingModule({
-      imports: [
-        TypeOrmModule.forRoot({
-          type: 'postgres',
-          host: process.env.DB_HOST || 'localhost',
-          port: parseInt(process.env.DB_PORT || '5432'),
-          username: process.env.DB_USERNAME || 'postgres',
-          password: process.env.DB_PASSWORD || 'postgres',
-          database: process.env.DB_NAME || 'dare_app_test',
-          entities: [Session, Device, Dare],
-          synchronize: true,
-          dropSchema: true,
-        }),
-        DaresModule,
-      ],
+      imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
 
     // Setup test data
-    const sessionRepo = moduleFixture.get('SessionRepository');
-    const deviceRepo = moduleFixture.get('DeviceRepository');
+    const sessionRepo = moduleFixture.get(getRepositoryToken(Session));
+    const deviceRepo = moduleFixture.get(getRepositoryToken(Device));
 
     const session = await sessionRepo.save({
-      id: 'test-session',
+      id: '123e4567-e89b-12d3-a456-426614174000',
       darerFriendlyName: 'Darer',
       dareDoerFriendlyName: 'Doer',
+      createdByDeviceId: '123e4567-e89b-12d3-a456-426614174001',
     });
 
     await deviceRepo.save({
-      id: 'darer-device',
+      id: '123e4567-e89b-12d3-a456-426614174001',
       sessionId: session.id,
       role: DeviceRole.DARER,
       friendlyName: 'Darer Device',
     });
 
     await deviceRepo.save({
-      id: 'doer-device',
+      id: '123e4567-e89b-12d3-a456-426614174002',
       sessionId: session.id,
       role: DeviceRole.DOER,
       friendlyName: 'Doer Device',
@@ -67,9 +55,9 @@ describe('DaresController (e2e)', () => {
     it('should create dare with ACTIVE state for DARER', () => {
       return request(app.getHttpServer())
         .post('/dares')
-        .set('x-device-id', 'darer-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174001')
         .send({
-          sessionId: 'test-session',
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
           title: 'Test Dare',
           conditions: 'Do something fun',
           points: 10,
@@ -84,9 +72,9 @@ describe('DaresController (e2e)', () => {
     it('should create dare with PROPOSED state for DOER', () => {
       return request(app.getHttpServer())
         .post('/dares')
-        .set('x-device-id', 'doer-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174002')
         .send({
-          sessionId: 'test-session',
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
           title: 'Proposed Dare',
           conditions: 'Let me do this',
           points: 15,
@@ -94,16 +82,18 @@ describe('DaresController (e2e)', () => {
         .expect(201)
         .expect((res) => {
           expect(res.body.state).toBe(DareState.PROPOSED);
-          expect(res.body.proposerDeviceId).toBe('doer-device');
+          expect(res.body.proposerDeviceId).toBe(
+            '123e4567-e89b-12d3-a456-426614174002',
+          );
         });
     });
 
     it('should return 404 when device not found', () => {
       return request(app.getHttpServer())
         .post('/dares')
-        .set('x-device-id', 'invalid-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174999')
         .send({
-          sessionId: 'test-session',
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
           title: 'Test Dare',
           conditions: 'Do something',
           points: 10,
@@ -115,7 +105,7 @@ describe('DaresController (e2e)', () => {
   describe('/dares/session/:sessionId (GET)', () => {
     it('should return dares for session', () => {
       return request(app.getHttpServer())
-        .get('/dares/session/test-session')
+        .get('/dares/session/123e4567-e89b-12d3-a456-426614174000')
         .expect(200)
         .expect((res) => {
           expect(Array.isArray(res.body)).toBe(true);
@@ -125,7 +115,7 @@ describe('DaresController (e2e)', () => {
 
     it('should filter dares by state', () => {
       return request(app.getHttpServer())
-        .get('/dares/session/test-session?state=ACTIVE')
+        .get('/dares/session/123e4567-e89b-12d3-a456-426614174000?state=ACTIVE')
         .expect(200)
         .expect((res) => {
           expect(Array.isArray(res.body)).toBe(true);
@@ -142,9 +132,9 @@ describe('DaresController (e2e)', () => {
     beforeAll(async () => {
       const response = await request(app.getHttpServer())
         .post('/dares')
-        .set('x-device-id', 'doer-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174002')
         .send({
-          sessionId: 'test-session',
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
           title: 'Dare to Approve',
           conditions: 'Something to approve',
           points: 20,
@@ -155,7 +145,7 @@ describe('DaresController (e2e)', () => {
     it('should allow DARER to approve proposed dare', () => {
       return request(app.getHttpServer())
         .patch(`/dares/${proposedDareId}`)
-        .set('x-device-id', 'darer-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174001')
         .send({ state: DareState.ACTIVE })
         .expect(200)
         .expect((res) => {
@@ -166,7 +156,7 @@ describe('DaresController (e2e)', () => {
     it('should allow DOER to complete active dare', () => {
       return request(app.getHttpServer())
         .patch(`/dares/${proposedDareId}`)
-        .set('x-device-id', 'doer-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174002')
         .send({ state: DareState.COMPLETED })
         .expect(200)
         .expect((res) => {

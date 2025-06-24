@@ -74,7 +74,7 @@ fun DareCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Center,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = "${dare.points} points",

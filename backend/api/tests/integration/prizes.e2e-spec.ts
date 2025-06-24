@@ -3,11 +3,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { PrizesModule } from '../../src/prizes/prizes.module';
+import { AppModule } from '../../src/app.module';
 import { Prize, PrizeState } from '../../src/entities/prize.entity';
 import { Device, DeviceRole } from '../../src/entities/device.entity';
 import { Session } from '../../src/entities/session.entity';
+import { getRepositoryToken } from '@nestjs/typeorm';
 
 describe('PrizesController (e2e)', () => {
   let app: INestApplication;
@@ -15,44 +15,32 @@ describe('PrizesController (e2e)', () => {
 
   beforeAll(async () => {
     moduleFixture = await Test.createTestingModule({
-      imports: [
-        TypeOrmModule.forRoot({
-          type: 'postgres',
-          host: process.env.DB_HOST || 'localhost',
-          port: parseInt(process.env.DB_PORT || '5432'),
-          username: process.env.DB_USERNAME || 'postgres',
-          password: process.env.DB_PASSWORD || 'postgres',
-          database: process.env.DB_NAME || 'dare_app_test',
-          entities: [Session, Device, Prize],
-          synchronize: true,
-          dropSchema: true,
-        }),
-        PrizesModule,
-      ],
+      imports: [AppModule],
     }).compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
 
     // Setup test data
-    const sessionRepo = moduleFixture.get('SessionRepository');
-    const deviceRepo = moduleFixture.get('DeviceRepository');
+    const sessionRepo = moduleFixture.get(getRepositoryToken(Session));
+    const deviceRepo = moduleFixture.get(getRepositoryToken(Device));
 
     const session = await sessionRepo.save({
-      id: 'test-session',
+      id: '123e4567-e89b-12d3-a456-426614174000',
       darerFriendlyName: 'Darer',
       dareDoerFriendlyName: 'Doer',
+      createdByDeviceId: '123e4567-e89b-12d3-a456-426614174001',
     });
 
     await deviceRepo.save({
-      id: 'darer-device',
+      id: '123e4567-e89b-12d3-a456-426614174001',
       sessionId: session.id,
       role: DeviceRole.DARER,
       friendlyName: 'Darer Device',
     });
 
     await deviceRepo.save({
-      id: 'doer-device',
+      id: '123e4567-e89b-12d3-a456-426614174002',
       sessionId: session.id,
       role: DeviceRole.DOER,
       friendlyName: 'Doer Device',
@@ -67,9 +55,9 @@ describe('PrizesController (e2e)', () => {
     it('should create prize with AVAILABLE state for DARER', () => {
       return request(app.getHttpServer())
         .post('/prizes')
-        .set('x-device-id', 'darer-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174001')
         .send({
-          sessionId: 'test-session',
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
           name: 'Test Prize',
           cost: 50,
           comments: 'A nice reward',
@@ -84,9 +72,9 @@ describe('PrizesController (e2e)', () => {
     it('should create prize with PROPOSED state for DOER', () => {
       return request(app.getHttpServer())
         .post('/prizes')
-        .set('x-device-id', 'doer-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174002')
         .send({
-          sessionId: 'test-session',
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
           name: 'Proposed Prize',
           cost: 75,
           comments: 'I want this reward',
@@ -94,16 +82,18 @@ describe('PrizesController (e2e)', () => {
         .expect(201)
         .expect((res) => {
           expect(res.body.state).toBe(PrizeState.PROPOSED);
-          expect(res.body.proposerDeviceId).toBe('doer-device');
+          expect(res.body.proposerDeviceId).toBe(
+            '123e4567-e89b-12d3-a456-426614174002',
+          );
         });
     });
 
     it('should return 404 when device not found', () => {
       return request(app.getHttpServer())
         .post('/prizes')
-        .set('x-device-id', 'invalid-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174999')
         .send({
-          sessionId: 'test-session',
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
           name: 'Test Prize',
           cost: 50,
         })
@@ -114,7 +104,7 @@ describe('PrizesController (e2e)', () => {
   describe('/prizes/session/:sessionId (GET)', () => {
     it('should return prizes for session', () => {
       return request(app.getHttpServer())
-        .get('/prizes/session/test-session')
+        .get('/prizes/session/123e4567-e89b-12d3-a456-426614174000')
         .expect(200)
         .expect((res) => {
           expect(Array.isArray(res.body)).toBe(true);
@@ -124,7 +114,9 @@ describe('PrizesController (e2e)', () => {
 
     it('should filter prizes by state', () => {
       return request(app.getHttpServer())
-        .get('/prizes/session/test-session?state=AVAILABLE')
+        .get(
+          '/prizes/session/123e4567-e89b-12d3-a456-426614174000?state=AVAILABLE',
+        )
         .expect(200)
         .expect((res) => {
           expect(Array.isArray(res.body)).toBe(true);
@@ -142,9 +134,9 @@ describe('PrizesController (e2e)', () => {
     beforeAll(async () => {
       const proposedResponse = await request(app.getHttpServer())
         .post('/prizes')
-        .set('x-device-id', 'doer-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174002')
         .send({
-          sessionId: 'test-session',
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
           name: 'Prize to Approve',
           cost: 100,
           comments: 'Please approve this',
@@ -153,9 +145,9 @@ describe('PrizesController (e2e)', () => {
 
       const availableResponse = await request(app.getHttpServer())
         .post('/prizes')
-        .set('x-device-id', 'darer-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174001')
         .send({
-          sessionId: 'test-session',
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
           name: 'Prize to Redeem',
           cost: 30,
         });
@@ -165,7 +157,7 @@ describe('PrizesController (e2e)', () => {
     it('should allow DARER to approve proposed prize', () => {
       return request(app.getHttpServer())
         .patch(`/prizes/${proposedPrizeId}`)
-        .set('x-device-id', 'darer-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174001')
         .send({ state: PrizeState.AVAILABLE })
         .expect(200)
         .expect((res) => {
@@ -176,7 +168,7 @@ describe('PrizesController (e2e)', () => {
     it('should allow DOER to redeem available prize', () => {
       return request(app.getHttpServer())
         .patch(`/prizes/${availablePrizeId}`)
-        .set('x-device-id', 'doer-device')
+        .set('x-device-id', '123e4567-e89b-12d3-a456-426614174002')
         .send({ state: PrizeState.REDEEMED })
         .expect(200)
         .expect((res) => {
