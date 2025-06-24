@@ -1,0 +1,146 @@
+// ABOUTME: Integration tests for PrizesScreen Compose UI
+// ABOUTME: Tests screen rendering, tab navigation, and prize list functionality
+package com.dareapp.ui.screens
+
+import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.dareapp.data.models.Prize
+import com.dareapp.data.models.PrizeState
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PrizesScreenTest {
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    private val mockPrizes =
+        listOf(
+            Prize(
+                id = "prize-1",
+                sessionId = "session-1",
+                name = "Available Prize",
+                cost = 50,
+                state = PrizeState.AVAILABLE,
+                createdAt = "2023-01-01T10:00:00Z",
+                updatedAt = "2023-01-01T10:00:00Z",
+            ),
+            Prize(
+                id = "prize-2",
+                sessionId = "session-1",
+                name = "Proposed Prize",
+                cost = 75,
+                state = PrizeState.PROPOSED,
+                proposerDeviceId = "device-1",
+                createdAt = "2023-01-01T11:00:00Z",
+                updatedAt = "2023-01-01T11:00:00Z",
+            ),
+            Prize(
+                id = "prize-3",
+                sessionId = "session-1",
+                name = "Redeemed Prize",
+                cost = 100,
+                state = PrizeState.REDEEMED,
+                createdAt = "2023-01-01T12:00:00Z",
+                updatedAt = "2023-01-01T12:00:00Z",
+            ),
+        )
+
+    @Test
+    fun prizesScreen_displaysTitle() {
+        composeTestRule.setContent {
+            PrizesScreen(prizes = mockPrizes)
+        }
+
+        composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizesScreen_displaysTabs() {
+        composeTestRule.setContent {
+            PrizesScreen(prizes = mockPrizes)
+        }
+
+        composeTestRule.onNodeWithText("Available").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Redeemed").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizesScreen_availableTab_showsOnlyAvailablePrizes() {
+        composeTestRule.setContent {
+            PrizesScreen(prizes = mockPrizes)
+        }
+
+        // Available tab should be selected by default
+        composeTestRule.onNodeWithText("Available Prize").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Proposed Prize").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Redeemed Prize").assertDoesNotExist()
+    }
+
+    @Test
+    fun prizesScreen_proposedTab_showsOnlyProposedPrizes() {
+        composeTestRule.setContent {
+            PrizesScreen(prizes = mockPrizes)
+        }
+
+        // Click on Proposed tab
+        composeTestRule.onNodeWithText("Proposed").performClick()
+
+        // Should show only proposed prizes
+        composeTestRule.onNodeWithText("Proposed Prize").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Available Prize").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Redeemed Prize").assertDoesNotExist()
+    }
+
+    @Test
+    fun prizesScreen_redeemedTab_showsOnlyRedeemedPrizes() {
+        composeTestRule.setContent {
+            PrizesScreen(prizes = mockPrizes)
+        }
+
+        // Click on Redeemed tab
+        composeTestRule.onNodeWithText("Redeemed").performClick()
+
+        // Should show only redeemed prizes
+        composeTestRule.onNodeWithText("Redeemed Prize").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Available Prize").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Proposed Prize").assertDoesNotExist()
+    }
+
+    @Test
+    fun prizesScreen_floatingActionButton_triggersCallback() {
+        var createPrizeClicked = false
+
+        composeTestRule.setContent {
+            PrizesScreen(
+                prizes = mockPrizes,
+                onCreatePrize = { createPrizeClicked = true },
+            )
+        }
+
+        composeTestRule.onNodeWithContentDescription("Create Prize").performClick()
+        assert(createPrizeClicked)
+    }
+
+    @Test
+    fun prizesScreen_emptyState_showsCorrectMessages() {
+        composeTestRule.setContent {
+            PrizesScreen(prizes = emptyList())
+        }
+
+        composeTestRule.onNodeWithText("No available prizes").assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.onNodeWithText("No proposed prizes").assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Redeemed").performClick()
+        composeTestRule.onNodeWithText("No redeemed prizes").assertIsDisplayed()
+    }
+}

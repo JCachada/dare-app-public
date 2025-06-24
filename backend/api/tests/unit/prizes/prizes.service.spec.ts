@@ -1,0 +1,313 @@
+// ABOUTME: Unit tests for PrizesService business logic
+// ABOUTME: Tests CRUD operations, state transitions, and role-based permissions
+import { Test, TestingModule } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import {
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
+import { PrizesService } from '../../../src/prizes/prizes.service';
+import { Prize, PrizeState } from '../../../src/entities/prize.entity';
+import { Device, DeviceRole } from '../../../src/entities/device.entity';
+
+describe('PrizesService', () => {
+  let service: PrizesService;
+  let prizesRepository: Repository<Prize>;
+  let devicesRepository: Repository<Device>;
+
+  const mockPrizesRepository = {
+    create: jest.fn(),
+    save: jest.fn(),
+    find: jest.fn(),
+    findOne: jest.fn(),
+    count: jest.fn(),
+    remove: jest.fn(),
+  };
+
+  const mockDevicesRepository = {
+    findOne: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        PrizesService,
+        {
+          provide: getRepositoryToken(Prize),
+          useValue: mockPrizesRepository,
+        },
+        {
+          provide: getRepositoryToken(Device),
+          useValue: mockDevicesRepository,
+        },
+      ],
+    }).compile();
+
+    service = module.get<PrizesService>(PrizesService);
+    prizesRepository = module.get<Repository<Prize>>(getRepositoryToken(Prize));
+    devicesRepository = module.get<Repository<Device>>(
+      getRepositoryToken(Device),
+    );
+  });
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('create', () => {
+    const createPrizeDto = {
+      sessionId: 'session-1',
+      name: 'Test Prize',
+      cost: 50,
+      comments: 'A reward',
+    };
+
+    it('should create prize with AVAILABLE state for DARER role', async () => {
+      const device = { id: 'device-1', role: DeviceRole.DARER };
+      const savedPrize = {
+        ...createPrizeDto,
+        id: 'prize-1',
+        state: PrizeState.AVAILABLE,
+        proposerDeviceId: undefined,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+      mockPrizesRepository.count
+        .mockResolvedValueOnce(0)
+        .mockResolvedValueOnce(0);
+      mockPrizesRepository.create.mockReturnValue(savedPrize);
+      mockPrizesRepository.save.mockResolvedValue(savedPrize);
+
+      const result = await service.create(createPrizeDto, 'device-1');
+
+      expect(result.state).toBe(PrizeState.AVAILABLE);
+      expect(mockPrizesRepository.create).toHaveBeenCalledWith({
+        ...createPrizeDto,
+        state: PrizeState.AVAILABLE,
+        proposerDeviceId: undefined,
+      });
+    });
+
+    it('should create prize with PROPOSED state for DOER role', async () => {
+      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const savedPrize = {
+        ...createPrizeDto,
+        id: 'prize-2',
+        state: PrizeState.PROPOSED,
+        proposerDeviceId: 'device-1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+      mockPrizesRepository.count
+        .mockResolvedValueOnce(0)
+        .mockResolvedValueOnce(0);
+      mockPrizesRepository.create.mockReturnValue(savedPrize);
+      mockPrizesRepository.save.mockResolvedValue(savedPrize);
+
+      const result = await service.create(createPrizeDto, 'device-1');
+
+      expect(result.state).toBe(PrizeState.PROPOSED);
+      expect(mockPrizesRepository.create).toHaveBeenCalledWith({
+        ...createPrizeDto,
+        state: PrizeState.PROPOSED,
+        proposerDeviceId: 'device-1',
+      });
+    });
+
+    it('should throw NotFoundException when device not found', async () => {
+      mockDevicesRepository.findOne.mockResolvedValue(null);
+
+      await expect(
+        service.create(createPrizeDto, 'invalid-device'),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('should throw BadRequestException when available prizes limit exceeded', async () => {
+      const device = { id: 'device-1', role: DeviceRole.DARER };
+
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+      mockPrizesRepository.count
+        .mockResolvedValueOnce(20)
+        .mockResolvedValueOnce(0);
+
+      await expect(service.create(createPrizeDto, 'device-1')).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+
+    it('should throw BadRequestException when proposed prizes limit exceeded', async () => {
+      const device = { id: 'device-1', role: DeviceRole.DOER };
+
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+      // Mock sequence: availablePrizes count returns 0, proposedPrizes count returns 5
+      mockPrizesRepository.count
+        .mockResolvedValueOnce(0) // availablePrizes count
+        .mockResolvedValueOnce(5); // proposedPrizes count (>= 5 triggers exception)
+
+      await expect(service.create(createPrizeDto, 'device-1')).rejects.toThrow(
+        new BadRequestException('Maximum 5 proposed prizes allowed'),
+      );
+    });
+  });
+
+  describe('update', () => {
+    const mockPrize = {
+      id: 'prize-1',
+      state: PrizeState.PROPOSED,
+      proposerDeviceId: 'device-1',
+    };
+
+    it('should allow DOER to redeem available prize', async () => {
+      const availablePrize = { ...mockPrize, state: PrizeState.AVAILABLE };
+      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const updateDto = { state: PrizeState.REDEEMED };
+
+      mockPrizesRepository.findOne.mockResolvedValue(availablePrize);
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+      mockPrizesRepository.save.mockResolvedValue({
+        ...availablePrize,
+        ...updateDto,
+      });
+
+      const result = await service.update('prize-1', updateDto, 'device-1');
+
+      expect(result.state).toBe(PrizeState.REDEEMED);
+    });
+
+    it('should allow DARER to approve proposed prize', async () => {
+      const device = { id: 'device-2', role: DeviceRole.DARER };
+      const updateDto = { state: PrizeState.AVAILABLE };
+
+      mockPrizesRepository.findOne.mockResolvedValue(mockPrize);
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+      mockPrizesRepository.save.mockResolvedValue({
+        ...mockPrize,
+        ...updateDto,
+      });
+
+      const result = await service.update('prize-1', updateDto, 'device-2');
+
+      expect(result.state).toBe(PrizeState.AVAILABLE);
+    });
+
+    it('should throw ForbiddenException when DOER tries to approve prize', async () => {
+      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const updateDto = { state: PrizeState.AVAILABLE };
+      const proposedPrize = { ...mockPrize, state: PrizeState.PROPOSED };
+
+      mockPrizesRepository.findOne.mockResolvedValue(proposedPrize);
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+
+      await expect(
+        service.update('prize-1', updateDto, 'device-1'),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should throw BadRequestException for invalid state transition', async () => {
+      const redeemedPrize = { ...mockPrize, state: PrizeState.REDEEMED };
+      const device = { id: 'device-1', role: DeviceRole.DARER };
+      const updateDto = { state: PrizeState.PROPOSED };
+
+      mockPrizesRepository.findOne.mockResolvedValue(redeemedPrize);
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+
+      await expect(
+        service.update('prize-1', updateDto, 'device-1'),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('remove', () => {
+    it('should allow DARER to delete any prize', async () => {
+      const mockPrize = { id: 'prize-1', state: PrizeState.AVAILABLE };
+      const device = { id: 'device-1', role: DeviceRole.DARER };
+
+      mockPrizesRepository.findOne.mockResolvedValue(mockPrize);
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+      mockPrizesRepository.remove.mockResolvedValue(undefined);
+
+      await service.remove('prize-1', 'device-1');
+
+      expect(mockPrizesRepository.remove).toHaveBeenCalledWith(mockPrize);
+    });
+
+    it('should allow DOER to delete their own proposed prize', async () => {
+      const mockPrize = {
+        id: 'prize-1',
+        state: PrizeState.PROPOSED,
+        proposerDeviceId: 'device-1',
+      };
+      const device = { id: 'device-1', role: DeviceRole.DOER };
+
+      mockPrizesRepository.findOne.mockResolvedValue(mockPrize);
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+      mockPrizesRepository.remove.mockResolvedValue(undefined);
+
+      await service.remove('prize-1', 'device-1');
+
+      expect(mockPrizesRepository.remove).toHaveBeenCalledWith(mockPrize);
+    });
+
+    it('should throw ForbiddenException when DOER tries to delete available prize', async () => {
+      const mockPrize = { id: 'prize-1', state: PrizeState.AVAILABLE };
+      const device = { id: 'device-1', role: DeviceRole.DOER };
+
+      mockPrizesRepository.findOne.mockResolvedValue(mockPrize);
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+
+      await expect(service.remove('prize-1', 'device-1')).rejects.toThrow(
+        ForbiddenException,
+      );
+    });
+  });
+
+  describe('findBySession', () => {
+    it('should return prizes filtered by session and state', async () => {
+      const mockPrizes = [
+        { id: 'prize-1', sessionId: 'session-1', state: PrizeState.AVAILABLE },
+      ];
+
+      mockPrizesRepository.find.mockResolvedValue(mockPrizes);
+
+      const result = await service.findBySession(
+        'session-1',
+        PrizeState.AVAILABLE,
+      );
+
+      expect(result).toEqual(mockPrizes);
+      expect(mockPrizesRepository.find).toHaveBeenCalledWith({
+        where: { sessionId: 'session-1', state: PrizeState.AVAILABLE },
+        order: { createdAt: 'DESC' },
+      });
+    });
+  });
+
+  describe('findOne', () => {
+    it('should return prize when found', async () => {
+      const mockPrize = { id: 'prize-1' };
+      mockPrizesRepository.findOne.mockResolvedValue(mockPrize);
+
+      const result = await service.findOne('prize-1');
+
+      expect(result).toEqual(mockPrize);
+    });
+
+    it('should throw NotFoundException when prize not found', async () => {
+      mockPrizesRepository.findOne.mockResolvedValue(null);
+
+      await expect(service.findOne('invalid-id')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+});

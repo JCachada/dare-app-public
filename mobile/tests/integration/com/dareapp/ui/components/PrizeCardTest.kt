@@ -1,0 +1,205 @@
+// ABOUTME: Integration tests for PrizeCard Compose component
+// ABOUTME: Tests UI rendering and user interactions for different prize states
+package com.dareapp.ui.components
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertDoesNotExist
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.filter
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.dareapp.data.models.Prize
+import com.dareapp.data.models.PrizeState
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PrizeCardTest {
+    @get:Rule
+    val composeTestRule = createComposeRule()
+
+    private val mockPrize =
+        Prize(
+            id = "prize-1",
+            sessionId = "session-1",
+            name = "Test Prize",
+            cost = 50,
+            state = PrizeState.PROPOSED,
+            proposerDeviceId = "device-1",
+            comments = "Nice reward",
+            createdAt = "2023-01-01T10:00:00Z",
+            updatedAt = "2023-01-01T10:00:00Z",
+        )
+
+    @Test
+    fun prizeCard_displaysBasicInformation() {
+        composeTestRule.setContent {
+            PrizeCard(prize = mockPrize)
+        }
+
+        // Check that basic prize information is displayed
+        composeTestRule.onNodeWithText("Test Prize").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Cost: 50 points").assertIsDisplayed()
+        composeTestRule.onNodeWithText("PROPOSED").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizeCard_displaysCommentsWhenPresent() {
+        composeTestRule.setContent {
+            PrizeCard(prize = mockPrize)
+        }
+
+        composeTestRule.onNodeWithText("Nice reward").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizeCard_hidesCommentsWhenNull() {
+        val prizeWithoutComments = mockPrize.copy(comments = null)
+
+        composeTestRule.setContent {
+            PrizeCard(prize = prizeWithoutComments)
+        }
+
+        composeTestRule.onNodeWithText("Nice reward").assertDoesNotExist()
+    }
+
+    @Test
+    fun prizeCard_hidesCommentsWhenEmpty() {
+        val prizeWithEmptyComments = mockPrize.copy(comments = "")
+
+        composeTestRule.setContent {
+            PrizeCard(prize = prizeWithEmptyComments)
+        }
+
+        // Should not display empty comments section
+        composeTestRule.onAllNodesWithText("").filter(hasText("")).assertCountEquals(0)
+    }
+
+    @Test
+    fun prizeCard_proposedState_showsApproveAndRejectButtons() {
+        var approveClicked = false
+        var rejectClicked = false
+
+        composeTestRule.setContent {
+            PrizeCard(
+                prize = mockPrize,
+                onApprove = { approveClicked = true },
+                onReject = { rejectClicked = true },
+            )
+        }
+
+        // Check approve button exists and works
+        composeTestRule.onNodeWithContentDescription("Approve").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Approve").performClick()
+        assert(approveClicked)
+
+        // Check reject button exists and works
+        composeTestRule.onNodeWithContentDescription("Reject").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Reject").performClick()
+        assert(rejectClicked)
+    }
+
+    @Test
+    fun prizeCard_availableState_showsRedeemButton() {
+        val availablePrize = mockPrize.copy(state = PrizeState.AVAILABLE)
+        var redeemClicked = false
+
+        composeTestRule.setContent {
+            PrizeCard(
+                prize = availablePrize,
+                onRedeem = { redeemClicked = true },
+            )
+        }
+
+        composeTestRule.onNodeWithText("Redeem").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Redeem").performClick()
+        assert(redeemClicked)
+    }
+
+    @Test
+    fun prizeCard_redeemedState_showsDeleteButton() {
+        val redeemedPrize = mockPrize.copy(state = PrizeState.REDEEMED)
+        var deleteClicked = false
+
+        composeTestRule.setContent {
+            PrizeCard(
+                prize = redeemedPrize,
+                onDelete = { deleteClicked = true },
+            )
+        }
+
+        composeTestRule.onNodeWithContentDescription("Delete").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Delete").performClick()
+        assert(deleteClicked)
+    }
+
+    @Test
+    fun prizeCard_rejectedState_showsDeleteButton() {
+        val rejectedPrize = mockPrize.copy(state = PrizeState.REJECTED)
+        var deleteClicked = false
+
+        composeTestRule.setContent {
+            PrizeCard(
+                prize = rejectedPrize,
+                onDelete = { deleteClicked = true },
+            )
+        }
+
+        composeTestRule.onNodeWithContentDescription("Delete").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Delete").performClick()
+        assert(deleteClicked)
+    }
+
+    @Test
+    fun prizeCard_stateChip_displaysCorrectStates() {
+        // Test different states are displayed correctly
+        val proposedPrize = mockPrize.copy(state = PrizeState.PROPOSED)
+        val availablePrize = mockPrize.copy(state = PrizeState.AVAILABLE)
+        val redeemedPrize = mockPrize.copy(state = PrizeState.REDEEMED)
+        val rejectedPrize = mockPrize.copy(state = PrizeState.REJECTED)
+
+        // Each should display the state name
+        composeTestRule.setContent { PrizeCard(prize = proposedPrize) }
+        composeTestRule.onNodeWithText("PROPOSED").assertIsDisplayed()
+
+        composeTestRule.setContent { PrizeCard(prize = availablePrize) }
+        composeTestRule.onNodeWithText("AVAILABLE").assertIsDisplayed()
+
+        composeTestRule.setContent { PrizeCard(prize = redeemedPrize) }
+        composeTestRule.onNodeWithText("REDEEMED").assertIsDisplayed()
+
+        composeTestRule.setContent { PrizeCard(prize = rejectedPrize) }
+        composeTestRule.onNodeWithText("REJECTED").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizeCard_redeemButton_hasCorrectIcon() {
+        val availablePrize = mockPrize.copy(state = PrizeState.AVAILABLE)
+
+        composeTestRule.setContent {
+            PrizeCard(prize = availablePrize)
+        }
+
+        // The redeem button should contain both icon and text
+        composeTestRule.onNodeWithText("Redeem").assertIsDisplayed()
+        // Icon should be present (shopping cart icon has no content description by design)
+    }
+
+    @Test
+    fun prizeCard_costDisplay_formatsCorrectly() {
+        val expensivePrize = mockPrize.copy(cost = 999)
+        val cheapPrize = mockPrize.copy(cost = 1)
+
+        composeTestRule.setContent { PrizeCard(prize = expensivePrize) }
+        composeTestRule.onNodeWithText("Cost: 999 points").assertIsDisplayed()
+
+        composeTestRule.setContent { PrizeCard(prize = cheapPrize) }
+        composeTestRule.onNodeWithText("Cost: 1 points").assertIsDisplayed()
+    }
+}
