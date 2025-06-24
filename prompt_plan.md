@@ -109,7 +109,7 @@ _(Milestones 2‑6 follow with 6‑9 granular tasks each.)_
 - ✅ **Prompt 1** – Initialise Monorepo & CI - **COMPLETED**
 - ✅ **Prompt 2** – Session & Device Schema + API - **COMPLETED**
 - ✅ **Prompt 3** – Dares & Prizes Models - **COMPLETED**
-- 🔄 **Prompt 4** – Points, AuditLog & Award Flow - _Backend COMPLETED, Mobile pending_
+- ✅ **Prompt 4** – Points, AuditLog & Award Flow - **COMPLETED**
 - ⏳ **Prompt 5** – WebSocket Sync & In‑App Notifications - _Pending_
 - ⏳ **Prompt 6** – Validation Rules, TTL Jobs & Error UX - _Pending_
 - ⏳ **Prompt 7** – Final Polish & Store Release - _Pending_

@@ -5,6 +5,8 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -12,6 +14,7 @@ import { Dare, DareState } from '../entities/dare.entity';
 import { Device, DeviceRole } from '../entities/device.entity';
 import { CreateDareDto } from './dto/create-dare.dto';
 import { UpdateDareDto } from './dto/update-dare.dto';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class DaresService {
@@ -20,6 +23,8 @@ export class DaresService {
     private daresRepository: Repository<Dare>,
     @InjectRepository(Device)
     private devicesRepository: Repository<Device>,
+    @Inject(forwardRef(() => NotificationsService))
+    private notificationsService: NotificationsService,
   ) {}
 
   async create(createDareDto: CreateDareDto, deviceId: string): Promise<Dare> {
@@ -72,7 +77,19 @@ export class DaresService {
       proposerDeviceId,
     });
 
-    return await this.daresRepository.save(dare);
+    const savedDare = await this.daresRepository.save(dare);
+
+    // Create notification for cross-role action
+    if (device.role === DeviceRole.DOER) {
+      await this.notificationsService.createNotificationForCrossRoleAction(
+        savedDare.sessionId,
+        deviceId,
+        'dare.proposed',
+        `New dare proposed: ${savedDare.title}`,
+      );
+    }
+
+    return savedDare;
   }
 
   async findBySession(sessionId: string, state?: DareState): Promise<Dare[]> {
@@ -131,8 +148,41 @@ export class DaresService {
       }
     }
 
+    const previousState = dare.state;
     Object.assign(dare, updateDareDto);
-    return await this.daresRepository.save(dare);
+    const updatedDare = await this.daresRepository.save(dare);
+
+    // Create notifications for state changes
+    if (updateDareDto.state && updateDareDto.state !== previousState) {
+      let message = '';
+      let eventType = '';
+
+      switch (updateDareDto.state) {
+        case DareState.ACTIVE:
+          message = `Dare approved: ${updatedDare.title}`;
+          eventType = 'dare.approved';
+          break;
+        case DareState.REJECTED:
+          message = `Dare rejected: ${updatedDare.title}`;
+          eventType = 'dare.rejected';
+          break;
+        case DareState.COMPLETED:
+          message = `Dare completed: ${updatedDare.title}`;
+          eventType = 'dare.completed';
+          break;
+      }
+
+      if (message) {
+        await this.notificationsService.createNotificationForCrossRoleAction(
+          updatedDare.sessionId,
+          deviceId,
+          eventType,
+          message,
+        );
+      }
+    }
+
+    return updatedDare;
   }
 
   async remove(id: string, deviceId: string): Promise<void> {

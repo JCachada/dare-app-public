@@ -11,6 +11,7 @@ import {
 import { DaresService } from '../../../src/dares/dares.service';
 import { Dare, DareState } from '../../../src/entities/dare.entity';
 import { Device, DeviceRole } from '../../../src/entities/device.entity';
+import { NotificationsService } from '../../../src/notifications/notifications.service';
 
 describe('DaresService', () => {
   let service: DaresService;
@@ -30,6 +31,10 @@ describe('DaresService', () => {
     findOne: jest.fn(),
   };
 
+  const mockNotificationsService = {
+    createNotificationForCrossRoleAction: jest.fn(),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -41,6 +46,10 @@ describe('DaresService', () => {
         {
           provide: getRepositoryToken(Device),
           useValue: mockDevicesRepository,
+        },
+        {
+          provide: NotificationsService,
+          useValue: mockNotificationsService,
         },
       ],
     }).compile();
@@ -122,6 +131,14 @@ describe('DaresService', () => {
         state: DareState.PROPOSED,
         proposerDeviceId: 'device-1',
       });
+      expect(
+        mockNotificationsService.createNotificationForCrossRoleAction,
+      ).toHaveBeenCalledWith(
+        savedDare.sessionId,
+        'device-1',
+        'dare.proposed',
+        `New dare proposed: ${savedDare.title}`,
+      );
     });
 
     it('should throw NotFoundException when device not found', async () => {
@@ -163,6 +180,8 @@ describe('DaresService', () => {
   describe('update', () => {
     const mockDare = {
       id: 'dare-1',
+      sessionId: 'session-1',
+      title: 'Test Dare',
       state: DareState.PROPOSED,
       proposerDeviceId: 'device-1',
     };
@@ -195,6 +214,14 @@ describe('DaresService', () => {
       const result = await service.update('dare-1', updateDto, 'device-2');
 
       expect(result.state).toBe(DareState.ACTIVE);
+      expect(
+        mockNotificationsService.createNotificationForCrossRoleAction,
+      ).toHaveBeenCalledWith(
+        mockDare.sessionId,
+        'device-2',
+        'dare.approved',
+        `Dare approved: ${mockDare.title}`,
+      );
     });
 
     it('should throw ForbiddenException when DOER tries to approve dare', async () => {
