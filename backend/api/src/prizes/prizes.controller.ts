@@ -10,17 +10,24 @@ import {
   Delete,
   Query,
   Headers,
+  UseGuards,
 } from '@nestjs/common';
 import { PrizesService } from './prizes.service';
 import { CreatePrizeDto } from './dto/create-prize.dto';
 import { UpdatePrizeDto } from './dto/update-prize.dto';
 import { PrizeState } from '../entities/prize.entity';
+import {
+  EntityLimitsGuard,
+  EntityLimits,
+} from '../common/guards/entity-limits.guard';
 
 @Controller('prizes')
 export class PrizesController {
   constructor(private readonly prizesService: PrizesService) {}
 
   @Post()
+  @UseGuards(EntityLimitsGuard)
+  @EntityLimits({ availablePrizes: 20, proposedPrizes: 5 })
   create(
     @Body() createPrizeDto: CreatePrizeDto,
     @Headers('x-device-id') deviceId: string,
