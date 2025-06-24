@@ -37,6 +37,8 @@ fun DareCard(
     onReject: () -> Unit = {},
     onComplete: () -> Unit = {},
     onDelete: () -> Unit = {},
+    onAwardPoints: (Dare) -> Unit = {},
+    isDArer: Boolean = false,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -117,8 +119,30 @@ fun DareCard(
                                 Text("Complete")
                             }
                         }
+                        DareState.COMPLETED -> {
+                            if (isDArer) {
+                                Button(
+                                    onClick = { onAwardPoints(dare) },
+                                    modifier = Modifier.height(32.dp),
+                                ) {
+                                    Text("Award Points")
+                                }
+                            } else {
+                                // Completed dares can be deleted
+                                IconButton(
+                                    onClick = onDelete,
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Delete,
+                                        contentDescription = "Delete",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
                         else -> {
-                            // Completed or rejected dares can be deleted
+                            // Rejected dares can be deleted
                             IconButton(
                                 onClick = onDelete,
                                 modifier = Modifier.size(32.dp),
