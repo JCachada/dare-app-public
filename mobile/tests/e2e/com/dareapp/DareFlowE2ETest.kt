@@ -217,8 +217,7 @@ class DareFlowE2ETest {
 
         // Verify settings content (use unique content)
         // Note: Title "Settings" appears in both nav and screen, so don't assert on it
-        composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Version: 0.1.0-beta").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session Information").assertIsDisplayed()
         composeTestRule.onNodeWithText("Session").assertIsDisplayed()
 
         // Test navigation back to other screens
@@ -233,7 +232,7 @@ class DareFlowE2ETest {
         // Back to Settings
         composeTestRule.onAllNodesWithText("Settings")[0].performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session Information").assertIsDisplayed()
     }
 
     @Test

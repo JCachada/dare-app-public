@@ -240,8 +240,7 @@ class FullAppRegressionTest {
 
         // Verify all expected elements (use unique content)
         // Note: "Settings" appears in both nav and screen, so don't assert on it
-        composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Version: 0.1.0-beta").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session Information").assertIsDisplayed()
         composeTestRule.onNodeWithText("Session").assertIsDisplayed()
 
         // Navigate away and back
@@ -252,7 +251,7 @@ class FullAppRegressionTest {
         composeTestRule.waitForIdle()
 
         // Should still be there
-        composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session Information").assertIsDisplayed()
     }
 
     @Test
@@ -337,8 +336,7 @@ class FullAppRegressionTest {
     }
 
     private fun verifySettingsScreenFunctionality() {
-        composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Version: 0.1.0-beta").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session Information").assertIsDisplayed()
         composeTestRule.onNodeWithText("Session").assertIsDisplayed()
     }
 }

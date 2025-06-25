@@ -59,7 +59,7 @@ class MainAppScreenTest {
         composeTestRule.waitForIdle()
 
         // Should show Settings screen content
-        composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session Information").assertIsDisplayed()
     }
 
     @Test

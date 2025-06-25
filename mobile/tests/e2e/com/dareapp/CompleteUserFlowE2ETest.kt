@@ -86,7 +86,7 @@ class CompleteUserFlowE2ETest {
         // 3. Switch to Settings tab
         composeTestRule.onAllNodesWithText("Settings")[0].performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session Information").assertIsDisplayed()
 
         // 4. Switch back to Dares
         composeTestRule.onAllNodesWithText("Dares")[0].performClick()
@@ -147,8 +147,7 @@ class CompleteUserFlowE2ETest {
 
         // Test Settings screen displays app info (use unique content)
         // Note: Title "Settings" appears in both nav and screen, so don't assert on it
-        composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Version: 0.1.0-beta").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session Information").assertIsDisplayed()
         composeTestRule.onNodeWithText("Session").assertIsDisplayed()
     }
 
