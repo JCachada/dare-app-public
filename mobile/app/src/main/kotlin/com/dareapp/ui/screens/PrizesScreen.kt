@@ -43,9 +43,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.dareapp.data.models.DeviceRole
 import com.dareapp.data.models.Prize
 import com.dareapp.data.models.PrizeState
+import com.dareapp.data.points.PointsRepository
 import com.dareapp.data.prizes.PrizesRepository
+import com.dareapp.ui.components.CreatePrizeDialog
 import com.dareapp.ui.components.EmptyState
 import com.dareapp.ui.components.EmptyStateType
 import com.dareapp.ui.components.FilterOptions
@@ -58,32 +61,47 @@ import kotlinx.coroutines.launch
 @Composable
 fun PrizesScreen() {
     val context = LocalContext.current
-    val repository = remember { PrizesRepository(context) }
-    PrizesScreenWithRepository(repository)
+    val prizesRepository = remember { PrizesRepository(context) }
+    val pointsRepository = remember { PointsRepository(context) }
+    PrizesScreenWithRepository(
+        repository = prizesRepository,
+        pointsRepository = pointsRepository,
+        sessionId = "sample-session",
+        deviceId = "sample-device",
+        role = DeviceRole.DARER,
+    )
 }
 
 @Composable
-fun PrizesScreenWithRepository(repository: PrizesRepository) {
+fun PrizesScreenWithRepository(
+    repository: PrizesRepository,
+    pointsRepository: PointsRepository,
+    sessionId: String,
+    deviceId: String,
+    role: DeviceRole?,
+) {
     val scope = rememberCoroutineScope()
 
     val prizes by repository.prizes.collectAsState()
     val isLoading by repository.isLoading.collectAsState()
     val error by repository.error.collectAsState()
 
-    // TODO: Get these from session state
-    val sessionId = "sample-session-id"
-    val deviceId = "sample-device-id"
-    val currentPoints = 0
+    val points by pointsRepository.points.collectAsState()
+    val currentPoints = points?.currentTotal ?: 0
+    val isDarer = role == DeviceRole.DARER
+    var showCreateDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(sessionId) {
         repository.loadPrizes(sessionId)
+        pointsRepository.loadPoints(sessionId)
     }
 
     PrizesScreenContent(
         prizes = prizes,
         currentPoints = currentPoints,
+        isDarer = isDarer,
         onCreatePrize = {
-            // TODO: Navigate to create prize screen
+            showCreateDialog = true
         },
         onApprovePrize = { prizeId ->
             scope.launch {
@@ -116,6 +134,24 @@ fun PrizesScreenWithRepository(repository: PrizesRepository) {
         isLoading = isLoading,
         error = error,
     )
+
+    if (showCreateDialog) {
+        CreatePrizeDialog(
+            onDismiss = { showCreateDialog = false },
+            onConfirm = { title, description, cost ->
+                scope.launch {
+                    repository.createPrize(
+                        sessionId = sessionId,
+                        name = title,
+                        cost = cost,
+                        comments = description,
+                        deviceId = deviceId,
+                    )
+                }
+                showCreateDialog = false
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -123,6 +159,7 @@ fun PrizesScreenWithRepository(repository: PrizesRepository) {
 fun PrizesScreenContent(
     prizes: List<Prize> = emptyList(),
     currentPoints: Int = 0,
+    isDarer: Boolean = false,
     onCreatePrize: () -> Unit = {},
     onApprovePrize: (String) -> Unit = {},
     onRejectPrize: (String) -> Unit = {},
@@ -246,6 +283,7 @@ fun PrizesScreenContent(
                                 onReject = { onRejectPrize(prize.id) },
                                 onRedeem = { onRedeemPrize(prize.id) },
                                 onDelete = { onDeletePrize(prize.id) },
+                                isDarer = isDarer,
                             )
                         }
 

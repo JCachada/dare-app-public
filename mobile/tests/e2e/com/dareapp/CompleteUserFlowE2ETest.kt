@@ -4,6 +4,7 @@ package com.dareapp
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -58,6 +59,7 @@ class CompleteUserFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // 6. Should now be in main app with bottom navigation
+        // Note: These assertions check navigation elements are present
         composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
         composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
         composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
@@ -74,16 +76,16 @@ class CompleteUserFlowE2ETest {
         composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
 
         // 2. Switch to Prizes tab
-        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
         composeTestRule.waitForIdle()
 
         // 3. Switch to Settings tab
-        composeTestRule.onNodeWithText("Settings").performClick()
+        composeTestRule.onAllNodesWithText("Settings")[0].performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
 
         // 4. Switch back to Dares
-        composeTestRule.onNodeWithText("Dares").performClick()
+        composeTestRule.onAllNodesWithText("Dares")[0].performClick()
         composeTestRule.waitForIdle()
     }
 
@@ -112,7 +114,7 @@ class CompleteUserFlowE2ETest {
         navigateToMainApp()
 
         // Navigate to Prizes tab
-        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
         composeTestRule.waitForIdle()
 
         // Test Prizes screen has proper tab structure
@@ -136,11 +138,11 @@ class CompleteUserFlowE2ETest {
         navigateToMainApp()
 
         // Navigate to Settings tab
-        composeTestRule.onNodeWithText("Settings").performClick()
+        composeTestRule.onAllNodesWithText("Settings")[0].performClick()
         composeTestRule.waitForIdle()
 
-        // Test Settings screen displays app info
-        composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
+        // Test Settings screen displays app info (use unique content)
+        // Note: Title "Settings" appears in both nav and screen, so don't assert on it
         composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
         composeTestRule.onNodeWithText("Version: 0.1.0-beta").assertIsDisplayed()
         composeTestRule.onNodeWithText("Session").assertIsDisplayed()
@@ -159,7 +161,7 @@ class CompleteUserFlowE2ETest {
         // The exact message depends on whether data is loaded or not
 
         // Test empty states in Prizes screen
-        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Available").performClick()
@@ -174,7 +176,7 @@ class CompleteUserFlowE2ETest {
         composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
 
         // Navigate to Prizes and test sort/filter there too
-        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
@@ -188,7 +190,7 @@ class CompleteUserFlowE2ETest {
         // Note: FAB contentDescription is "Add Dare"
 
         // Navigate to Prizes and test FAB there
-        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
         composeTestRule.waitForIdle()
 
         // Test FAB exists in Prizes screen (should see + button)
@@ -213,6 +215,7 @@ class CompleteUserFlowE2ETest {
         composeTestRule.onNodeWithText("Continue to App").performClick()
         composeTestRule.waitForIdle()
 
+        // Note: These assertions check navigation elements are present
         composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
         composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
         composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
@@ -226,7 +229,7 @@ class CompleteUserFlowE2ETest {
         // The star icon should be visible (used for points)
 
         // Navigate to Prizes and check points display there too
-        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
         composeTestRule.waitForIdle()
     }
 

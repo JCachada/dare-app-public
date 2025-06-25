@@ -9,17 +9,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.dareapp.data.models.DeviceRole
+import com.dareapp.data.sessions.SessionRepository
 import com.dareapp.ui.screens.DaresScreen
 import com.dareapp.ui.screens.MainAppScreen
 import com.dareapp.ui.screens.PairingScreen
 import com.dareapp.ui.screens.PickRoleScreen
 import com.dareapp.ui.screens.PrizesScreen
 import com.dareapp.ui.screens.SettingsScreen
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +49,17 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun DareAppNavigation() {
     val navController = rememberNavController()
+    val context = LocalContext.current
+    val sessionRepository = remember { SessionRepository(context) }
+    val sessionState by sessionRepository.sessionState.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    // Navigate to pairing screen when session is created
+    LaunchedEffect(sessionState.sessionId) {
+        if (sessionState.sessionId != null && sessionState.deviceId != null) {
+            navController.navigate("pairing/${sessionState.sessionId}/${sessionState.role?.name}")
+        }
+    }
 
     NavHost(
         navController = navController,
@@ -47,11 +67,13 @@ fun DareAppNavigation() {
     ) {
         composable("pick_role") {
             PickRoleScreen(
-                onRoleSelected = { role, friendlyName ->
-                    // TODO: Call API to create session
-                    // For now, simulate successful creation
-                    navController.navigate("pairing/sample-session-id/${role.name}")
+                onRoleSelected = { role: DeviceRole, friendlyName: String ->
+                    scope.launch {
+                        sessionRepository.createSession(role, friendlyName)
+                    }
                 },
+                isLoading = sessionState.isLoading,
+                error = sessionState.error,
             )
         }
 
@@ -71,7 +93,11 @@ fun DareAppNavigation() {
         }
 
         composable("main_app") {
-            MainAppScreen()
+            MainAppScreen(
+                sessionId = sessionState.sessionId ?: "",
+                deviceId = sessionState.deviceId ?: "",
+                role = sessionState.role,
+            )
         }
 
         composable("dares") {

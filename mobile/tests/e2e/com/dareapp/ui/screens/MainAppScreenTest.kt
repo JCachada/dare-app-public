@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.dareapp.data.models.DeviceRole
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,7 +21,11 @@ class MainAppScreenTest {
     @Test
     fun mainAppScreen_displaysBottomNavigation() {
         composeTestRule.setContent {
-            MainAppScreen()
+            MainAppScreen(
+                sessionId = "test-session",
+                deviceId = "test-device",
+                role = DeviceRole.DARER,
+            )
         }
 
         // Check that all navigation items are present (they appear twice - nav and content)
@@ -32,7 +37,11 @@ class MainAppScreenTest {
     @Test
     fun mainAppScreen_navigationWorks() {
         composeTestRule.setContent {
-            MainAppScreen()
+            MainAppScreen(
+                sessionId = "test-session",
+                deviceId = "test-device",
+                role = DeviceRole.DARER,
+            )
         }
 
         // Should start with Dares screen content (check for unique Dares screen element)
@@ -56,7 +65,11 @@ class MainAppScreenTest {
     @Test
     fun mainAppScreen_defaultsToFirstTab() {
         composeTestRule.setContent {
-            MainAppScreen()
+            MainAppScreen(
+                sessionId = "test-session",
+                deviceId = "test-device",
+                role = DeviceRole.DARER,
+            )
         }
 
         // Dares screen should be shown by default (check for unique Dares screen element)

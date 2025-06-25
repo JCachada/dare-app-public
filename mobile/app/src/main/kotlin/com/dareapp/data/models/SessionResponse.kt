@@ -1,6 +1,6 @@
 // ABOUTME: Data models for session API responses
 // ABOUTME: Matches backend DTOs for session and device creation
-package com.dareapp.data.model
+package com.dareapp.data.models
 
 data class SessionResponse(
     val sessionId: String,

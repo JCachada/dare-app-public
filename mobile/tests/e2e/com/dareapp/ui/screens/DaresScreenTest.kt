@@ -63,6 +63,8 @@ class DaresScreenTest {
             DaresScreenContent(dares = mockDares)
         }
 
+        // Note: This test is for isolated DaresScreenContent, not full app
+        // If this starts failing with "multiple nodes", it means the component structure changed
         composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
     }
 

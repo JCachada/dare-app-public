@@ -38,7 +38,7 @@ fun DareCard(
     onComplete: () -> Unit = {},
     onDelete: () -> Unit = {},
     onAwardPoints: (Dare) -> Unit = {},
-    isDArer: Boolean = false,
+    isDarer: Boolean = false,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -120,7 +120,7 @@ fun DareCard(
                             }
                         }
                         DareState.COMPLETED -> {
-                            if (isDArer) {
+                            if (isDarer) {
                                 Button(
                                     onClick = { onAwardPoints(dare) },
                                     modifier = Modifier.height(32.dp),

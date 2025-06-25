@@ -5,7 +5,7 @@ package com.dareapp.ui.screens
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -16,16 +16,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import com.dareapp.data.dares.DaresRepository
+import com.dareapp.data.models.DeviceRole
+import com.dareapp.data.notifications.NotificationRepository
+import com.dareapp.data.points.PointsRepository
 import com.dareapp.data.prizes.PrizesRepository
 import com.dareapp.data.websocket.WebSocketManager
+import com.dareapp.ui.components.NotificationBanner
 
 data class BottomNavItem(
     val title: String,
@@ -34,24 +40,29 @@ data class BottomNavItem(
 )
 
 @Composable
-fun MainAppScreen() {
+fun MainAppScreen(
+    sessionId: String,
+    deviceId: String,
+    role: DeviceRole?,
+) {
     val context = LocalContext.current
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
     // Create shared repositories and WebSocket manager
     val daresRepository = remember { DaresRepository(context) }
     val prizesRepository = remember { PrizesRepository(context) }
+    val pointsRepository = remember { PointsRepository(context) }
+    val notificationRepository = remember { NotificationRepository() }
     val webSocketManager =
         remember {
-            WebSocketManager(context, daresRepository, prizesRepository)
+            WebSocketManager(context, daresRepository, prizesRepository, notificationRepository)
         }
 
-    // TODO: Get these from session state
-    val sessionId = "sample-session-id"
-    val deviceId = "sample-device-id"
+    val notifications by notificationRepository.notifications.collectAsState()
+    val currentNotification = notifications.firstOrNull()
 
     // Connect WebSocket when screen starts
-    LaunchedEffect(Unit) {
+    LaunchedEffect(sessionId, deviceId) {
         webSocketManager.connect(sessionId, deviceId)
     }
 
@@ -66,18 +77,18 @@ fun MainAppScreen() {
         listOf(
             BottomNavItem(
                 title = "Dares",
-                icon = Icons.Default.Assignment,
-                screen = { DaresScreenWithRepository(daresRepository) },
+                icon = Icons.AutoMirrored.Filled.Assignment,
+                screen = { DaresScreenWithRepository(daresRepository, pointsRepository, sessionId, deviceId, role) },
             ),
             BottomNavItem(
                 title = "Prizes",
                 icon = Icons.Default.Inventory,
-                screen = { PrizesScreenWithRepository(prizesRepository) },
+                screen = { PrizesScreenWithRepository(prizesRepository, pointsRepository, sessionId, deviceId, role) },
             ),
             BottomNavItem(
                 title = "Settings",
                 icon = Icons.Default.Settings,
-                screen = { SettingsScreen() },
+                screen = { SettingsScreen(sessionId, deviceId, role?.name) },
             ),
         )
 
@@ -97,6 +108,15 @@ fun MainAppScreen() {
     ) { paddingValues ->
         Box(modifier = Modifier.padding(paddingValues)) {
             navigationItems[selectedTabIndex].screen()
+
+            // Show notification banner at the top
+            NotificationBanner(
+                notification = currentNotification,
+                onDismiss = { notificationId ->
+                    notificationRepository.dismissNotification(notificationId)
+                },
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
         }
     }
 }

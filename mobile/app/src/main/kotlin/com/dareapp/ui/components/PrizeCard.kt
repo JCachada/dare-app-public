@@ -39,6 +39,7 @@ fun PrizeCard(
     onReject: () -> Unit = {},
     onRedeem: () -> Unit = {},
     onDelete: () -> Unit = {},
+    isDarer: Boolean = false,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -91,43 +92,49 @@ fun PrizeCard(
             ) {
                 when (prize.state) {
                     PrizeState.PROPOSED -> {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            IconButton(
-                                onClick = onApprove,
-                                modifier = Modifier.size(32.dp),
+                        // Only Darers can approve/reject proposed prizes
+                        if (isDarer) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Icon(
-                                    Icons.Default.Check,
-                                    contentDescription = "Approve",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            IconButton(
-                                onClick = onReject,
-                                modifier = Modifier.size(32.dp),
-                            ) {
-                                Icon(
-                                    Icons.Default.Close,
-                                    contentDescription = "Reject",
-                                    tint = MaterialTheme.colorScheme.error,
-                                )
+                                IconButton(
+                                    onClick = onApprove,
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Check,
+                                        contentDescription = "Approve",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                IconButton(
+                                    onClick = onReject,
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Close,
+                                        contentDescription = "Reject",
+                                        tint = MaterialTheme.colorScheme.error,
+                                    )
+                                }
                             }
                         }
                     }
                     PrizeState.AVAILABLE -> {
-                        Button(
-                            onClick = onRedeem,
-                            modifier = Modifier.height(36.dp),
-                        ) {
-                            Icon(
-                                Icons.Default.ShoppingCart,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Redeem")
+                        // Only Doers can redeem available prizes
+                        if (!isDarer) {
+                            Button(
+                                onClick = onRedeem,
+                                modifier = Modifier.height(36.dp),
+                            ) {
+                                Icon(
+                                    Icons.Default.ShoppingCart,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Redeem")
+                            }
                         }
                     }
                     else -> {

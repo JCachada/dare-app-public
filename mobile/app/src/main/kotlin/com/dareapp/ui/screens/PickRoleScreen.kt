@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,12 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.dareapp.data.model.DeviceRole
+import com.dareapp.data.models.DeviceRole
 
 @Composable
 fun PickRoleScreen(
     onRoleSelected: (DeviceRole, String) -> Unit,
     modifier: Modifier = Modifier,
+    isLoading: Boolean = false,
+    error: String? = null,
 ) {
     var friendlyName by remember { mutableStateOf("") }
 
@@ -52,12 +55,27 @@ fun PickRoleScreen(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 24.dp),
+                    .padding(bottom = 16.dp),
+            enabled = !isLoading,
         )
+
+        error?.let {
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
+        }
+
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
+        }
 
         Button(
             onClick = { onRoleSelected(DeviceRole.DARER, friendlyName) },
-            enabled = friendlyName.isNotBlank(),
+            enabled = friendlyName.isNotBlank() && !isLoading,
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -68,7 +86,7 @@ fun PickRoleScreen(
 
         Button(
             onClick = { onRoleSelected(DeviceRole.DOER, friendlyName) },
-            enabled = friendlyName.isNotBlank(),
+            enabled = friendlyName.isNotBlank() && !isLoading,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text("I'm the Dare Doer")

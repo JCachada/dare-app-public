@@ -46,7 +46,10 @@ import androidx.compose.ui.unit.dp
 import com.dareapp.data.dares.DaresRepository
 import com.dareapp.data.models.Dare
 import com.dareapp.data.models.DareState
+import com.dareapp.data.models.DeviceRole
+import com.dareapp.data.points.PointsRepository
 import com.dareapp.ui.components.AwardPointsDialog
+import com.dareapp.ui.components.CreateDareDialog
 import com.dareapp.ui.components.DareCard
 import com.dareapp.ui.components.EmptyState
 import com.dareapp.ui.components.EmptyStateType
@@ -59,33 +62,47 @@ import kotlinx.coroutines.launch
 @Composable
 fun DaresScreen() {
     val context = LocalContext.current
-    val repository = remember { DaresRepository(context) }
-    DaresScreenWithRepository(repository)
+    val daresRepository = remember { DaresRepository(context) }
+    val pointsRepository = remember { PointsRepository(context) }
+    DaresScreenWithRepository(
+        repository = daresRepository,
+        pointsRepository = pointsRepository,
+        sessionId = "sample-session",
+        deviceId = "sample-device",
+        role = DeviceRole.DARER,
+    )
 }
 
 @Composable
-fun DaresScreenWithRepository(repository: DaresRepository) {
+fun DaresScreenWithRepository(
+    repository: DaresRepository,
+    pointsRepository: PointsRepository,
+    sessionId: String,
+    deviceId: String,
+    role: DeviceRole?,
+) {
     val scope = rememberCoroutineScope()
 
     val dares by repository.dares.collectAsState()
     val isLoading by repository.isLoading.collectAsState()
     val error by repository.error.collectAsState()
 
-    // TODO: Get these from session state
-    val sessionId = "sample-session-id"
-    val deviceId = "sample-device-id"
-    val isDArer = true
-    val currentPoints = 0
+    val points by pointsRepository.points.collectAsState()
+    val currentPoints = points?.currentTotal ?: 0
 
-    LaunchedEffect(Unit) {
+    val isDarer = role == DeviceRole.DARER
+    var showCreateDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(sessionId) {
         repository.loadDares(sessionId)
+        pointsRepository.loadPoints(sessionId)
     }
 
     DaresScreenContent(
         dares = dares,
         currentPoints = currentPoints,
         onCreateDare = {
-            // TODO: Navigate to create dare screen
+            showCreateDialog = true
         },
         onApproveDare = { dareId ->
             scope.launch {
@@ -115,13 +132,34 @@ fun DaresScreenWithRepository(repository: DaresRepository) {
                 repository.deleteDare(dareId, deviceId)
             }
         },
-        onAwardPoints = { dareId, points ->
-            // TODO: Call points API to award points
+        onAwardPoints = { dareId, pointsToAward ->
+            scope.launch {
+                pointsRepository.awardPoints(deviceId, sessionId, dareId, pointsToAward)
+            }
         },
-        isDArer = isDArer,
+        isDarer = isDarer,
         isLoading = isLoading,
         error = error,
     )
+
+    if (showCreateDialog) {
+        CreateDareDialog(
+            onDismiss = { showCreateDialog = false },
+            onConfirm = { title, conditions, darePoints, comments ->
+                scope.launch {
+                    repository.createDare(
+                        sessionId = sessionId,
+                        title = title,
+                        conditions = conditions,
+                        points = darePoints,
+                        comments = comments,
+                        deviceId = deviceId,
+                    )
+                }
+                showCreateDialog = false
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -135,7 +173,7 @@ fun DaresScreenContent(
     onCompleteDare: (String) -> Unit = {},
     onDeleteDare: (String) -> Unit = {},
     onAwardPoints: (String, Int) -> Unit = { _, _ -> },
-    isDArer: Boolean = false,
+    isDarer: Boolean = false,
     isLoading: Boolean = false,
     error: String? = null,
 ) {
@@ -260,7 +298,7 @@ fun DaresScreenContent(
                                     selectedDareForAward = selectedDare
                                     showAwardDialog = true
                                 },
-                                isDArer = isDArer,
+                                isDarer = isDarer,
                             )
                         }
 

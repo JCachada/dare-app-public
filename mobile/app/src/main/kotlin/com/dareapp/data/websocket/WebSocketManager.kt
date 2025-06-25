@@ -5,6 +5,9 @@ package com.dareapp.data.websocket
 import android.content.Context
 import com.dareapp.AppConfig
 import com.dareapp.data.dares.DaresRepository
+import com.dareapp.data.notifications.InAppNotification
+import com.dareapp.data.notifications.NotificationRepository
+import com.dareapp.data.notifications.NotificationType
 import com.dareapp.data.prizes.PrizesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +22,7 @@ class WebSocketManager(
     private val context: Context,
     private val daresRepository: DaresRepository,
     private val prizesRepository: PrizesRepository,
+    private val notificationRepository: NotificationRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val webSocketClient = WebSocketClient(AppConfig.getBackendWebSocketUrl(context))
@@ -92,8 +96,16 @@ class WebSocketManager(
         if (payload != null) {
             try {
                 val message = payload.jsonPrimitive.content
-                // TODO: Show in-app notification or update notification repository
-                // For now, just trigger data refresh
+                // Show in-app notification
+                val notification =
+                    InAppNotification(
+                        id = "notif_${System.currentTimeMillis()}",
+                        title = "New Notification",
+                        message = message,
+                        type = NotificationType.SESSION_UPDATE,
+                    )
+                notificationRepository.addNotification(notification)
+                // Trigger data refresh
                 currentSessionId?.let { sessionId ->
                     scope.launch {
                         daresRepository.loadDares(sessionId)
@@ -107,12 +119,34 @@ class WebSocketManager(
     }
 
     private fun handlePointsEvent(event: WebSocketEvent) {
+        // Extract points information from the event payload
+        val payload = event.payload
+        var pointsMessage = "You've been awarded points"
+
+        if (payload != null) {
+            try {
+                // Parse points data from payload
+                val payloadData = payload.jsonPrimitive.content
+                pointsMessage = "You've been awarded $payloadData points"
+            } catch (e: Exception) {
+                // Use default message if parsing fails
+            }
+        }
+
         // Points have been awarded, refresh all data
         currentSessionId?.let { sessionId ->
             scope.launch {
                 daresRepository.loadDares(sessionId)
                 prizesRepository.loadPrizes(sessionId)
-                // TODO: Update points repository when implemented
+                // Show points notification
+                val notification =
+                    InAppNotification(
+                        id = "points_${System.currentTimeMillis()}",
+                        title = "Points Awarded!",
+                        message = pointsMessage,
+                        type = NotificationType.POINTS_AWARDED,
+                    )
+                notificationRepository.addNotification(notification)
             }
         }
     }

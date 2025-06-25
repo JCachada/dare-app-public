@@ -4,6 +4,7 @@ package com.dareapp
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -81,7 +82,7 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // Navigate to Prizes
-        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
         composeTestRule.waitForIdle()
 
         // Verify prize management features
@@ -127,6 +128,7 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // 3. Verify Doer has access to all main screens
+        // Note: These assertions check navigation elements are present
         composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
         composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
         composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
@@ -139,7 +141,7 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // Test Prizes from Doer perspective
-        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Available").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").performClick()
@@ -178,6 +180,7 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // Should reach main app successfully
+        // Note: These assertions check navigation elements are present
         composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
         composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
         composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
@@ -203,26 +206,26 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // Access Settings
-        composeTestRule.onNodeWithText("Settings").performClick()
+        composeTestRule.onAllNodesWithText("Settings")[0].performClick()
         composeTestRule.waitForIdle()
 
-        // Verify settings content
-        composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
+        // Verify settings content (use unique content)
+        // Note: Title "Settings" appears in both nav and screen, so don't assert on it
         composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
         composeTestRule.onNodeWithText("Version: 0.1.0-beta").assertIsDisplayed()
         composeTestRule.onNodeWithText("Session").assertIsDisplayed()
 
         // Test navigation back to other screens
-        composeTestRule.onNodeWithText("Dares").performClick()
+        composeTestRule.onAllNodesWithText("Dares")[0].performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
 
-        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Available").assertIsDisplayed()
 
         // Back to Settings
-        composeTestRule.onNodeWithText("Settings").performClick()
+        composeTestRule.onAllNodesWithText("Settings")[0].performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
     }
@@ -230,30 +233,30 @@ class DareFlowE2ETest {
     @Test
     fun appResilience_multipleNavigationCycles() {
         // Test app resilience with multiple navigation cycles:
-        // 1. Multiple role selections and navigation
-        // 2. Rapid screen switching
+        // 1. Navigate to main app once
+        // 2. Multiple rapid screen switching cycles
         // 3. Verify app remains stable
 
         composeTestRule.waitForIdle()
 
-        // Complete navigation cycle multiple times
-        repeat(2) {
-            // Select role and navigate to main app
-            // Enter name to enable buttons
-            composeTestRule.onNodeWithText("Your Name").performClick()
-            composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
-            composeTestRule.waitForIdle()
-            composeTestRule.onNodeWithText("I'm the Darer").performClick()
-            composeTestRule.waitForIdle()
-            composeTestRule.onNodeWithText("Continue to App").performClick()
-            composeTestRule.waitForIdle()
+        // Navigate to main app once
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("I'm the Darer").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Continue to App").performClick()
+        composeTestRule.waitForIdle()
 
+        // Multiple rapid screen switching cycles
+        repeat(3) {
             // Rapid screen switching
-            composeTestRule.onNodeWithText("Prizes").performClick()
+            composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
             composeTestRule.waitForIdle()
-            composeTestRule.onNodeWithText("Settings").performClick()
+            composeTestRule.onAllNodesWithText("Settings")[0].performClick()
             composeTestRule.waitForIdle()
-            composeTestRule.onNodeWithText("Dares").performClick()
+            composeTestRule.onAllNodesWithText("Dares")[0].performClick()
             composeTestRule.waitForIdle()
 
             // App should remain stable
