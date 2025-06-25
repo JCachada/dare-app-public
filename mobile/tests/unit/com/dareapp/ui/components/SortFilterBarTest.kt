@@ -10,7 +10,7 @@ import org.junit.Test
 class SortFilterBarTest {
     @Test
     fun sortOption_displayNames_areCorrect() {
-        assertEquals("Creation Date", SortOption.CREATION_DATE.displayName)
+        assertEquals("Sort: Creation Date", SortOption.CREATION_DATE.displayName)
         assertEquals("Points", SortOption.POINTS.displayName)
         assertEquals("A-Z", SortOption.ALPHABETICAL.displayName)
     }

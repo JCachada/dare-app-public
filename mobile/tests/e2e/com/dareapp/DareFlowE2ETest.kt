@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -27,8 +28,12 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // 1. Select DARER role
-        composeTestRule.onNodeWithText("Darer").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Darer").performClick()
+        composeTestRule.onNodeWithText("I'm the Darer").assertIsDisplayed()
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("I'm the Darer").performClick()
         composeTestRule.waitForIdle()
 
         // 2. Navigate through pairing to main app
@@ -53,7 +58,7 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // Sort/filter should be available
-        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
     }
 
     @Test
@@ -66,7 +71,11 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // Navigate to main app as Darer
-        composeTestRule.onNodeWithText("Darer").performClick()
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("I'm the Darer").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Continue to App").performClick()
         composeTestRule.waitForIdle()
@@ -89,7 +98,7 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // Sort/filter should be available
-        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
     }
 
     @Test
@@ -103,8 +112,12 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // 1. Select DOER role
-        composeTestRule.onNodeWithText("Dare Doer").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Dare Doer").performClick()
+        composeTestRule.onNodeWithText("I'm the Dare Doer").assertIsDisplayed()
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("I'm the Dare Doer").performClick()
         composeTestRule.waitForIdle()
 
         // 2. Navigate through pairing to main app
@@ -146,7 +159,11 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // Test Darer session creation
-        composeTestRule.onNodeWithText("Darer").performClick()
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("I'm the Darer").performClick()
         composeTestRule.waitForIdle()
 
         // Verify session information is displayed
@@ -176,7 +193,11 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // Navigate as Darer
-        composeTestRule.onNodeWithText("Darer").performClick()
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("I'm the Darer").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Continue to App").performClick()
         composeTestRule.waitForIdle()
@@ -218,7 +239,11 @@ class DareFlowE2ETest {
         // Complete navigation cycle multiple times
         repeat(2) {
             // Select role and navigate to main app
-            composeTestRule.onNodeWithText("Darer").performClick()
+            // Enter name to enable buttons
+            composeTestRule.onNodeWithText("Your Name").performClick()
+            composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+            composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithText("I'm the Darer").performClick()
             composeTestRule.waitForIdle()
             composeTestRule.onNodeWithText("Continue to App").performClick()
             composeTestRule.waitForIdle()

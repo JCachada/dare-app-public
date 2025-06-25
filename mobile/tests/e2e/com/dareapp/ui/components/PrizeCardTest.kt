@@ -160,19 +160,31 @@ class PrizeCardTest {
     fun prizeCard_stateChip_displaysCorrectStates() {
         // Test different states are displayed correctly
         val proposedPrize = mockPrize.copy(state = PrizeState.PROPOSED)
-        val availablePrize = mockPrize.copy(state = PrizeState.AVAILABLE)
-        val redeemedPrize = mockPrize.copy(state = PrizeState.REDEEMED)
-        val rejectedPrize = mockPrize.copy(state = PrizeState.REJECTED)
 
-        // Each should display the state name
+        // Test proposed state displays correctly
         composeTestRule.setContent { PrizeCard(prize = proposedPrize) }
         composeTestRule.onNodeWithText("PROPOSED").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizeCard_availableState_displaysCorrectly() {
+        val availablePrize = mockPrize.copy(state = PrizeState.AVAILABLE)
 
         composeTestRule.setContent { PrizeCard(prize = availablePrize) }
         composeTestRule.onNodeWithText("AVAILABLE").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizeCard_redeemedState_displaysCorrectly() {
+        val redeemedPrize = mockPrize.copy(state = PrizeState.REDEEMED)
 
         composeTestRule.setContent { PrizeCard(prize = redeemedPrize) }
         composeTestRule.onNodeWithText("REDEEMED").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizeCard_rejectedState_displaysCorrectly() {
+        val rejectedPrize = mockPrize.copy(state = PrizeState.REJECTED)
 
         composeTestRule.setContent { PrizeCard(prize = rejectedPrize) }
         composeTestRule.onNodeWithText("REJECTED").assertIsDisplayed()
@@ -194,10 +206,14 @@ class PrizeCardTest {
     @Test
     fun prizeCard_costDisplay_formatsCorrectly() {
         val expensivePrize = mockPrize.copy(cost = 999)
-        val cheapPrize = mockPrize.copy(cost = 1)
 
         composeTestRule.setContent { PrizeCard(prize = expensivePrize) }
         composeTestRule.onNodeWithText("Cost: 999 points").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizeCard_lowCostDisplay_formatsCorrectly() {
+        val cheapPrize = mockPrize.copy(cost = 1)
 
         composeTestRule.setContent { PrizeCard(prize = cheapPrize) }
         composeTestRule.onNodeWithText("Cost: 1 points").assertIsDisplayed()

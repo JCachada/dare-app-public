@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.After
 import org.junit.Before
@@ -34,24 +35,29 @@ class CompleteUserFlowE2ETest {
         // Test complete navigation flow: PickRole → Pairing → MainApp
 
         // 1. App should start with role selection
-        composeTestRule.onNodeWithText("Pick Your Role").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Darer").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Dare Doer").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Choose Your Role").assertIsDisplayed()
+        composeTestRule.onNodeWithText("I'm the Darer").assertIsDisplayed()
+        composeTestRule.onNodeWithText("I'm the Dare Doer").assertIsDisplayed()
 
-        // 2. Select Darer role
-        composeTestRule.onNodeWithText("Darer").performClick()
+        // 2. Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
         composeTestRule.waitForIdle()
 
-        // 3. Should navigate to pairing screen
+        // 3. Select Darer role
+        composeTestRule.onNodeWithText("I'm the Darer").performClick()
+        composeTestRule.waitForIdle()
+
+        // 4. Should navigate to pairing screen
         composeTestRule.onNodeWithText("Session Created!").assertIsDisplayed()
         composeTestRule.onNodeWithText("You are the DARER").assertIsDisplayed()
         composeTestRule.onNodeWithText("Continue to App").assertIsDisplayed()
 
-        // 4. Continue to main app
+        // 5. Continue to main app
         composeTestRule.onNodeWithText("Continue to App").performClick()
         composeTestRule.waitForIdle()
 
-        // 5. Should now be in main app with bottom navigation
+        // 6. Should now be in main app with bottom navigation
         composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
         composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
         composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
@@ -165,13 +171,13 @@ class CompleteUserFlowE2ETest {
         navigateToMainApp()
 
         // Test sort and filter functionality exists in Dares
-        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
 
         // Navigate to Prizes and test sort/filter there too
         composeTestRule.onNodeWithText("Prizes").performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
     }
 
     @Test
@@ -191,8 +197,13 @@ class CompleteUserFlowE2ETest {
 
     @Test
     fun roleSelection_bothRolesWork() {
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+
         // Test Doer role selection
-        composeTestRule.onNodeWithText("Dare Doer").performClick()
+        composeTestRule.onNodeWithText("I'm the Dare Doer").performClick()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Session Created!").assertIsDisplayed()
@@ -221,7 +232,12 @@ class CompleteUserFlowE2ETest {
 
     // Helper function to navigate to main app quickly
     private fun navigateToMainApp() {
-        composeTestRule.onNodeWithText("Darer").performClick()
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("I'm the Darer").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Continue to App").performClick()
         composeTestRule.waitForIdle()

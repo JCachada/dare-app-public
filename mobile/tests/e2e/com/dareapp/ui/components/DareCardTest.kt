@@ -157,19 +157,31 @@ class DareCardTest {
     fun dareCard_stateChip_displaysCorrectColors() {
         // Test different states have different visual representations
         val proposedDare = mockDare.copy(state = DareState.PROPOSED)
-        val activeDare = mockDare.copy(state = DareState.ACTIVE)
-        val completedDare = mockDare.copy(state = DareState.COMPLETED)
-        val rejectedDare = mockDare.copy(state = DareState.REJECTED)
 
-        // Each should display the state name
+        // Test proposed state displays correctly
         composeTestRule.setContent { DareCard(dare = proposedDare) }
         composeTestRule.onNodeWithText("PROPOSED").assertIsDisplayed()
+    }
+
+    @Test
+    fun dareCard_activeState_displaysCorrectly() {
+        val activeDare = mockDare.copy(state = DareState.ACTIVE)
 
         composeTestRule.setContent { DareCard(dare = activeDare) }
         composeTestRule.onNodeWithText("ACTIVE").assertIsDisplayed()
+    }
+
+    @Test
+    fun dareCard_completedState_displaysCorrectly() {
+        val completedDare = mockDare.copy(state = DareState.COMPLETED)
 
         composeTestRule.setContent { DareCard(dare = completedDare) }
         composeTestRule.onNodeWithText("COMPLETED").assertIsDisplayed()
+    }
+
+    @Test
+    fun dareCard_rejectedState_displaysCorrectly() {
+        val rejectedDare = mockDare.copy(state = DareState.REJECTED)
 
         composeTestRule.setContent { DareCard(dare = rejectedDare) }
         composeTestRule.onNodeWithText("REJECTED").assertIsDisplayed()

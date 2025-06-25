@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.After
 import org.junit.Before
@@ -31,9 +32,9 @@ class FullAppRegressionTest {
     @Test
     fun regression_appStartup_alwaysWorks() {
         // Critical path: App must always start successfully
-        composeTestRule.onNodeWithText("Pick Your Role").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Darer").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Dare Doer").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Choose Your Role").assertIsDisplayed()
+        composeTestRule.onNodeWithText("I'm the Darer").assertIsDisplayed()
+        composeTestRule.onNodeWithText("I'm the Dare Doer").assertIsDisplayed()
     }
 
     @Test
@@ -41,7 +42,11 @@ class FullAppRegressionTest {
         // Critical path: Darer complete user journey
 
         // 1. Select Darer role
-        composeTestRule.onNodeWithText("Darer").performClick()
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("I'm the Darer").performClick()
         composeTestRule.waitForIdle()
 
         // 2. Verify pairing screen
@@ -76,7 +81,11 @@ class FullAppRegressionTest {
         // Critical path: Doer complete user journey
 
         // 1. Select Doer role
-        composeTestRule.onNodeWithText("Dare Doer").performClick()
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("I'm the Dare Doer").performClick()
         composeTestRule.waitForIdle()
 
         // 2. Verify pairing screen
@@ -127,7 +136,7 @@ class FullAppRegressionTest {
         navigateToMainApp()
 
         // Test multiple sort/filter operations in Dares
-        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
 
         // Switch tabs within Dares
         composeTestRule.onNodeWithText("Proposed").performClick()
@@ -138,13 +147,13 @@ class FullAppRegressionTest {
         composeTestRule.waitForIdle()
 
         // Sort/filter should still be there
-        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
 
         // Test in Prizes screen
         composeTestRule.onNodeWithText("Prizes").performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
 
         // Switch tabs within Prizes
         composeTestRule.onNodeWithText("Proposed").performClick()
@@ -155,7 +164,7 @@ class FullAppRegressionTest {
         composeTestRule.waitForIdle()
 
         // Should still work
-        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
     }
 
     @Test
@@ -164,7 +173,11 @@ class FullAppRegressionTest {
 
         repeat(3) {
             // Complete navigation cycle
-            composeTestRule.onNodeWithText("Darer").performClick()
+            // Enter name to enable buttons
+            composeTestRule.onNodeWithText("Your Name").performClick()
+            composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+            composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithText("I'm the Darer").performClick()
             composeTestRule.waitForIdle()
 
             composeTestRule.onNodeWithText("Continue to App").performClick()
@@ -247,7 +260,11 @@ class FullAppRegressionTest {
         // Regression: Test edge cases in role selection
 
         // Test multiple role selections
-        composeTestRule.onNodeWithText("Darer").performClick()
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("I'm the Darer").performClick()
         composeTestRule.waitForIdle()
 
         // Should navigate to pairing
@@ -281,7 +298,11 @@ class FullAppRegressionTest {
 
     // Helper functions
     private fun navigateToMainApp() {
-        composeTestRule.onNodeWithText("Darer").performClick()
+        // Enter name to enable buttons
+        composeTestRule.onNodeWithText("Your Name").performClick()
+        composeTestRule.onNodeWithText("Your Name").performTextInput("Test User")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("I'm the Darer").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Continue to App").performClick()
         composeTestRule.waitForIdle()
@@ -292,7 +313,7 @@ class FullAppRegressionTest {
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
         composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
 
         // Test tab switching
         composeTestRule.onNodeWithText("Proposed").performClick()
@@ -306,7 +327,7 @@ class FullAppRegressionTest {
         composeTestRule.onNodeWithText("Available").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
         composeTestRule.onNodeWithText("Redeemed").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
 
         // Test tab switching
         composeTestRule.onNodeWithText("Proposed").performClick()

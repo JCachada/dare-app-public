@@ -126,7 +126,7 @@ class DaresScreenTest {
         }
 
         // Check that sort button is displayed
-        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
     }
 
     @Test
