@@ -148,7 +148,7 @@ class CompleteUserFlowE2ETest {
         // Test Settings screen displays app info (use unique content)
         // Note: Title "Settings" appears in both nav and screen, so don't assert on it
         composeTestRule.onNodeWithText("Session Information").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Session").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session ID").assertIsDisplayed()
     }
 
     @Test

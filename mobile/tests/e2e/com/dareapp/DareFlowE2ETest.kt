@@ -180,7 +180,7 @@ class DareFlowE2ETest {
         composeTestRule.onNodeWithText("Session Created!").assertIsDisplayed()
         composeTestRule.onNodeWithText("You are the DARER").assertIsDisplayed()
         composeTestRule.onNodeWithText("Session ID").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Share this session ID").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Share this session ID with the other person to let them join").assertIsDisplayed()
 
         // Verify navigation works
         composeTestRule.onNodeWithText("Continue to App").assertIsDisplayed()
@@ -218,7 +218,7 @@ class DareFlowE2ETest {
         // Verify settings content (use unique content)
         // Note: Title "Settings" appears in both nav and screen, so don't assert on it
         composeTestRule.onNodeWithText("Session Information").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Session").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session ID").assertIsDisplayed()
 
         // Test navigation back to other screens
         composeTestRule.onAllNodesWithText("Dares")[0].performClick()

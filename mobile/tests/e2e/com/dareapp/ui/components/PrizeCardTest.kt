@@ -91,6 +91,7 @@ class PrizeCardTest {
                 prize = mockPrize,
                 onApprove = { approveClicked = true },
                 onReject = { rejectClicked = true },
+                isDarer = true, // Required for approve/reject buttons to show
             )
         }
 

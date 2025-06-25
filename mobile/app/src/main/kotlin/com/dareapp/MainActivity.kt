@@ -97,6 +97,7 @@ fun DareAppNavigation() {
                 sessionId = sessionState.sessionId ?: "",
                 deviceId = sessionState.deviceId ?: "",
                 role = sessionState.role,
+                friendlyName = sessionState.friendlyName,
             )
         }
 
