@@ -32,13 +32,18 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.dareapp.data.dares.DaresRepository
 import com.dareapp.data.models.Dare
 import com.dareapp.data.models.DareState
 import com.dareapp.ui.components.AwardPointsDialog
@@ -49,10 +54,79 @@ import com.dareapp.ui.components.FilterOptions
 import com.dareapp.ui.components.SortFilterBar
 import com.dareapp.ui.components.SortOption
 import com.dareapp.utils.ListUtils
+import kotlinx.coroutines.launch
+
+@Composable
+fun DaresScreen() {
+    val context = LocalContext.current
+    val repository = remember { DaresRepository(context) }
+    DaresScreenWithRepository(repository)
+}
+
+@Composable
+fun DaresScreenWithRepository(repository: DaresRepository) {
+    val scope = rememberCoroutineScope()
+
+    val dares by repository.dares.collectAsState()
+    val isLoading by repository.isLoading.collectAsState()
+    val error by repository.error.collectAsState()
+
+    // TODO: Get these from session state
+    val sessionId = "sample-session-id"
+    val deviceId = "sample-device-id"
+    val isDArer = true
+    val currentPoints = 0
+
+    LaunchedEffect(Unit) {
+        repository.loadDares(sessionId)
+    }
+
+    DaresScreenContent(
+        dares = dares,
+        currentPoints = currentPoints,
+        onCreateDare = {
+            // TODO: Navigate to create dare screen
+        },
+        onApproveDare = { dareId ->
+            scope.launch {
+                repository.updateDare(
+                    dareId = dareId,
+                    state = DareState.ACTIVE,
+                    deviceId = deviceId,
+                )
+            }
+        },
+        onRejectDare = { dareId ->
+            scope.launch {
+                repository.deleteDare(dareId, deviceId)
+            }
+        },
+        onCompleteDare = { dareId ->
+            scope.launch {
+                repository.updateDare(
+                    dareId = dareId,
+                    state = DareState.COMPLETED,
+                    deviceId = deviceId,
+                )
+            }
+        },
+        onDeleteDare = { dareId ->
+            scope.launch {
+                repository.deleteDare(dareId, deviceId)
+            }
+        },
+        onAwardPoints = { dareId, points ->
+            // TODO: Call points API to award points
+        },
+        isDArer = isDArer,
+        isLoading = isLoading,
+        error = error,
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DaresScreen(
+fun DaresScreenContent(
     dares: List<Dare> = emptyList(),
     currentPoints: Int = 0,
     onCreateDare: () -> Unit = {},

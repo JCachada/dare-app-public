@@ -9,15 +9,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.dareapp.data.model.DeviceRole
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.dareapp.ui.screens.DaresScreen
+import com.dareapp.ui.screens.MainAppScreen
 import com.dareapp.ui.screens.PairingScreen
 import com.dareapp.ui.screens.PickRoleScreen
+import com.dareapp.ui.screens.PrizesScreen
+import com.dareapp.ui.screens.SettingsScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,27 +39,51 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun DareAppNavigation() {
-    var currentScreen by remember { mutableStateOf("pick_role") }
-    var sessionData by remember { mutableStateOf<Pair<String, DeviceRole>?>(null) }
+    val navController = rememberNavController()
 
-    when (currentScreen) {
-        "pick_role" -> {
+    NavHost(
+        navController = navController,
+        startDestination = "pick_role",
+    ) {
+        composable("pick_role") {
             PickRoleScreen(
                 onRoleSelected = { role, friendlyName ->
                     // TODO: Call API to create session
                     // For now, simulate successful creation
-                    sessionData = Pair("sample-session-id", role)
-                    currentScreen = "pairing"
+                    navController.navigate("pairing/sample-session-id/${role.name}")
                 },
             )
         }
-        "pairing" -> {
-            sessionData?.let { (sessionId, role) ->
-                PairingScreen(
-                    sessionId = sessionId,
-                    deviceRole = role.name,
-                )
-            }
+
+        composable("pairing/{sessionId}/{role}") { backStackEntry ->
+            val sessionId = backStackEntry.arguments?.getString("sessionId") ?: ""
+            val role = backStackEntry.arguments?.getString("role") ?: ""
+
+            PairingScreen(
+                sessionId = sessionId,
+                deviceRole = role,
+                onPairingComplete = {
+                    navController.navigate("main_app") {
+                        popUpTo("pick_role") { inclusive = true }
+                    }
+                },
+            )
+        }
+
+        composable("main_app") {
+            MainAppScreen()
+        }
+
+        composable("dares") {
+            DaresScreen()
+        }
+
+        composable("prizes") {
+            PrizesScreen()
+        }
+
+        composable("settings") {
+            SettingsScreen()
         }
     }
 }

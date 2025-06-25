@@ -32,15 +32,20 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.dareapp.data.models.Prize
 import com.dareapp.data.models.PrizeState
+import com.dareapp.data.prizes.PrizesRepository
 import com.dareapp.ui.components.EmptyState
 import com.dareapp.ui.components.EmptyStateType
 import com.dareapp.ui.components.FilterOptions
@@ -48,10 +53,74 @@ import com.dareapp.ui.components.PrizeCard
 import com.dareapp.ui.components.SortFilterBar
 import com.dareapp.ui.components.SortOption
 import com.dareapp.utils.ListUtils
+import kotlinx.coroutines.launch
+
+@Composable
+fun PrizesScreen() {
+    val context = LocalContext.current
+    val repository = remember { PrizesRepository(context) }
+    PrizesScreenWithRepository(repository)
+}
+
+@Composable
+fun PrizesScreenWithRepository(repository: PrizesRepository) {
+    val scope = rememberCoroutineScope()
+
+    val prizes by repository.prizes.collectAsState()
+    val isLoading by repository.isLoading.collectAsState()
+    val error by repository.error.collectAsState()
+
+    // TODO: Get these from session state
+    val sessionId = "sample-session-id"
+    val deviceId = "sample-device-id"
+    val currentPoints = 0
+
+    LaunchedEffect(Unit) {
+        repository.loadPrizes(sessionId)
+    }
+
+    PrizesScreenContent(
+        prizes = prizes,
+        currentPoints = currentPoints,
+        onCreatePrize = {
+            // TODO: Navigate to create prize screen
+        },
+        onApprovePrize = { prizeId ->
+            scope.launch {
+                repository.updatePrize(
+                    prizeId = prizeId,
+                    state = PrizeState.AVAILABLE,
+                    deviceId = deviceId,
+                )
+            }
+        },
+        onRejectPrize = { prizeId ->
+            scope.launch {
+                repository.deletePrize(prizeId, deviceId)
+            }
+        },
+        onRedeemPrize = { prizeId ->
+            scope.launch {
+                repository.updatePrize(
+                    prizeId = prizeId,
+                    state = PrizeState.REDEEMED,
+                    deviceId = deviceId,
+                )
+            }
+        },
+        onDeletePrize = { prizeId ->
+            scope.launch {
+                repository.deletePrize(prizeId, deviceId)
+            }
+        },
+        isLoading = isLoading,
+        error = error,
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PrizesScreen(
+fun PrizesScreenContent(
     prizes: List<Prize> = emptyList(),
     currentPoints: Int = 0,
     onCreatePrize: () -> Unit = {},

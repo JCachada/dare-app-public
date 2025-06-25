@@ -60,7 +60,7 @@ class DaresScreenTest {
     @Test
     fun daresScreen_displaysTitle() {
         composeTestRule.setContent {
-            DaresScreen(dares = mockDares)
+            DaresScreenContent(dares = mockDares)
         }
 
         composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
@@ -69,7 +69,7 @@ class DaresScreenTest {
     @Test
     fun daresScreen_displaysTabs() {
         composeTestRule.setContent {
-            DaresScreen(dares = mockDares)
+            DaresScreenContent(dares = mockDares)
         }
 
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
@@ -80,7 +80,7 @@ class DaresScreenTest {
     @Test
     fun daresScreen_activeTab_showsOnlyActiveDares() {
         composeTestRule.setContent {
-            DaresScreen(dares = mockDares)
+            DaresScreenContent(dares = mockDares)
         }
 
         // Active tab should be selected by default
@@ -92,7 +92,7 @@ class DaresScreenTest {
     @Test
     fun daresScreen_proposedTab_showsOnlyProposedDares() {
         composeTestRule.setContent {
-            DaresScreen(dares = mockDares)
+            DaresScreenContent(dares = mockDares)
         }
 
         // Click on Proposed tab
@@ -109,7 +109,7 @@ class DaresScreenTest {
         var createDareClicked = false
 
         composeTestRule.setContent {
-            DaresScreen(
+            DaresScreenContent(
                 dares = mockDares,
                 onCreateDare = { createDareClicked = true },
             )
@@ -122,17 +122,17 @@ class DaresScreenTest {
     @Test
     fun daresScreen_displaysSortFilterBar() {
         composeTestRule.setContent {
-            DaresScreen(dares = mockDares)
+            DaresScreenContent(dares = mockDares)
         }
 
         // Check that sort button is displayed
-        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
     }
 
     @Test
     fun daresScreen_emptyState_showsWhenNoDares() {
         composeTestRule.setContent {
-            DaresScreen(dares = emptyList())
+            DaresScreenContent(dares = emptyList())
         }
 
         composeTestRule.onNodeWithText("No Active Dares").assertIsDisplayed()
@@ -142,7 +142,7 @@ class DaresScreenTest {
     @Test
     fun daresScreen_emptyState_showsCorrectMessageForEachTab() {
         composeTestRule.setContent {
-            DaresScreen(dares = emptyList())
+            DaresScreenContent(dares = emptyList())
         }
 
         // Active tab (default)
@@ -160,7 +160,7 @@ class DaresScreenTest {
     @Test
     fun daresScreen_completedTab_showsOnlyCompletedDares() {
         composeTestRule.setContent {
-            DaresScreen(dares = mockDares)
+            DaresScreenContent(dares = mockDares)
         }
 
         // Click on Completed tab

@@ -2,10 +2,10 @@
 // ABOUTME: Tests user scenarios from dare creation to completion with role interactions
 package com.dareapp
 
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.waitForIdle
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -17,81 +17,224 @@ class DareFlowE2ETest {
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun completeeDareFlow_fromCreationToCompletion() {
-        // This test simulates a complete dare flow:
-        // 1. Start app and navigate to role selection
-        // 2. Select DARER role
-        // 3. Create a new session
-        // 4. Create a dare
-        // 5. Verify dare appears in active list
-        // 6. Switch to DOER perspective
-        // 7. Mark dare as completed
-        // 8. Verify completion status
+    fun completeDareFlow_darerPerspective() {
+        // Test complete dare flow from Darer perspective:
+        // 1. Start app and select DARER role
+        // 2. Navigate to main app
+        // 3. Access Dares screen
+        // 4. Verify all dare management features are accessible
 
-        // Wait for app to load
         composeTestRule.waitForIdle()
 
-        // Note: This is a mock E2E test structure since we don't have
-        // the complete navigation and session management implemented yet.
-        // In a real E2E test, we would:
+        // 1. Select DARER role
+        composeTestRule.onNodeWithText("Darer").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Darer").performClick()
+        composeTestRule.waitForIdle()
 
-        // 1. Mock or set up a test backend
-        // 2. Navigate through the actual app screens
-        // 3. Interact with real network requests
-        // 4. Test state persistence and synchronization
+        // 2. Navigate through pairing to main app
+        composeTestRule.onNodeWithText("Session Created!").assertIsDisplayed()
+        composeTestRule.onNodeWithText("You are the DARER").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Continue to App").performClick()
+        composeTestRule.waitForIdle()
 
-        // For now, we'll test the basic app startup
-        composeTestRule
-            .onNodeWithText("Dare App", substring = true, ignoreCase = true)
-            .assertExists()
+        // 3. Should be in Dares screen by default
+        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Active").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+
+        // 4. Test dare management features
+        // Test tab navigation
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Active").performClick()
+        composeTestRule.waitForIdle()
+
+        // Sort/filter should be available
+        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
     }
 
     @Test
-    fun prizeFlow_fromCreationToRedemption() {
-        // This test would simulate:
-        // 1. DARER creates a prize
-        // 2. Prize appears in available list
-        // 3. DOER earns enough points
-        // 4. DOER redeems the prize
-        // 5. Prize moves to redeemed state
+    fun prizeFlow_darerManagement() {
+        // Test prize management from Darer perspective:
+        // 1. Navigate to prizes
+        // 2. Verify prize management features
+        // 3. Test prize states and organization
 
         composeTestRule.waitForIdle()
 
-        // Mock test for app startup
-        composeTestRule
-            .onNodeWithText("Dare App", substring = true, ignoreCase = true)
-            .assertExists()
+        // Navigate to main app as Darer
+        composeTestRule.onNodeWithText("Darer").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Continue to App").performClick()
+        composeTestRule.waitForIdle()
+
+        // Navigate to Prizes
+        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.waitForIdle()
+
+        // Verify prize management features
+        composeTestRule.onNodeWithText("Available").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Redeemed").assertIsDisplayed()
+
+        // Test tab navigation
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Redeemed").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Available").performClick()
+        composeTestRule.waitForIdle()
+
+        // Sort/filter should be available
+        composeTestRule.onNodeWithText("Creation Date").assertIsDisplayed()
     }
 
     @Test
-    fun proposalFlow_darerRejectsDoerProposal() {
-        // This test would simulate:
-        // 1. DOER proposes a dare
-        // 2. Dare appears in DARER's proposed list
-        // 3. DARER rejects the proposal
-        // 4. Dare moves to rejected state
+    fun doerFlow_completePerspective() {
+        // Test complete flow from Doer perspective:
+        // 1. Select DOER role
+        // 2. Navigate to main app
+        // 3. Verify Doer can access all screens
+        // 4. Test both Dares and Prizes from Doer perspective
 
         composeTestRule.waitForIdle()
 
-        // Mock test for app startup
-        composeTestRule
-            .onNodeWithText("Dare App", substring = true, ignoreCase = true)
-            .assertExists()
+        // 1. Select DOER role
+        composeTestRule.onNodeWithText("Dare Doer").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Dare Doer").performClick()
+        composeTestRule.waitForIdle()
+
+        // 2. Navigate through pairing to main app
+        composeTestRule.onNodeWithText("Session Created!").assertIsDisplayed()
+        composeTestRule.onNodeWithText("You are the DOER").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Continue to App").performClick()
+        composeTestRule.waitForIdle()
+
+        // 3. Verify Doer has access to all main screens
+        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
+
+        // 4. Test Dares from Doer perspective
+        composeTestRule.onNodeWithText("Active").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.waitForIdle()
+
+        // Test Prizes from Doer perspective
+        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Available").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Redeemed").performClick()
+        composeTestRule.waitForIdle()
     }
 
     @Test
-    fun sessionPairing_twoDevicesConnectSuccessfully() {
-        // This test would simulate:
-        // 1. First device creates session and shows QR code
-        // 2. Second device scans QR code
-        // 3. Both devices show paired status
-        // 4. Actions on one device appear on the other
+    fun sessionPairing_flowCompleteness() {
+        // Test session pairing flow completeness:
+        // 1. Role selection works for both roles
+        // 2. Pairing screen shows correct information
+        // 3. Navigation to main app works
+        // 4. Session context is maintained
 
         composeTestRule.waitForIdle()
 
-        // Mock test for app startup
-        composeTestRule
-            .onNodeWithText("Dare App", substring = true, ignoreCase = true)
-            .assertExists()
+        // Test Darer session creation
+        composeTestRule.onNodeWithText("Darer").performClick()
+        composeTestRule.waitForIdle()
+
+        // Verify session information is displayed
+        composeTestRule.onNodeWithText("Session Created!").assertIsDisplayed()
+        composeTestRule.onNodeWithText("You are the DARER").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session ID").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Share this session ID").assertIsDisplayed()
+
+        // Verify navigation works
+        composeTestRule.onNodeWithText("Continue to App").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Continue to App").performClick()
+        composeTestRule.waitForIdle()
+
+        // Should reach main app successfully
+        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
+    }
+
+    @Test
+    fun settingsAccess_bothRoles() {
+        // Test that Settings are accessible and functional for both roles
+        // 1. Test as Darer
+        // 2. Verify settings content
+        // 3. Test navigation back and forth
+
+        composeTestRule.waitForIdle()
+
+        // Navigate as Darer
+        composeTestRule.onNodeWithText("Darer").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Continue to App").performClick()
+        composeTestRule.waitForIdle()
+
+        // Access Settings
+        composeTestRule.onNodeWithText("Settings").performClick()
+        composeTestRule.waitForIdle()
+
+        // Verify settings content
+        composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
+        composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Version: 0.1.0-beta").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Session").assertIsDisplayed()
+
+        // Test navigation back to other screens
+        composeTestRule.onNodeWithText("Dares").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Active").assertIsDisplayed()
+
+        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Available").assertIsDisplayed()
+
+        // Back to Settings
+        composeTestRule.onNodeWithText("Settings").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("App Information").assertIsDisplayed()
+    }
+
+    @Test
+    fun appResilience_multipleNavigationCycles() {
+        // Test app resilience with multiple navigation cycles:
+        // 1. Multiple role selections and navigation
+        // 2. Rapid screen switching
+        // 3. Verify app remains stable
+
+        composeTestRule.waitForIdle()
+
+        // Complete navigation cycle multiple times
+        repeat(2) {
+            // Select role and navigate to main app
+            composeTestRule.onNodeWithText("Darer").performClick()
+            composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithText("Continue to App").performClick()
+            composeTestRule.waitForIdle()
+
+            // Rapid screen switching
+            composeTestRule.onNodeWithText("Prizes").performClick()
+            composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithText("Settings").performClick()
+            composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithText("Dares").performClick()
+            composeTestRule.waitForIdle()
+
+            // App should remain stable
+            composeTestRule.onNodeWithText("Active").assertIsDisplayed()
+            composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
+            composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+        }
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +25,7 @@ fun PairingScreen(
     sessionId: String,
     deviceRole: String,
     modifier: Modifier = Modifier,
+    onPairingComplete: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -84,6 +86,15 @@ fun PairingScreen(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 16.dp),
         )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Button(
+            onClick = onPairingComplete,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Continue to App")
+        }
     }
 }
 

@@ -60,7 +60,7 @@ class PrizesScreenTest {
     @Test
     fun prizesScreen_displaysTitle() {
         composeTestRule.setContent {
-            PrizesScreen(prizes = mockPrizes)
+            PrizesScreenContent(prizes = mockPrizes)
         }
 
         composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
@@ -69,7 +69,7 @@ class PrizesScreenTest {
     @Test
     fun prizesScreen_displaysTabs() {
         composeTestRule.setContent {
-            PrizesScreen(prizes = mockPrizes)
+            PrizesScreenContent(prizes = mockPrizes)
         }
 
         composeTestRule.onNodeWithText("Available").assertIsDisplayed()
@@ -80,7 +80,7 @@ class PrizesScreenTest {
     @Test
     fun prizesScreen_availableTab_showsOnlyAvailablePrizes() {
         composeTestRule.setContent {
-            PrizesScreen(prizes = mockPrizes)
+            PrizesScreenContent(prizes = mockPrizes)
         }
 
         // Available tab should be selected by default
@@ -92,7 +92,7 @@ class PrizesScreenTest {
     @Test
     fun prizesScreen_proposedTab_showsOnlyProposedPrizes() {
         composeTestRule.setContent {
-            PrizesScreen(prizes = mockPrizes)
+            PrizesScreenContent(prizes = mockPrizes)
         }
 
         // Click on Proposed tab
@@ -107,7 +107,7 @@ class PrizesScreenTest {
     @Test
     fun prizesScreen_redeemedTab_showsOnlyRedeemedPrizes() {
         composeTestRule.setContent {
-            PrizesScreen(prizes = mockPrizes)
+            PrizesScreenContent(prizes = mockPrizes)
         }
 
         // Click on Redeemed tab
@@ -124,7 +124,7 @@ class PrizesScreenTest {
         var createPrizeClicked = false
 
         composeTestRule.setContent {
-            PrizesScreen(
+            PrizesScreenContent(
                 prizes = mockPrizes,
                 onCreatePrize = { createPrizeClicked = true },
             )
@@ -137,7 +137,7 @@ class PrizesScreenTest {
     @Test
     fun prizesScreen_displaysSortFilterBar() {
         composeTestRule.setContent {
-            PrizesScreen(prizes = mockPrizes)
+            PrizesScreenContent(prizes = mockPrizes)
         }
 
         // Check that sort button is displayed
@@ -147,7 +147,7 @@ class PrizesScreenTest {
     @Test
     fun prizesScreen_emptyState_showsWhenNoPrizes() {
         composeTestRule.setContent {
-            PrizesScreen(prizes = emptyList())
+            PrizesScreenContent(prizes = emptyList())
         }
 
         composeTestRule.onNodeWithText("No Available Prizes").assertIsDisplayed()
@@ -157,7 +157,7 @@ class PrizesScreenTest {
     @Test
     fun prizesScreen_emptyState_showsCorrectMessageForEachTab() {
         composeTestRule.setContent {
-            PrizesScreen(prizes = emptyList())
+            PrizesScreenContent(prizes = emptyList())
         }
 
         // Available tab (default)
