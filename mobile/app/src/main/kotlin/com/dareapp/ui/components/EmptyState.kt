@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.Star
@@ -33,17 +33,17 @@ enum class EmptyStateType(
     val description: String,
 ) {
     NO_DARES(
-        icon = Icons.Default.Assignment,
+        icon = Icons.AutoMirrored.Filled.Assignment,
         title = "No Dares Yet",
         description = "Create your first dare to get started! Tap the + button to add one.",
     ),
     NO_ACTIVE_DARES(
-        icon = Icons.Default.Assignment,
+        icon = Icons.AutoMirrored.Filled.Assignment,
         title = "No Active Dares",
         description = "All dares are completed or proposed. Great work!",
     ),
     NO_PROPOSED_DARES(
-        icon = Icons.Default.Assignment,
+        icon = Icons.AutoMirrored.Filled.Assignment,
         title = "No Proposed Dares",
         description = "No dares waiting for approval. Create a new one to get started.",
     ),

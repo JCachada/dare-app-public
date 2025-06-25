@@ -3,7 +3,7 @@
 package com.dareapp.ui.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.Star
@@ -16,7 +16,7 @@ class EmptyStateTest {
     fun emptyStateType_noDares_hasCorrectProperties() {
         val type = EmptyStateType.NO_DARES
 
-        assertEquals(Icons.Default.Assignment, type.icon)
+        assertEquals(Icons.AutoMirrored.Filled.Assignment, type.icon)
         assertEquals("No Dares Yet", type.title)
         assertEquals("Create your first dare to get started! Tap the + button to add one.", type.description)
     }
@@ -25,7 +25,7 @@ class EmptyStateTest {
     fun emptyStateType_noActiveDares_hasCorrectProperties() {
         val type = EmptyStateType.NO_ACTIVE_DARES
 
-        assertEquals(Icons.Default.Assignment, type.icon)
+        assertEquals(Icons.AutoMirrored.Filled.Assignment, type.icon)
         assertEquals("No Active Dares", type.title)
         assertEquals("All dares are completed or proposed. Great work!", type.description)
     }
@@ -34,7 +34,7 @@ class EmptyStateTest {
     fun emptyStateType_noProposedDares_hasCorrectProperties() {
         val type = EmptyStateType.NO_PROPOSED_DARES
 
-        assertEquals(Icons.Default.Assignment, type.icon)
+        assertEquals(Icons.AutoMirrored.Filled.Assignment, type.icon)
         assertEquals("No Proposed Dares", type.title)
         assertEquals("No dares waiting for approval. Create a new one to get started.", type.description)
     }
@@ -111,7 +111,7 @@ class EmptyStateTest {
 
     @Test
     fun emptyStateType_iconVariety_isCorrect() {
-        val assignmentIcon = Icons.Default.Assignment
+        val assignmentIcon = Icons.AutoMirrored.Filled.Assignment
         val starIcon = Icons.Default.Star
         val inventoryIcon = Icons.Default.Inventory
         val filterIcon = Icons.Default.FilterList

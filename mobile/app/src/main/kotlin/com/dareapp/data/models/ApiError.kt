@@ -82,9 +82,7 @@ data class AppError(
 ) {
     companion object {
         fun fromApiError(apiError: ApiError): AppError {
-            val type =
-                ErrorType.fromErrorCode(apiError.errorCode)
-                    ?: ErrorType.fromHttpStatus(apiError.statusCode)
+            val type = ErrorType.fromErrorCode(apiError.errorCode)
 
             return when (type) {
                 ErrorType.NO_INTERNET ->

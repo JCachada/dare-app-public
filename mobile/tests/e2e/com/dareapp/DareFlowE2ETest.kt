@@ -3,12 +3,13 @@
 package com.dareapp
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,7 +17,15 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class DareFlowE2ETest {
     @get:Rule
-    val composeTestRule = createAndroidComposeRule<MainActivity>()
+    val composeTestRule = createComposeRule()
+
+    @Before
+    fun setup() {
+        composeTestRule.setContent {
+            TestDareApp()
+        }
+        composeTestRule.waitForIdle()
+    }
 
     @Test
     fun completeDareFlow_darerPerspective() {
@@ -25,8 +34,6 @@ class DareFlowE2ETest {
         // 2. Navigate to main app
         // 3. Access Dares screen
         // 4. Verify all dare management features are accessible
-
-        composeTestRule.waitForIdle()
 
         // 1. Select DARER role
         composeTestRule.onNodeWithText("I'm the Darer").assertIsDisplayed()
@@ -69,8 +76,6 @@ class DareFlowE2ETest {
         // 2. Verify prize management features
         // 3. Test prize states and organization
 
-        composeTestRule.waitForIdle()
-
         // Navigate to main app as Darer
         // Enter name to enable buttons
         composeTestRule.onNodeWithText("Your Name").performClick()
@@ -109,8 +114,6 @@ class DareFlowE2ETest {
         // 2. Navigate to main app
         // 3. Verify Doer can access all screens
         // 4. Test both Dares and Prizes from Doer perspective
-
-        composeTestRule.waitForIdle()
 
         // 1. Select DOER role
         composeTestRule.onNodeWithText("I'm the Dare Doer").assertIsDisplayed()
@@ -158,8 +161,6 @@ class DareFlowE2ETest {
         // 3. Navigation to main app works
         // 4. Session context is maintained
 
-        composeTestRule.waitForIdle()
-
         // Test Darer session creation
         // Enter name to enable buttons
         composeTestRule.onNodeWithText("Your Name").performClick()
@@ -192,8 +193,6 @@ class DareFlowE2ETest {
         // 1. Test as Darer
         // 2. Verify settings content
         // 3. Test navigation back and forth
-
-        composeTestRule.waitForIdle()
 
         // Navigate as Darer
         // Enter name to enable buttons
@@ -236,8 +235,6 @@ class DareFlowE2ETest {
         // 1. Navigate to main app once
         // 2. Multiple rapid screen switching cycles
         // 3. Verify app remains stable
-
-        composeTestRule.waitForIdle()
 
         // Navigate to main app once
         // Enter name to enable buttons
