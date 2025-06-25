@@ -190,9 +190,8 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            cd mobile
-            ./gradlew connectedDebugAndroidTest
+          working-directory: mobile
+          script: ./gradlew connectedDebugAndroidTest
 
   android-build-apk:
     runs-on: ubuntu-latest
