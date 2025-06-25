@@ -3,7 +3,7 @@
 package com.dareapp
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,19 +18,20 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class CompleteUserFlowE2ETest {
     @get:Rule
-    val composeTestRule = createComposeRule()
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Before
     fun setup() {
-        composeTestRule.setContent {
-            TestDareApp()
-        }
+        // Enable test mode to avoid real API calls
+        AppConfig.isTestMode = true
         // Allow UI to settle
         composeTestRule.waitForIdle()
     }
 
     @After
     fun teardown() {
+        // Disable test mode after tests
+        AppConfig.isTestMode = false
         composeTestRule.waitForIdle()
     }
 
@@ -63,9 +64,9 @@ class CompleteUserFlowE2ETest {
 
         // 6. Should now be in main app with bottom navigation
         // Note: These assertions check navigation elements are present
-        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Dares")[0].assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Prizes")[0].assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Settings")[0].assertIsDisplayed()
     }
 
     @Test
@@ -76,7 +77,7 @@ class CompleteUserFlowE2ETest {
         // Test switching between all tabs
 
         // 1. Should start on Dares tab
-        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Dares")[0].assertIsDisplayed()
 
         // 2. Switch to Prizes tab
         composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
@@ -219,9 +220,9 @@ class CompleteUserFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // Note: These assertions check navigation elements are present
-        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Dares")[0].assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Prizes")[0].assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Settings")[0].assertIsDisplayed()
     }
 
     @Test

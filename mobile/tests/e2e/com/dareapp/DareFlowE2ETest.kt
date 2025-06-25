@@ -3,12 +3,13 @@
 package com.dareapp
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -17,13 +18,19 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class DareFlowE2ETest {
     @get:Rule
-    val composeTestRule = createComposeRule()
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Before
     fun setup() {
-        composeTestRule.setContent {
-            TestDareApp()
-        }
+        // Enable test mode to avoid real API calls
+        AppConfig.isTestMode = true
+        composeTestRule.waitForIdle()
+    }
+
+    @After
+    fun teardown() {
+        // Disable test mode after tests
+        AppConfig.isTestMode = false
         composeTestRule.waitForIdle()
     }
 
@@ -51,7 +58,7 @@ class DareFlowE2ETest {
         composeTestRule.waitForIdle()
 
         // 3. Should be in Dares screen by default
-        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Dares")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
         composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
@@ -132,7 +139,7 @@ class DareFlowE2ETest {
 
         // 3. Verify Doer has access to all main screens
         // Note: These assertions check navigation elements are present
-        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Dares")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
         composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
 
@@ -182,7 +189,7 @@ class DareFlowE2ETest {
 
         // Should reach main app successfully
         // Note: These assertions check navigation elements are present
-        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Dares")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
         composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
     }

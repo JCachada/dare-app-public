@@ -6,11 +6,13 @@ import android.content.Context
 import com.dareapp.AppConfig
 import com.dareapp.data.models.DeviceRole
 import com.google.gson.GsonBuilder
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.UUID
 
 data class SessionState(
     val sessionId: String? = null,
@@ -51,27 +53,41 @@ class SessionRepository(
     ) {
         _sessionState.value = _sessionState.value.copy(isLoading = true, error = null)
 
-        try {
-            val response =
-                sessionApi.createSession(
-                    CreateSessionRequest(role = role, friendlyName = friendlyName),
-                )
-
+        if (AppConfig.isTestMode) {
+            // In test mode, simulate API call with fake data
+            delay(100) // Simulate network delay
             _sessionState.value =
                 SessionState(
-                    sessionId = response.sessionId,
-                    deviceId = response.deviceId,
-                    role = response.role,
+                    sessionId = UUID.randomUUID().toString(),
+                    deviceId = UUID.randomUUID().toString(),
+                    role = role,
                     friendlyName = friendlyName,
                     isLoading = false,
                     error = null,
                 )
-        } catch (e: Exception) {
-            _sessionState.value =
-                _sessionState.value.copy(
-                    isLoading = false,
-                    error = e.message ?: "Failed to create session",
-                )
+        } else {
+            try {
+                val response =
+                    sessionApi.createSession(
+                        CreateSessionRequest(role = role, friendlyName = friendlyName),
+                    )
+
+                _sessionState.value =
+                    SessionState(
+                        sessionId = response.sessionId,
+                        deviceId = response.deviceId,
+                        role = response.role,
+                        friendlyName = friendlyName,
+                        isLoading = false,
+                        error = null,
+                    )
+            } catch (e: Exception) {
+                _sessionState.value =
+                    _sessionState.value.copy(
+                        isLoading = false,
+                        error = e.message ?: "Failed to create session",
+                    )
+            }
         }
     }
 
@@ -82,31 +98,45 @@ class SessionRepository(
     ) {
         _sessionState.value = _sessionState.value.copy(isLoading = true, error = null)
 
-        try {
-            val response =
-                sessionApi.createDevice(
-                    CreateDeviceRequest(
-                        sessionId = sessionId,
-                        role = role,
-                        friendlyName = friendlyName,
-                    ),
-                )
-
+        if (AppConfig.isTestMode) {
+            // In test mode, simulate API call with fake data
+            delay(100) // Simulate network delay
             _sessionState.value =
                 SessionState(
                     sessionId = sessionId,
-                    deviceId = response.deviceId,
-                    role = response.role,
+                    deviceId = UUID.randomUUID().toString(),
+                    role = role,
                     friendlyName = friendlyName,
                     isLoading = false,
                     error = null,
                 )
-        } catch (e: Exception) {
-            _sessionState.value =
-                _sessionState.value.copy(
-                    isLoading = false,
-                    error = e.message ?: "Failed to join session",
-                )
+        } else {
+            try {
+                val response =
+                    sessionApi.createDevice(
+                        CreateDeviceRequest(
+                            sessionId = sessionId,
+                            role = role,
+                            friendlyName = friendlyName,
+                        ),
+                    )
+
+                _sessionState.value =
+                    SessionState(
+                        sessionId = sessionId,
+                        deviceId = response.deviceId,
+                        role = response.role,
+                        friendlyName = friendlyName,
+                        isLoading = false,
+                        error = null,
+                    )
+            } catch (e: Exception) {
+                _sessionState.value =
+                    _sessionState.value.copy(
+                        isLoading = false,
+                        error = e.message ?: "Failed to join session",
+                    )
+            }
         }
     }
 

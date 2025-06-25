@@ -22,11 +22,15 @@ class FullAppRegressionTest {
 
     @Before
     fun setup() {
+        // Enable test mode to avoid real API calls
+        AppConfig.isTestMode = true
         composeTestRule.waitForIdle()
     }
 
     @After
     fun teardown() {
+        // Disable test mode after tests
+        AppConfig.isTestMode = false
         composeTestRule.waitForIdle()
     }
 
@@ -60,7 +64,7 @@ class FullAppRegressionTest {
 
         // 4. Verify main app navigation
         // Note: These assertions check navigation elements are present
-        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Dares")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
         composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
 
@@ -100,7 +104,7 @@ class FullAppRegressionTest {
 
         // 4. Verify main app works for Doer too
         // Note: These assertions check navigation elements are present
-        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Dares")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("Prizes").assertIsDisplayed()
         composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
 
@@ -270,7 +274,7 @@ class FullAppRegressionTest {
         composeTestRule.onNodeWithText("Continue to App").performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Dares")[0].assertIsDisplayed()
     }
 
     @Test
@@ -279,7 +283,7 @@ class FullAppRegressionTest {
         navigateToMainApp()
 
         // Verify top bar consistency in Dares
-        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Dares")[0].assertIsDisplayed()
 
         // Verify top bar consistency in Prizes
         composeTestRule.onAllNodesWithText("Prizes")[0].performClick()

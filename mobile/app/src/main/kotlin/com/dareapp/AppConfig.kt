@@ -8,6 +8,9 @@ import java.util.Properties
 object AppConfig {
     private var properties: Properties? = null
 
+    // Test mode flag - set this to true during E2E tests
+    var isTestMode: Boolean = false
+
     private fun loadProperties(context: Context): Properties {
         if (properties == null) {
             properties =
@@ -26,7 +29,17 @@ object AppConfig {
         return properties!!
     }
 
-    fun getBackendBaseUrl(context: Context): String = loadProperties(context).getProperty("backend.base.url", "http://10.0.2.2:3000")
+    fun getBackendBaseUrl(context: Context): String =
+        if (isTestMode) {
+            "http://localhost:3000" // Test mode URL (won't be used anyway)
+        } else {
+            loadProperties(context).getProperty("backend.base.url", "http://10.0.2.2:3000")
+        }
 
-    fun getBackendWebSocketUrl(context: Context): String = loadProperties(context).getProperty("backend.ws.url", "ws://10.0.2.2:3000")
+    fun getBackendWebSocketUrl(context: Context): String =
+        if (isTestMode) {
+            "ws://localhost:3000" // Test mode URL (won't be used anyway)
+        } else {
+            loadProperties(context).getProperty("backend.ws.url", "ws://10.0.2.2:3000")
+        }
 }
