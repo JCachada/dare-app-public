@@ -27,13 +27,18 @@ The Dare App consists of:
 1. **Go to [Railway.app](https://railway.app)** and sign up with GitHub
 2. **Click "Deploy from GitHub repo"**
 3. **Connect your GitHub account** and select this repository
-4. **Railway will automatically:**
+4. **Add PostgreSQL database:**
+   - In Railway dashboard, click "Add Plugin"
+   - Select "PostgreSQL"
+   - Railway will create a database and set environment variables automatically
+5. **Railway will automatically:**
    - Detect it's a Node.js app
+   - Connect to the PostgreSQL database
    - Install dependencies
    - Start your backend
    - Give you a URL like `https://your-app.up.railway.app`
 
-That's it! Your backend is running.
+That's it! Your backend is running with a database.
 
 ### Step 2: Configure the Mobile App (2 minutes)
 
@@ -75,7 +80,7 @@ That's it! Your backend is running.
 
 ### That's It!
 
-**Total cost:** $5/month for Railway
+**Total cost:** $5/month for Railway (includes PostgreSQL database)
 **Total setup time:** ~15 minutes
 **Technical knowledge needed:** Copy/paste a URL
 
@@ -83,9 +88,21 @@ That's it! Your backend is running.
 
 If you want to try for free first:
 
-1. **Go to [Render.com](https://render.com)** instead
-2. **Same process** - connect GitHub, deploy
-3. **Free tier limitations:**
+1. **Go to [Render.com](https://render.com)** and create account
+2. **Create PostgreSQL database:**
+   - Click "New +" → "PostgreSQL"
+   - Choose free tier
+   - Note the database URL they provide
+3. **Deploy your app:**
+   - Click "New +" → "Web Service"
+   - Connect GitHub repo
+   - Set environment variables in Render dashboard:
+     ```
+     DATABASE_URL=postgresql://[the URL Render gave you]
+     NODE_ENV=production
+     PORT=10000
+     ```
+4. **Free tier limitations:**
    - App "sleeps" after 15 minutes of inactivity
    - Takes 30 seconds to "wake up" when you use it
    - Perfect for testing with a friend occasionally
@@ -109,6 +126,12 @@ If you want to try for free first:
 - Double-check you copied the Railway URL correctly
 - Make sure it starts with `https://` (not `http://`)
 - Test the URL in your phone's web browser first
+
+**"Backend fails to start":**
+
+- Make sure you added the PostgreSQL plugin in Railway
+- Check Railway logs for database connection errors
+- Verify environment variables are set correctly
 
 ---
 
