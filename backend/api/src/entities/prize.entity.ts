@@ -12,9 +12,9 @@ import {
 import { Session } from './session.entity';
 
 export enum PrizeState {
+  AVAILABLE = 'AVAILABLE',
+  REDEEMED = 'REDEEMED',
   PROPOSED = 'PROPOSED',
-  ACTIVE = 'ACTIVE',
-  AWARDED = 'AWARDED',
   REJECTED = 'REJECTED',
 }
 
