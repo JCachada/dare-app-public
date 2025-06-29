@@ -9,6 +9,10 @@ export class UpdatePrizeDto {
   name?: string;
 
   @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
   @IsInt()
   @Min(1)
   cost?: number;

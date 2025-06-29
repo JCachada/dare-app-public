@@ -29,6 +29,9 @@ export class Prize {
   @Column()
   name: string;
 
+  @Column('text')
+  description: string;
+
   @Column('int')
   cost: number;
 
@@ -41,6 +44,9 @@ export class Prize {
 
   @Column('uuid', { nullable: true })
   proposerDeviceId: string;
+
+  @Column('uuid', { nullable: true })
+  awardedToDeviceId: string;
 
   @Column('text', { nullable: true })
   comments: string;

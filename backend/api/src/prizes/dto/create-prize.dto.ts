@@ -17,6 +17,10 @@ export class CreatePrizeDto {
   @IsNotEmpty()
   name: string;
 
+  @IsString()
+  @IsNotEmpty()
+  description: string;
+
   @IsInt()
   @Min(1)
   cost: number;

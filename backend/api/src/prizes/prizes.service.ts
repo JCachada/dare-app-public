@@ -138,6 +138,12 @@ export class PrizesService {
     }
 
     Object.assign(prize, updatePrizeDto);
+
+    // If prize is being redeemed, set awardedToDeviceId
+    if (updatePrizeDto.state === PrizeState.REDEEMED) {
+      prize.awardedToDeviceId = deviceId;
+    }
+
     return await this.prizesRepository.save(prize);
   }
 
