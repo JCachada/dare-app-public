@@ -47,12 +47,14 @@ That's it! Your backend is running with a database and all tables created.
 
 2. **Edit the config file** in your project:
 
-   Open `mobile/app/src/main/assets/config.properties` and change:
+   Open `mobile/mobile-config.properties` and change:
 
    ```properties
    backend.base.url=https://your-app.up.railway.app
    backend.ws.url=wss://your-app.up.railway.app
    ```
+
+   **Important:** Edit `mobile-config.properties`, NOT `config.properties`! The build process copies this file.
 
 3. **Build the APK:**
    ```bash
