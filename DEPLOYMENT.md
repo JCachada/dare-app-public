@@ -35,10 +35,11 @@ The Dare App consists of:
    - Detect it's a Node.js app
    - Connect to the PostgreSQL database
    - Install dependencies
+   - Run database migrations on startup
    - Start your backend
    - Give you a URL like `https://your-app.up.railway.app`
 
-That's it! Your backend is running with a database.
+That's it! Your backend is running with a database and all tables created.
 
 ### Step 2: Configure the Mobile App (2 minutes)
 
