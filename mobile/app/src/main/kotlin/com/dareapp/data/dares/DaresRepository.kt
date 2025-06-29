@@ -3,20 +3,25 @@
 package com.dareapp.data.dares
 
 import android.content.Context
+import android.util.Log
 import com.dareapp.AppConfig
 import com.dareapp.data.models.Dare
 import com.dareapp.data.models.DareState
-import com.google.gson.GsonBuilder
+import com.google.gson.Gson
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import kotlinx.coroutines.withContext
+import java.io.OutputStreamWriter
+import java.net.HttpURLConnection
+import java.net.URL
 
 class DaresRepository(
-    context: Context,
+    private val context: Context,
 ) {
-    private val api: DaresApi
+    private val gson = Gson()
+    private val backendUrl = AppConfig.getBackendBaseUrl(context).removeSuffix("/")
 
     private val _dares = MutableStateFlow<List<Dare>>(emptyList())
     val dares: StateFlow<List<Dare>> = _dares.asStateFlow()
@@ -28,19 +33,7 @@ class DaresRepository(
     val error: StateFlow<String?> = _error.asStateFlow()
 
     init {
-        val gson =
-            GsonBuilder()
-                .setDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
-                .create()
-
-        val retrofit =
-            Retrofit
-                .Builder()
-                .baseUrl(AppConfig.getBackendBaseUrl(context))
-                .addConverterFactory(GsonConverterFactory.create(gson))
-                .build()
-
-        api = retrofit.create(DaresApi::class.java)
+        Log.d("DaresRepository", "Initializing with backend URL: $backendUrl")
     }
 
     suspend fun loadDares(
@@ -51,8 +44,7 @@ class DaresRepository(
             _isLoading.value = true
             _error.value = null
 
-            val stateParam = state?.name?.lowercase()
-            val daresList = api.getDaresBySession(sessionId, stateParam)
+            val daresList = getDaresBySessionHttp(sessionId, state)
             _dares.value = daresList
         } catch (e: Exception) {
             _error.value = "Failed to load dares: ${e.message}"
@@ -82,7 +74,7 @@ class DaresRepository(
                     comments = comments,
                 )
 
-            val newDare = api.createDare(request, deviceId)
+            val newDare = createDareHttp(request, deviceId)
 
             // Update local list
             val currentDares = _dares.value.toMutableList()
@@ -119,7 +111,7 @@ class DaresRepository(
                     state = state?.name?.lowercase(),
                 )
 
-            val updatedDare = api.updateDare(dareId, request, deviceId)
+            val updatedDare = updateDareHttp(dareId, request, deviceId)
 
             // Update local list
             val currentDares = _dares.value.toMutableList()
@@ -145,7 +137,7 @@ class DaresRepository(
             _isLoading.value = true
             _error.value = null
 
-            api.deleteDare(dareId, deviceId)
+            deleteDareHttp(dareId, deviceId)
 
             // Update local list
             val currentDares = _dares.value.toMutableList()
@@ -162,5 +154,158 @@ class DaresRepository(
 
     fun clearError() {
         _error.value = null
+    }
+
+    private suspend fun getDaresBySessionHttp(
+        sessionId: String,
+        state: DareState?,
+    ): List<Dare> =
+        withContext(Dispatchers.IO) {
+            val urlString =
+                if (state != null) {
+                    "$backendUrl/dares/session/$sessionId?state=${state.name.lowercase()}"
+                } else {
+                    "$backendUrl/dares/session/$sessionId"
+                }
+            val url = URL(urlString)
+            val connection = url.openConnection() as HttpURLConnection
+
+            try {
+                Log.d("DaresRepository", "Making HTTP GET request to: $url")
+
+                connection.requestMethod = "GET"
+                connection.setRequestProperty("Accept", "application/json")
+                connection.connectTimeout = 30000
+                connection.readTimeout = 30000
+
+                val responseCode = connection.responseCode
+                Log.d("DaresRepository", "Response code: $responseCode")
+
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+                    val responseText = connection.inputStream.bufferedReader().use { it.readText() }
+                    Log.d("DaresRepository", "Response: $responseText")
+                    val daresArray = gson.fromJson(responseText, Array<Dare>::class.java)
+                    daresArray.toList()
+                } else {
+                    val errorText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
+                    throw Exception("HTTP $responseCode: $errorText")
+                }
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+    private suspend fun createDareHttp(
+        request: CreateDareRequest,
+        deviceId: String,
+    ): Dare =
+        withContext(Dispatchers.IO) {
+            val url = URL("$backendUrl/dares")
+            val connection = url.openConnection() as HttpURLConnection
+
+            try {
+                Log.d("DaresRepository", "Making HTTP POST request to: $url")
+
+                connection.requestMethod = "POST"
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.setRequestProperty("Accept", "application/json")
+                connection.setRequestProperty("x-device-id", deviceId)
+                connection.doOutput = true
+                connection.connectTimeout = 30000
+                connection.readTimeout = 30000
+
+                val requestBody = gson.toJson(request)
+                Log.d("DaresRepository", "Request body: $requestBody")
+
+                OutputStreamWriter(connection.outputStream).use { writer ->
+                    writer.write(requestBody)
+                    writer.flush()
+                }
+
+                val responseCode = connection.responseCode
+                Log.d("DaresRepository", "Response code: $responseCode")
+
+                if (responseCode == HttpURLConnection.HTTP_CREATED) {
+                    val responseText = connection.inputStream.bufferedReader().use { it.readText() }
+                    Log.d("DaresRepository", "Response: $responseText")
+                    gson.fromJson(responseText, Dare::class.java)
+                } else {
+                    val errorText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
+                    throw Exception("HTTP $responseCode: $errorText")
+                }
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+    private suspend fun updateDareHttp(
+        dareId: String,
+        request: UpdateDareRequest,
+        deviceId: String,
+    ): Dare =
+        withContext(Dispatchers.IO) {
+            val url = URL("$backendUrl/dares/$dareId")
+            val connection = url.openConnection() as HttpURLConnection
+
+            try {
+                Log.d("DaresRepository", "Making HTTP PATCH request to: $url")
+
+                connection.requestMethod = "PATCH"
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.setRequestProperty("Accept", "application/json")
+                connection.setRequestProperty("x-device-id", deviceId)
+                connection.doOutput = true
+                connection.connectTimeout = 30000
+                connection.readTimeout = 30000
+
+                val requestBody = gson.toJson(request)
+                Log.d("DaresRepository", "Request body: $requestBody")
+
+                OutputStreamWriter(connection.outputStream).use { writer ->
+                    writer.write(requestBody)
+                    writer.flush()
+                }
+
+                val responseCode = connection.responseCode
+                Log.d("DaresRepository", "Response code: $responseCode")
+
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+                    val responseText = connection.inputStream.bufferedReader().use { it.readText() }
+                    Log.d("DaresRepository", "Response: $responseText")
+                    gson.fromJson(responseText, Dare::class.java)
+                } else {
+                    val errorText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
+                    throw Exception("HTTP $responseCode: $errorText")
+                }
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+    private suspend fun deleteDareHttp(
+        dareId: String,
+        deviceId: String,
+    ) = withContext(Dispatchers.IO) {
+        val url = URL("$backendUrl/dares/$dareId")
+        val connection = url.openConnection() as HttpURLConnection
+
+        try {
+            Log.d("DaresRepository", "Making HTTP DELETE request to: $url")
+
+            connection.requestMethod = "DELETE"
+            connection.setRequestProperty("x-device-id", deviceId)
+            connection.connectTimeout = 30000
+            connection.readTimeout = 30000
+
+            val responseCode = connection.responseCode
+            Log.d("DaresRepository", "Response code: $responseCode")
+
+            if (responseCode != HttpURLConnection.HTTP_OK && responseCode != HttpURLConnection.HTTP_NO_CONTENT) {
+                val errorText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
+                throw Exception("HTTP $responseCode: $errorText")
+            }
+        } finally {
+            connection.disconnect()
+        }
     }
 }
