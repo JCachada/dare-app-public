@@ -6,6 +6,9 @@ export class CreateSessionAndDevice1734994800000 implements MigrationInterface {
   name = 'CreateSessionAndDevice1734994800000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
+    // Ensure UUID extension is available
+    await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`);
+
     await queryRunner.query(`
       CREATE TYPE "public"."devices_role_enum" AS ENUM('DARER', 'DOER')
     `);
@@ -24,7 +27,7 @@ export class CreateSessionAndDevice1734994800000 implements MigrationInterface {
     await queryRunner.query(`
       CREATE TABLE "devices" (
         "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
-        "sessionId" character varying NOT NULL,
+        "sessionId" uuid NOT NULL,
         "role" "public"."devices_role_enum" NOT NULL,
         "friendlyName" character varying NOT NULL,
         "lastSeenAt" TIMESTAMP NOT NULL DEFAULT now(),

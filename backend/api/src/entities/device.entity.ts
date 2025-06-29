@@ -20,7 +20,7 @@ export class Device {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column('uuid')
   sessionId: string;
 
   @Column({
