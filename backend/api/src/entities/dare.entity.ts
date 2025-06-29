@@ -57,7 +57,7 @@ export class Dare {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  @ManyToOne(() => Session, (session) => session.devices)
+  @ManyToOne(() => Session)
   @JoinColumn({ name: 'sessionId' })
   session: Session;
 }
