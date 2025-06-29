@@ -29,12 +29,16 @@ object AppConfig {
         return properties!!
     }
 
-    fun getBackendBaseUrl(context: Context): String =
-        if (isTestMode) {
-            "http://localhost:3000" // Test mode URL (won't be used anyway)
-        } else {
-            loadProperties(context).getProperty("backend.base.url", "http://10.0.2.2:3000")
-        }
+    fun getBackendBaseUrl(context: Context): String {
+        val baseUrl =
+            if (isTestMode) {
+                "http://localhost:3000" // Test mode URL (won't be used anyway)
+            } else {
+                loadProperties(context).getProperty("backend.base.url", "http://10.0.2.2:3000")
+            }
+        // Ensure trailing slash for Retrofit
+        return if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
+    }
 
     fun getBackendWebSocketUrl(context: Context): String =
         if (isTestMode) {

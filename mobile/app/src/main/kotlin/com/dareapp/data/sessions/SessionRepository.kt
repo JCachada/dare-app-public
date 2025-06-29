@@ -6,13 +6,16 @@ import android.content.Context
 import android.util.Log
 import com.dareapp.AppConfig
 import com.dareapp.data.models.DeviceRole
-import com.google.gson.GsonBuilder
+import com.google.gson.Gson
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import kotlinx.coroutines.withContext
+import java.io.OutputStreamWriter
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.UUID
 
 data class SessionState(
@@ -25,27 +28,13 @@ data class SessionState(
 )
 
 class SessionRepository(
-    context: Context,
+    private val context: Context,
 ) {
-    private val sessionApi: SessionApi
+    private val gson = Gson()
+    private val backendUrl = AppConfig.getBackendBaseUrl(context).removeSuffix("/")
 
     init {
-        val backendUrl = AppConfig.getBackendBaseUrl(context)
         Log.d("SessionRepository", "Initializing with backend URL: $backendUrl")
-
-        val gson =
-            GsonBuilder()
-                .setDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
-                .create()
-
-        val retrofit =
-            Retrofit
-                .Builder()
-                .baseUrl(backendUrl)
-                .addConverterFactory(GsonConverterFactory.create(gson))
-                .build()
-
-        sessionApi = retrofit.create(SessionApi::class.java)
     }
 
     private val _sessionState = MutableStateFlow(SessionState())
@@ -72,10 +61,7 @@ class SessionRepository(
         } else {
             try {
                 Log.d("SessionRepository", "Creating session with role: $role, name: $friendlyName")
-                val response =
-                    sessionApi.createSession(
-                        CreateSessionRequest(role = role, friendlyName = friendlyName),
-                    )
+                val response = createSessionHttp(role, friendlyName)
 
                 Log.d("SessionRepository", "Session created successfully: ${response.sessionId}")
                 _sessionState.value =
@@ -89,16 +75,7 @@ class SessionRepository(
                     )
             } catch (e: Exception) {
                 Log.e("SessionRepository", "Failed to create session", e)
-                val errorMessage =
-                    when {
-                        e.message?.contains("Unable to resolve host") == true ->
-                            "Cannot connect to server. Check your internet connection."
-                        e.message?.contains("timeout") == true ->
-                            "Connection timeout. Server may be down."
-                        e.message?.contains("SSLException") == true ->
-                            "SSL connection error. Check server configuration."
-                        else -> e.message ?: "Failed to create session"
-                    }
+                val errorMessage = "Network Error: ${e.javaClass.simpleName} - ${e.message}"
                 _sessionState.value =
                     _sessionState.value.copy(
                         isLoading = false,
@@ -129,14 +106,7 @@ class SessionRepository(
                 )
         } else {
             try {
-                val response =
-                    sessionApi.createDevice(
-                        CreateDeviceRequest(
-                            sessionId = sessionId,
-                            role = role,
-                            friendlyName = friendlyName,
-                        ),
-                    )
+                val response = createDeviceHttp(sessionId, role, friendlyName)
 
                 _sessionState.value =
                     SessionState(
@@ -160,4 +130,89 @@ class SessionRepository(
     fun clearSession() {
         _sessionState.value = SessionState()
     }
+
+    private suspend fun createSessionHttp(
+        role: DeviceRole,
+        friendlyName: String,
+    ): CreateSessionResponse =
+        withContext(Dispatchers.IO) {
+            val url = URL("$backendUrl/sessions")
+            val connection = url.openConnection() as HttpURLConnection
+
+            try {
+                Log.d("SessionRepository", "Making HTTP request to: $url")
+
+                connection.requestMethod = "POST"
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.setRequestProperty("Accept", "application/json")
+                connection.doOutput = true
+                connection.connectTimeout = 30000
+                connection.readTimeout = 30000
+
+                val requestBody = gson.toJson(CreateSessionRequest(role, friendlyName))
+                Log.d("SessionRepository", "Request body: $requestBody")
+
+                OutputStreamWriter(connection.outputStream).use { writer ->
+                    writer.write(requestBody)
+                    writer.flush()
+                }
+
+                val responseCode = connection.responseCode
+                Log.d("SessionRepository", "Response code: $responseCode")
+
+                if (responseCode == HttpURLConnection.HTTP_CREATED) {
+                    val responseText = connection.inputStream.bufferedReader().use { it.readText() }
+                    Log.d("SessionRepository", "Response: $responseText")
+                    gson.fromJson(responseText, CreateSessionResponse::class.java)
+                } else {
+                    val errorText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
+                    throw Exception("HTTP $responseCode: $errorText")
+                }
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+    private suspend fun createDeviceHttp(
+        sessionId: String,
+        role: DeviceRole,
+        friendlyName: String,
+    ): CreateDeviceResponse =
+        withContext(Dispatchers.IO) {
+            val url = URL("$backendUrl/devices")
+            val connection = url.openConnection() as HttpURLConnection
+
+            try {
+                Log.d("SessionRepository", "Making HTTP request to: $url")
+
+                connection.requestMethod = "POST"
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.setRequestProperty("Accept", "application/json")
+                connection.doOutput = true
+                connection.connectTimeout = 30000
+                connection.readTimeout = 30000
+
+                val requestBody = gson.toJson(CreateDeviceRequest(sessionId, role, friendlyName))
+                Log.d("SessionRepository", "Request body: $requestBody")
+
+                OutputStreamWriter(connection.outputStream).use { writer ->
+                    writer.write(requestBody)
+                    writer.flush()
+                }
+
+                val responseCode = connection.responseCode
+                Log.d("SessionRepository", "Response code: $responseCode")
+
+                if (responseCode == HttpURLConnection.HTTP_CREATED) {
+                    val responseText = connection.inputStream.bufferedReader().use { it.readText() }
+                    Log.d("SessionRepository", "Response: $responseText")
+                    gson.fromJson(responseText, CreateDeviceResponse::class.java)
+                } else {
+                    val errorText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
+                    throw Exception("HTTP $responseCode: $errorText")
+                }
+            } finally {
+                connection.disconnect()
+            }
+        }
 }

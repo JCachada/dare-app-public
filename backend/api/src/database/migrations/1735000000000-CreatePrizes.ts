@@ -1,0 +1,72 @@
+// ABOUTME: Migration to create prizes table with approval workflow
+// ABOUTME: Supports prize suggestion, approval, and awarding system
+import { MigrationInterface, QueryRunner } from 'typeorm';
+
+export class CreatePrizes1735000000000 implements MigrationInterface {
+  name = 'CreatePrizes1735000000000';
+
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
+      CREATE TYPE "public"."prizes_state_enum" AS ENUM('PROPOSED', 'ACTIVE', 'AWARDED', 'REJECTED')
+    `);
+
+    await queryRunner.query(`
+      CREATE TABLE "prizes" (
+        "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
+        "sessionId" uuid NOT NULL,
+        "title" character varying NOT NULL,
+        "description" text NOT NULL,
+        "cost" integer NOT NULL,
+        "comments" text,
+        "state" "public"."prizes_state_enum" NOT NULL DEFAULT 'PROPOSED',
+        "proposerDeviceId" uuid,
+        "awardedToDeviceId" uuid,
+        "createdAt" TIMESTAMP NOT NULL DEFAULT now(),
+        "updatedAt" TIMESTAMP NOT NULL DEFAULT now(),
+        CONSTRAINT "PK_prizes" PRIMARY KEY ("id")
+      )
+    `);
+
+    await queryRunner.query(`
+      ALTER TABLE "prizes"
+      ADD CONSTRAINT "FK_prizes_sessions"
+      FOREIGN KEY ("sessionId") REFERENCES "sessions"("id") ON DELETE CASCADE ON UPDATE NO ACTION
+    `);
+
+    await queryRunner.query(`
+      ALTER TABLE "prizes"
+      ADD CONSTRAINT "FK_prizes_proposer_device"
+      FOREIGN KEY ("proposerDeviceId") REFERENCES "devices"("id") ON DELETE SET NULL ON UPDATE NO ACTION
+    `);
+
+    await queryRunner.query(`
+      ALTER TABLE "prizes"
+      ADD CONSTRAINT "FK_prizes_awarded_device"
+      FOREIGN KEY ("awardedToDeviceId") REFERENCES "devices"("id") ON DELETE SET NULL ON UPDATE NO ACTION
+    `);
+
+    await queryRunner.query(`
+      CREATE INDEX "IDX_prizes_session" ON "prizes" ("sessionId")
+    `);
+
+    await queryRunner.query(`
+      CREATE INDEX "IDX_prizes_state" ON "prizes" ("state")
+    `);
+  }
+
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`DROP INDEX "IDX_prizes_state"`);
+    await queryRunner.query(`DROP INDEX "IDX_prizes_session"`);
+    await queryRunner.query(
+      `ALTER TABLE "prizes" DROP CONSTRAINT "FK_prizes_awarded_device"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "prizes" DROP CONSTRAINT "FK_prizes_proposer_device"`,
+    );
+    await queryRunner.query(
+      `ALTER TABLE "prizes" DROP CONSTRAINT "FK_prizes_sessions"`,
+    );
+    await queryRunner.query(`DROP TABLE "prizes"`);
+    await queryRunner.query(`DROP TYPE "public"."prizes_state_enum"`);
+  }
+}
