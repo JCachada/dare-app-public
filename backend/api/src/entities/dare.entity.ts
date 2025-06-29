@@ -23,7 +23,7 @@ export class Dare {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column('uuid')
   sessionId: string;
 
   @Column()
@@ -42,7 +42,7 @@ export class Dare {
   })
   state: DareState;
 
-  @Column({ nullable: true })
+  @Column('uuid', { nullable: true })
   proposerDeviceId: string;
 
   @Column('text', { nullable: true })

@@ -23,7 +23,7 @@ export class Prize {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @Column('uuid')
   sessionId: string;
 
   @Column()
@@ -39,7 +39,7 @@ export class Prize {
   })
   state: PrizeState;
 
-  @Column({ nullable: true })
+  @Column('uuid', { nullable: true })
   proposerDeviceId: string;
 
   @Column('text', { nullable: true })
