@@ -3,6 +3,7 @@
 package com.dareapp.data.sessions
 
 import android.content.Context
+import android.util.Log
 import com.dareapp.AppConfig
 import com.dareapp.data.models.DeviceRole
 import com.google.gson.GsonBuilder
@@ -29,6 +30,9 @@ class SessionRepository(
     private val sessionApi: SessionApi
 
     init {
+        val backendUrl = AppConfig.getBackendBaseUrl(context)
+        Log.d("SessionRepository", "Initializing with backend URL: $backendUrl")
+
         val gson =
             GsonBuilder()
                 .setDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
@@ -37,7 +41,7 @@ class SessionRepository(
         val retrofit =
             Retrofit
                 .Builder()
-                .baseUrl(AppConfig.getBackendBaseUrl(context))
+                .baseUrl(backendUrl)
                 .addConverterFactory(GsonConverterFactory.create(gson))
                 .build()
 
@@ -67,11 +71,13 @@ class SessionRepository(
                 )
         } else {
             try {
+                Log.d("SessionRepository", "Creating session with role: $role, name: $friendlyName")
                 val response =
                     sessionApi.createSession(
                         CreateSessionRequest(role = role, friendlyName = friendlyName),
                     )
 
+                Log.d("SessionRepository", "Session created successfully: ${response.sessionId}")
                 _sessionState.value =
                     SessionState(
                         sessionId = response.sessionId,
@@ -82,10 +88,21 @@ class SessionRepository(
                         error = null,
                     )
             } catch (e: Exception) {
+                Log.e("SessionRepository", "Failed to create session", e)
+                val errorMessage =
+                    when {
+                        e.message?.contains("Unable to resolve host") == true ->
+                            "Cannot connect to server. Check your internet connection."
+                        e.message?.contains("timeout") == true ->
+                            "Connection timeout. Server may be down."
+                        e.message?.contains("SSLException") == true ->
+                            "SSL connection error. Check server configuration."
+                        else -> e.message ?: "Failed to create session"
+                    }
                 _sessionState.value =
                     _sessionState.value.copy(
                         isLoading = false,
-                        error = e.message ?: "Failed to create session",
+                        error = errorMessage,
                     )
             }
         }
