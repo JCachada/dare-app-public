@@ -2,13 +2,9 @@
 // ABOUTME: Tests UI rendering and user interactions for different prize states
 package com.dareapp.ui.components
 
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
-import androidx.compose.ui.test.filter
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -56,7 +52,7 @@ class PrizeCardTest {
             PrizeCard(prize = mockPrize)
         }
 
-        composeTestRule.onNodeWithText("Nice reward").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Comments: Nice reward").assertIsDisplayed()
     }
 
     @Test
@@ -67,6 +63,8 @@ class PrizeCardTest {
             PrizeCard(prize = prizeWithoutComments)
         }
 
+        // Should not display comments section when comments are null
+        composeTestRule.onNodeWithText("Comments: Nice reward").assertIsNotDisplayed()
         composeTestRule.onNodeWithText("Nice reward").assertIsNotDisplayed()
     }
 
@@ -78,8 +76,41 @@ class PrizeCardTest {
             PrizeCard(prize = prizeWithEmptyComments)
         }
 
-        // Should not display empty comments section
-        composeTestRule.onAllNodesWithText("").filter(hasText("")).assertCountEquals(0)
+        // Should not display comments section when comments are empty
+        composeTestRule.onNodeWithText("Comments: ").assertIsNotDisplayed()
+        composeTestRule.onNodeWithText("Comments: Nice reward").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun prizeCard_displaysDescriptionWhenPresent() {
+        composeTestRule.setContent {
+            PrizeCard(prize = mockPrize)
+        }
+
+        composeTestRule.onNodeWithText("A mock prize for testing PrizeCard UI component").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizeCard_hidesDescriptionWhenBlank() {
+        val prizeWithBlankDescription = mockPrize.copy(description = "")
+
+        composeTestRule.setContent {
+            PrizeCard(prize = prizeWithBlankDescription)
+        }
+
+        composeTestRule.onNodeWithText("A mock prize for testing PrizeCard UI component").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun prizeCard_displaysBothDescriptionAndComments() {
+        // Test that both description and comments are displayed with proper formatting
+        composeTestRule.setContent {
+            PrizeCard(prize = mockPrize)
+        }
+
+        // Both description and comments should be displayed
+        composeTestRule.onNodeWithText("A mock prize for testing PrizeCard UI component").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Comments: Nice reward").assertIsDisplayed()
     }
 
     @Test
