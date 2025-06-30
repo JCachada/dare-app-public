@@ -25,6 +25,7 @@ data class SessionState(
     val friendlyName: String? = null,
     val isLoading: Boolean = false,
     val error: String? = null,
+    val isRestoredFromPersistence: Boolean = false,
 )
 
 class SessionRepository(
@@ -32,13 +33,28 @@ class SessionRepository(
 ) {
     private val gson = Gson()
     private val backendUrl = AppConfig.getBackendBaseUrl(context).removeSuffix("/")
+    private val sessionPersistence = SessionPersistence(context)
 
     init {
         Log.d("SessionRepository", "Initializing with backend URL: $backendUrl")
+        restoreSessionFromPersistence()
     }
 
     private val _sessionState = MutableStateFlow(SessionState())
     val sessionState: StateFlow<SessionState> = _sessionState.asStateFlow()
+
+    private fun restoreSessionFromPersistence() {
+        val savedSession = sessionPersistence.loadSession()
+        if (savedSession != null) {
+            Log.d("SessionRepository", "Restoring session from persistence: ${savedSession.sessionId}")
+            _sessionState.value = savedSession.copy(isRestoredFromPersistence = true)
+        }
+    }
+
+    fun hasActiveSession(): Boolean {
+        val currentState = _sessionState.value
+        return currentState.sessionId != null && currentState.deviceId != null && currentState.role != null
+    }
 
     suspend fun createSession(
         role: DeviceRole,
@@ -49,7 +65,7 @@ class SessionRepository(
         if (AppConfig.isTestMode) {
             // In test mode, simulate API call with fake data
             delay(100) // Simulate network delay
-            _sessionState.value =
+            val newSessionState =
                 SessionState(
                     sessionId = UUID.randomUUID().toString(),
                     deviceId = UUID.randomUUID().toString(),
@@ -58,13 +74,15 @@ class SessionRepository(
                     isLoading = false,
                     error = null,
                 )
+            _sessionState.value = newSessionState
+            sessionPersistence.saveSession(newSessionState)
         } else {
             try {
                 Log.d("SessionRepository", "Creating session with role: $role, name: $friendlyName")
                 val response = createSessionHttp(role, friendlyName)
 
                 Log.d("SessionRepository", "Session created successfully: ${response.sessionId}")
-                _sessionState.value =
+                val newSessionState =
                     SessionState(
                         sessionId = response.sessionId,
                         deviceId = response.deviceId,
@@ -73,6 +91,8 @@ class SessionRepository(
                         isLoading = false,
                         error = null,
                     )
+                _sessionState.value = newSessionState
+                sessionPersistence.saveSession(newSessionState)
             } catch (e: Exception) {
                 Log.e("SessionRepository", "Failed to create session", e)
                 val errorMessage = "Network Error: ${e.javaClass.simpleName} - ${e.message}"
@@ -95,7 +115,7 @@ class SessionRepository(
         if (AppConfig.isTestMode) {
             // In test mode, simulate API call with fake data
             delay(100) // Simulate network delay
-            _sessionState.value =
+            val newSessionState =
                 SessionState(
                     sessionId = sessionId,
                     deviceId = UUID.randomUUID().toString(),
@@ -104,11 +124,13 @@ class SessionRepository(
                     isLoading = false,
                     error = null,
                 )
+            _sessionState.value = newSessionState
+            sessionPersistence.saveSession(newSessionState)
         } else {
             try {
                 val response = createDeviceHttp(sessionId, role, friendlyName)
 
-                _sessionState.value =
+                val newSessionState =
                     SessionState(
                         sessionId = sessionId,
                         deviceId = response.deviceId,
@@ -117,6 +139,8 @@ class SessionRepository(
                         isLoading = false,
                         error = null,
                     )
+                _sessionState.value = newSessionState
+                sessionPersistence.saveSession(newSessionState)
             } catch (e: Exception) {
                 _sessionState.value =
                     _sessionState.value.copy(
@@ -129,6 +153,7 @@ class SessionRepository(
 
     fun clearSession() {
         _sessionState.value = SessionState()
+        sessionPersistence.clearSession()
     }
 
     private suspend fun createSessionHttp(

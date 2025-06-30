@@ -45,6 +45,7 @@ fun MainAppScreen(
     deviceId: String,
     role: DeviceRole?,
     friendlyName: String? = null,
+    onResetPairing: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var selectedTabIndex by remember { mutableIntStateOf(0) }
@@ -89,7 +90,7 @@ fun MainAppScreen(
             BottomNavItem(
                 title = "Settings",
                 icon = Icons.Default.Settings,
-                screen = { SettingsScreen(sessionId, deviceId, role?.name, friendlyName) },
+                screen = { SettingsScreen(sessionId, deviceId, role?.name, friendlyName, onResetPairing = onResetPairing) },
             ),
         )
 

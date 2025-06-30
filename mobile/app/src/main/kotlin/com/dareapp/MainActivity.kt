@@ -54,10 +54,18 @@ fun DareAppNavigation() {
     val sessionState by sessionRepository.sessionState.collectAsState()
     val scope = rememberCoroutineScope()
 
-    // Navigate to pairing screen when session is created
-    LaunchedEffect(sessionState.sessionId) {
+    // Navigate based on session state
+    LaunchedEffect(sessionState.sessionId, sessionState.isRestoredFromPersistence) {
         if (sessionState.sessionId != null && sessionState.deviceId != null) {
-            navController.navigate("pairing/${sessionState.sessionId}/${sessionState.role?.name}")
+            if (sessionState.isRestoredFromPersistence) {
+                // If session was restored from persistence, go directly to main app
+                navController.navigate("main_app") {
+                    popUpTo("pick_role") { inclusive = true }
+                }
+            } else {
+                // If session was just created, go to pairing screen first
+                navController.navigate("pairing/${sessionState.sessionId}/${sessionState.role?.name}")
+            }
         }
     }
 
@@ -70,6 +78,11 @@ fun DareAppNavigation() {
                 onRoleSelected = { role: DeviceRole, friendlyName: String ->
                     scope.launch {
                         sessionRepository.createSession(role, friendlyName)
+                    }
+                },
+                onJoinSession = { sessionId: String, role: DeviceRole, friendlyName: String ->
+                    scope.launch {
+                        sessionRepository.joinSession(sessionId, role, friendlyName)
                     }
                 },
                 isLoading = sessionState.isLoading,
@@ -98,6 +111,12 @@ fun DareAppNavigation() {
                 deviceId = sessionState.deviceId ?: "",
                 role = sessionState.role,
                 friendlyName = sessionState.friendlyName,
+                onResetPairing = {
+                    sessionRepository.clearSession()
+                    navController.navigate("pick_role") {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
             )
         }
 
