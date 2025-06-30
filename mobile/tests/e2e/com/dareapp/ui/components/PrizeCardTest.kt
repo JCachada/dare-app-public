@@ -29,6 +29,7 @@ class PrizeCardTest {
             id = "prize-1",
             sessionId = "session-1",
             name = "Test Prize",
+            description = "A mock prize for testing PrizeCard UI component",
             cost = 50,
             state = PrizeState.PROPOSED,
             proposerDeviceId = "device-1",

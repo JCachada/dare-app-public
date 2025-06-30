@@ -14,6 +14,7 @@ class PrizeTest {
                 id = "prize-1",
                 sessionId = "session-1",
                 name = "Test Prize",
+                description = "A test prize for unit testing",
                 cost = 50,
                 state = PrizeState.PROPOSED,
                 proposerDeviceId = "device-1",
