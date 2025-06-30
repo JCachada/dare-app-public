@@ -17,6 +17,7 @@ data class CreatePrizeRequest(
     val name: String,
     val cost: Int,
     val comments: String?,
+    val description: String?,
 )
 
 data class UpdatePrizeRequest(

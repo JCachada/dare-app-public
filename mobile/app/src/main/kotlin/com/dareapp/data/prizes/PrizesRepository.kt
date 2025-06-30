@@ -64,6 +64,7 @@ class PrizesRepository(
     suspend fun createPrize(
         sessionId: String,
         name: String,
+        description: String,
         cost: Int,
         comments: String?,
         deviceId: String,
@@ -78,6 +79,7 @@ class PrizesRepository(
                     name = name,
                     cost = cost,
                     comments = comments,
+                    description = description,
                 )
 
             val newPrize = api.createPrize(request, deviceId)

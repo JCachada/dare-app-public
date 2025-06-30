@@ -143,8 +143,9 @@ fun PrizesScreenWithRepository(
                     repository.createPrize(
                         sessionId = sessionId,
                         name = title,
+                        description = description,
                         cost = cost,
-                        comments = description,
+                        comments = null,
                         deviceId = deviceId,
                     )
                 }

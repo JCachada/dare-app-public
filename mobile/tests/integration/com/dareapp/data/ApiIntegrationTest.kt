@@ -128,6 +128,7 @@ class ApiIntegrationTest {
                     name = "Test Prize",
                     cost = 50,
                     comments = "Test prize comments",
+                    description = "Test prize description",
                 )
 
             try {
