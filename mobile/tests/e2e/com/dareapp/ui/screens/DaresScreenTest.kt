@@ -30,6 +30,7 @@ class DaresScreenTest {
                 points = 10,
                 state = DareState.ACTIVE,
                 proposerDeviceId = "device-1",
+                pointsAwarded = false,
                 createdAt = "2023-01-01T10:00:00Z",
                 updatedAt = "2023-01-01T10:00:00Z",
             ),
@@ -41,6 +42,7 @@ class DaresScreenTest {
                 points = 15,
                 state = DareState.PROPOSED,
                 proposerDeviceId = "device-1",
+                pointsAwarded = false,
                 createdAt = "2023-01-01T11:00:00Z",
                 updatedAt = "2023-01-01T11:00:00Z",
             ),
@@ -52,6 +54,7 @@ class DaresScreenTest {
                 points = 20,
                 state = DareState.COMPLETED,
                 proposerDeviceId = "device-1",
+                pointsAwarded = true,
                 createdAt = "2023-01-01T12:00:00Z",
                 updatedAt = "2023-01-01T12:00:00Z",
             ),
@@ -107,15 +110,35 @@ class DaresScreenTest {
     }
 
     @Test
-    fun daresScreen_floatingActionButton_triggersCallback() {
+    fun daresScreen_floatingActionButton_triggersCallback_forDarer() {
         var createDareClicked = false
 
         composeTestRule.setContent {
             DaresScreenContent(
                 dares = mockDares,
                 onCreateDare = { createDareClicked = true },
+                isDarer = true, // Darer can create in Active tab (default tab)
             )
         }
+
+        composeTestRule.onNodeWithContentDescription("Add Dare").performClick()
+        assert(createDareClicked)
+    }
+
+    @Test
+    fun daresScreen_floatingActionButton_triggersCallback_forDoer() {
+        var createDareClicked = false
+
+        composeTestRule.setContent {
+            DaresScreenContent(
+                dares = mockDares,
+                onCreateDare = { createDareClicked = true },
+                isDarer = false, // Doer can create in Proposed tab
+            )
+        }
+
+        // Switch to Proposed tab where Doer can create dares
+        composeTestRule.onNodeWithText("Proposed").performClick()
 
         composeTestRule.onNodeWithContentDescription("Add Dare").performClick()
         assert(createDareClicked)
@@ -132,9 +155,9 @@ class DaresScreenTest {
     }
 
     @Test
-    fun daresScreen_emptyState_showsWhenNoDares() {
+    fun daresScreen_emptyState_showsWhenNoDares_forDoer() {
         composeTestRule.setContent {
-            DaresScreenContent(dares = emptyList())
+            DaresScreenContent(dares = emptyList(), isDarer = false)
         }
 
         composeTestRule.onNodeWithText("No Active Dares").assertIsDisplayed()
@@ -142,9 +165,40 @@ class DaresScreenTest {
     }
 
     @Test
-    fun daresScreen_emptyState_showsCorrectMessageForEachTab() {
+    fun daresScreen_emptyState_showsWhenNoDares_forDarer() {
         composeTestRule.setContent {
-            DaresScreenContent(dares = emptyList())
+            DaresScreenContent(dares = emptyList(), isDarer = true)
+        }
+
+        composeTestRule.onNodeWithText("No Active Dares").assertIsDisplayed()
+        composeTestRule
+            .onNodeWithText(
+                "No active dares yet. Create a dare for the dare doer or approve proposed dares to get started!",
+            ).assertIsDisplayed()
+    }
+
+    @Test
+    fun daresScreen_emptyState_showsCorrectMessageForEachTab_forDoer() {
+        composeTestRule.setContent {
+            DaresScreenContent(dares = emptyList(), isDarer = false)
+        }
+
+        // Active tab (default)
+        composeTestRule.onNodeWithText("No Active Dares").assertIsDisplayed()
+
+        // Switch to Proposed tab
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.onNodeWithText("No Proposed Dares").assertIsDisplayed()
+
+        // Switch to Completed tab
+        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.onNodeWithText("No Completed Dares").assertIsDisplayed()
+    }
+
+    @Test
+    fun daresScreen_emptyState_showsCorrectMessageForEachTab_forDarer() {
+        composeTestRule.setContent {
+            DaresScreenContent(dares = emptyList(), isDarer = true)
         }
 
         // Active tab (default)
