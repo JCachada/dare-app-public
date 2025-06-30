@@ -1,15 +1,13 @@
-// ABOUTME: Unit tests for ListUtils sorting and filtering functions
-// ABOUTME: Tests dare and prize sorting by different criteria and filtering logic
+// ABOUTME: Unit tests for ListUtils sorting functions
+// ABOUTME: Tests dare and prize sorting by different criteria
 package com.dareapp.utils
 
 import com.dareapp.data.models.Dare
 import com.dareapp.data.models.DareState
 import com.dareapp.data.models.Prize
 import com.dareapp.data.models.PrizeState
-import com.dareapp.ui.components.FilterOptions
 import com.dareapp.ui.components.SortOption
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -122,50 +120,6 @@ class ListUtilsTest {
     }
 
     @Test
-    fun filterDares_byComments_filtersCorrectly() {
-        val filter = FilterOptions(showOnlyWithComments = true)
-        val filtered = ListUtils.filterDares(testDares, filter)
-
-        assertEquals(2, filtered.size)
-        assertTrue(filtered.any { it.id == "1" })
-        assertTrue(filtered.any { it.id == "3" })
-        assertFalse(filtered.any { it.id == "2" }) // No comments
-    }
-
-    @Test
-    fun filterDares_byPointsRange_filtersCorrectly() {
-        val filter = FilterOptions(minPoints = 8, maxPoints = 12)
-        val filtered = ListUtils.filterDares(testDares, filter)
-
-        assertEquals(1, filtered.size)
-        assertEquals("1", filtered[0].id) // 10 points
-    }
-
-    @Test
-    fun filterDares_byProposer_filtersCorrectly() {
-        val filter = FilterOptions(proposerFilter = "device1")
-        val filtered = ListUtils.filterDares(testDares, filter)
-
-        assertEquals(2, filtered.size)
-        assertTrue(filtered.any { it.id == "1" })
-        assertTrue(filtered.any { it.id == "3" })
-    }
-
-    @Test
-    fun filterDares_multipleFilters_appliesAll() {
-        val filter =
-            FilterOptions(
-                showOnlyWithComments = true,
-                minPoints = 12,
-                proposerFilter = "device1",
-            )
-        val filtered = ListUtils.filterDares(testDares, filter)
-
-        assertEquals(1, filtered.size)
-        assertEquals("3", filtered[0].id) // Has comments, 15 points, device1
-    }
-
-    @Test
     fun sortPrizes_byCreationDate_sortsDescending() {
         val sorted = ListUtils.sortPrizes(testPrizes, SortOption.CREATION_DATE)
 
@@ -193,45 +147,15 @@ class ListUtilsTest {
     }
 
     @Test
-    fun filterPrizes_byComments_filtersCorrectly() {
-        val filter = FilterOptions(showOnlyWithComments = true)
-        val filtered = ListUtils.filterPrizes(testPrizes, filter)
-
-        assertEquals(2, filtered.size)
-        assertTrue(filtered.any { it.id == "1" })
-        assertTrue(filtered.any { it.id == "3" })
-        assertFalse(filtered.any { it.id == "2" }) // No comments
-    }
-
-    @Test
-    fun filterPrizes_byPointsRange_usesCost_filtersCorrectly() {
-        val filter = FilterOptions(minPoints = 15, maxPoints = 25)
-        val filtered = ListUtils.filterPrizes(testPrizes, filter)
-
-        assertEquals(1, filtered.size)
-        assertEquals("1", filtered[0].id) // 20 cost
-    }
-
-    @Test
-    fun filterPrizes_byProposer_filtersCorrectly() {
-        val filter = FilterOptions(proposerFilter = "device2")
-        val filtered = ListUtils.filterPrizes(testPrizes, filter)
-
-        assertEquals(1, filtered.size)
-        assertEquals("2", filtered[0].id)
-    }
-
-    @Test
-    fun filterPrizes_emptyList_returnsEmpty() {
-        val filter = FilterOptions()
-        val filtered = ListUtils.filterPrizes(emptyList(), filter)
-
-        assertTrue(filtered.isEmpty())
-    }
-
-    @Test
     fun sortDares_emptyList_returnsEmpty() {
         val sorted = ListUtils.sortDares(emptyList(), SortOption.CREATION_DATE)
+
+        assertTrue(sorted.isEmpty())
+    }
+
+    @Test
+    fun sortPrizes_emptyList_returnsEmpty() {
+        val sorted = ListUtils.sortPrizes(emptyList(), SortOption.CREATION_DATE)
 
         assertTrue(sorted.isEmpty())
     }

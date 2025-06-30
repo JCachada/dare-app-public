@@ -109,6 +109,7 @@ class ApiIntegrationTest {
                     conditions = "Test conditions",
                     points = 10,
                     comments = "Test comments",
+                    state = "proposed",
                 )
 
             try {

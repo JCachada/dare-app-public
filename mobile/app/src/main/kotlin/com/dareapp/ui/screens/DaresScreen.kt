@@ -15,16 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -53,8 +49,7 @@ import com.dareapp.ui.components.CreateDareDialog
 import com.dareapp.ui.components.DareCard
 import com.dareapp.ui.components.EmptyState
 import com.dareapp.ui.components.EmptyStateType
-import com.dareapp.ui.components.FilterOptions
-import com.dareapp.ui.components.SortFilterBar
+import com.dareapp.ui.components.SortBar
 import com.dareapp.ui.components.SortOption
 import com.dareapp.utils.ListUtils
 import kotlinx.coroutines.launch
@@ -143,9 +138,12 @@ fun DaresScreenWithRepository(
     )
 
     if (showCreateDialog) {
+        // Determine the desired state based on role
+        val desiredState = if (isDarer) DareState.ACTIVE else DareState.PROPOSED
+
         CreateDareDialog(
             onDismiss = { showCreateDialog = false },
-            onConfirm = { title, conditions, darePoints, comments ->
+            onConfirm = { title, conditions, darePoints, comments, state ->
                 scope.launch {
                     repository.createDare(
                         sessionId = sessionId,
@@ -154,10 +152,12 @@ fun DaresScreenWithRepository(
                         points = darePoints,
                         comments = comments,
                         deviceId = deviceId,
+                        state = state,
                     )
                 }
                 showCreateDialog = false
             },
+            desiredState = desiredState,
         )
     }
 }
@@ -182,37 +182,37 @@ fun DaresScreenContent(
     var showAwardDialog by remember { mutableStateOf(false) }
     var selectedDareForAward by remember { mutableStateOf<Dare?>(null) }
 
-    // Sort and filter state
+    // Sort state
     var currentSort by remember { mutableStateOf(SortOption.CREATION_DATE) }
-    var currentFilter by remember { mutableStateOf(FilterOptions()) }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Dares") },
                 actions = {
-                    BadgedBox(
-                        badge = {
-                            if (currentPoints > 0) {
-                                Badge { Text(currentPoints.toString()) }
-                            }
-                        },
-                    ) {
-                        IconButton(onClick = { /* TODO: Navigate to points screen */ }) {
-                            Icon(
-                                imageVector = Icons.Default.Star,
-                                contentDescription = "Points: $currentPoints",
-                            )
-                        }
-                    }
+                    Text(
+                        text = "$currentPoints pts",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(16.dp),
+                    )
                 },
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onCreateDare,
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Dare")
+            // Show + button only in appropriate tab based on role
+            val shouldShowCreateButton =
+                when {
+                    isDarer && selectedTab == 0 -> true // DARER can create in Active tab
+                    !isDarer && selectedTab == 1 -> true // DOER can create in Proposed tab
+                    else -> false
+                }
+
+            if (shouldShowCreateButton) {
+                FloatingActionButton(
+                    onClick = onCreateDare,
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Add Dare")
+                }
             }
         },
     ) { paddingValues ->
@@ -233,12 +233,10 @@ fun DaresScreenContent(
                 }
             }
 
-            // Sort and Filter Bar
-            SortFilterBar(
+            // Sort Bar
+            SortBar(
                 currentSort = currentSort,
-                currentFilter = currentFilter,
                 onSortChange = { currentSort = it },
-                onFilterChange = { currentFilter = it },
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -276,18 +274,14 @@ fun DaresScreenContent(
                             else -> emptyList()
                         }
 
-                    // Apply sorting and filtering
-                    val sortedAndFilteredDares =
-                        ListUtils.sortDares(
-                            ListUtils.filterDares(tabFilteredDares, currentFilter),
-                            currentSort,
-                        )
+                    // Apply sorting
+                    val sortedDares = ListUtils.sortDares(tabFilteredDares, currentSort)
 
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxHeight(),
                     ) {
-                        items(sortedAndFilteredDares) { dare ->
+                        items(sortedDares) { dare ->
                             DareCard(
                                 dare = dare,
                                 onApprove = { onApproveDare(dare.id) },
@@ -302,12 +296,10 @@ fun DaresScreenContent(
                             )
                         }
 
-                        if (sortedAndFilteredDares.isEmpty()) {
+                        if (sortedDares.isEmpty()) {
                             item {
                                 val emptyStateType =
                                     when {
-                                        // Check if it's empty due to filtering
-                                        tabFilteredDares.isNotEmpty() -> EmptyStateType.FILTERED_EMPTY
                                         // Check which tab is active
                                         selectedTab == 0 -> EmptyStateType.NO_ACTIVE_DARES
                                         selectedTab == 1 -> EmptyStateType.NO_PROPOSED_DARES
@@ -318,6 +310,7 @@ fun DaresScreenContent(
 
                                 EmptyState(
                                     type = emptyStateType,
+                                    isDarer = isDarer,
                                 )
                             }
                         }

@@ -19,11 +19,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.dareapp.data.models.DareState
 
 @Composable
 fun CreateDareDialog(
     onDismiss: () -> Unit,
-    onConfirm: (title: String, conditions: String, points: Int, comments: String?) -> Unit,
+    onConfirm: (title: String, conditions: String, points: Int, comments: String?, state: DareState) -> Unit,
+    desiredState: DareState = DareState.PROPOSED,
 ) {
     var title by remember { mutableStateOf("") }
     var conditions by remember { mutableStateOf("") }
@@ -79,7 +81,7 @@ fun CreateDareDialog(
                     val points = pointsText.toIntOrNull() ?: 10
                     val commentsText = if (comments.isBlank()) null else comments
                     if (title.isNotBlank() && conditions.isNotBlank()) {
-                        onConfirm(title, conditions, points, commentsText)
+                        onConfirm(title, conditions, points, commentsText, desiredState)
                     }
                 },
                 enabled = title.isNotBlank() && conditions.isNotBlank(),

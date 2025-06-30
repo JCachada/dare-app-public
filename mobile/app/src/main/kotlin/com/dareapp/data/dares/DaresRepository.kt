@@ -60,6 +60,7 @@ class DaresRepository(
         points: Int,
         comments: String?,
         deviceId: String,
+        state: DareState? = null,
     ): Result<Dare> =
         try {
             _isLoading.value = true
@@ -72,6 +73,7 @@ class DaresRepository(
                     conditions = conditions,
                     points = points,
                     comments = comments,
+                    state = state?.name?.lowercase(),
                 )
 
             val newDare = createDareHttp(request, deviceId)

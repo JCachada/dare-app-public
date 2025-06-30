@@ -138,7 +138,7 @@ class PrizesScreenTest {
     }
 
     @Test
-    fun prizesScreen_displaysSortFilterBar() {
+    fun prizesScreen_displaysSortBar() {
         composeTestRule.setContent {
             PrizesScreenContent(prizes = mockPrizes)
         }

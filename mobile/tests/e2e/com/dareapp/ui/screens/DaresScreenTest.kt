@@ -122,7 +122,7 @@ class DaresScreenTest {
     }
 
     @Test
-    fun daresScreen_displaysSortFilterBar() {
+    fun daresScreen_displaysSortBar() {
         composeTestRule.setContent {
             DaresScreenContent(dares = mockDares)
         }

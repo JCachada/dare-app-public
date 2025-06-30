@@ -79,10 +79,47 @@ enum class EmptyStateType(
     ),
 }
 
+private fun getRoleAwareDescription(
+    type: EmptyStateType,
+    isDarer: Boolean,
+): String =
+    when (type) {
+        EmptyStateType.NO_COMPLETED_DARES -> {
+            if (isDarer) {
+                "Wait for the dare doer to complete dares to see achievements here."
+            } else {
+                "Complete some dares to see your achievements here."
+            }
+        }
+        EmptyStateType.NO_PROPOSED_DARES -> {
+            if (isDarer) {
+                "Wait for the dare doer to propose new dares."
+            } else {
+                "No dares waiting for approval. Create a new one to get started."
+            }
+        }
+        EmptyStateType.NO_ACTIVE_DARES -> {
+            if (isDarer) {
+                "No active dares yet. Create a dare for the dare doer or approve proposed dares to get started!"
+            } else {
+                "All dares are completed or proposed. Great work!"
+            }
+        }
+        EmptyStateType.NO_DARES -> {
+            if (isDarer) {
+                "No dares yet. Create a dare for the dare doer or wait for them to propose some dares."
+            } else {
+                "Propose your first dare to get started! Tap the + button to add one."
+            }
+        }
+        else -> type.description // Use default for prizes and other types
+    }
+
 @Composable
 fun EmptyState(
     type: EmptyStateType,
     modifier: Modifier = Modifier,
+    isDarer: Boolean = false,
 ) {
     Card(
         modifier =
@@ -122,7 +159,7 @@ fun EmptyState(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = type.description,
+                text = getRoleAwareDescription(type, isDarer),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

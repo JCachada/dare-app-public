@@ -15,16 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -51,9 +47,8 @@ import com.dareapp.data.prizes.PrizesRepository
 import com.dareapp.ui.components.CreatePrizeDialog
 import com.dareapp.ui.components.EmptyState
 import com.dareapp.ui.components.EmptyStateType
-import com.dareapp.ui.components.FilterOptions
 import com.dareapp.ui.components.PrizeCard
-import com.dareapp.ui.components.SortFilterBar
+import com.dareapp.ui.components.SortBar
 import com.dareapp.ui.components.SortOption
 import com.dareapp.utils.ListUtils
 import kotlinx.coroutines.launch
@@ -172,29 +167,19 @@ fun PrizesScreenContent(
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf("Available", "Proposed", "Redeemed")
 
-    // Sort and filter state
+    // Sort state
     var currentSort by remember { mutableStateOf(SortOption.CREATION_DATE) }
-    var currentFilter by remember { mutableStateOf(FilterOptions()) }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Prizes") },
                 actions = {
-                    BadgedBox(
-                        badge = {
-                            if (currentPoints > 0) {
-                                Badge { Text(currentPoints.toString()) }
-                            }
-                        },
-                    ) {
-                        IconButton(onClick = { /* TODO: Navigate to points screen */ }) {
-                            Icon(
-                                imageVector = Icons.Default.Star,
-                                contentDescription = "Points: $currentPoints",
-                            )
-                        }
-                    }
+                    Text(
+                        text = "$currentPoints pts",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(16.dp),
+                    )
                 },
             )
         },
@@ -223,12 +208,10 @@ fun PrizesScreenContent(
                 }
             }
 
-            // Sort and Filter Bar
-            SortFilterBar(
+            // Sort Bar
+            SortBar(
                 currentSort = currentSort,
-                currentFilter = currentFilter,
                 onSortChange = { currentSort = it },
-                onFilterChange = { currentFilter = it },
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -266,18 +249,14 @@ fun PrizesScreenContent(
                             else -> emptyList()
                         }
 
-                    // Apply sorting and filtering
-                    val sortedAndFilteredPrizes =
-                        ListUtils.sortPrizes(
-                            ListUtils.filterPrizes(tabFilteredPrizes, currentFilter),
-                            currentSort,
-                        )
+                    // Apply sorting
+                    val sortedPrizes = ListUtils.sortPrizes(tabFilteredPrizes, currentSort)
 
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxHeight(),
                     ) {
-                        items(sortedAndFilteredPrizes) { prize ->
+                        items(sortedPrizes) { prize ->
                             PrizeCard(
                                 prize = prize,
                                 onApprove = { onApprovePrize(prize.id) },
@@ -288,12 +267,10 @@ fun PrizesScreenContent(
                             )
                         }
 
-                        if (sortedAndFilteredPrizes.isEmpty()) {
+                        if (sortedPrizes.isEmpty()) {
                             item {
                                 val emptyStateType =
                                     when {
-                                        // Check if it's empty due to filtering
-                                        tabFilteredPrizes.isNotEmpty() -> EmptyStateType.FILTERED_EMPTY
                                         // Check which tab is active
                                         selectedTab == 0 -> EmptyStateType.NO_ACTIVE_PRIZES
                                         selectedTab == 1 -> EmptyStateType.NO_PROPOSED_PRIZES
