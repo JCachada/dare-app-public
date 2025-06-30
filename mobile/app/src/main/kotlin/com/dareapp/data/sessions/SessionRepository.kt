@@ -35,13 +35,13 @@ class SessionRepository(
     private val backendUrl = AppConfig.getBackendBaseUrl(context).removeSuffix("/")
     private val sessionPersistence = SessionPersistence(context)
 
+    private val _sessionState = MutableStateFlow(SessionState())
+    val sessionState: StateFlow<SessionState> = _sessionState.asStateFlow()
+
     init {
         Log.d("SessionRepository", "Initializing with backend URL: $backendUrl")
         restoreSessionFromPersistence()
     }
-
-    private val _sessionState = MutableStateFlow(SessionState())
-    val sessionState: StateFlow<SessionState> = _sessionState.asStateFlow()
 
     private fun restoreSessionFromPersistence() {
         val savedSession = sessionPersistence.loadSession()
