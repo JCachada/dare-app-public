@@ -59,6 +59,7 @@ describe('PrizesController (e2e)', () => {
         .send({
           sessionId: '123e4567-e89b-12d3-a456-426614174000',
           name: 'Test Prize',
+          description: 'A valuable prize for testing',
           cost: 50,
           comments: 'A nice reward',
         })
@@ -76,6 +77,7 @@ describe('PrizesController (e2e)', () => {
         .send({
           sessionId: '123e4567-e89b-12d3-a456-426614174000',
           name: 'Proposed Prize',
+          description: 'A proposed prize description',
           cost: 75,
           comments: 'I want this reward',
         })
@@ -95,6 +97,7 @@ describe('PrizesController (e2e)', () => {
         .send({
           sessionId: '123e4567-e89b-12d3-a456-426614174000',
           name: 'Test Prize',
+          description: 'Test prize for 404 case',
           cost: 50,
         })
         .expect(404);
@@ -138,6 +141,7 @@ describe('PrizesController (e2e)', () => {
         .send({
           sessionId: '123e4567-e89b-12d3-a456-426614174000',
           name: 'Prize to Approve',
+          description: 'A prize pending approval',
           cost: 100,
           comments: 'Please approve this',
         });
@@ -149,6 +153,7 @@ describe('PrizesController (e2e)', () => {
         .send({
           sessionId: '123e4567-e89b-12d3-a456-426614174000',
           name: 'Prize to Redeem',
+          description: 'A prize ready for redemption',
           cost: 30,
         });
       availablePrizeId = availableResponse.body.id;

@@ -64,6 +64,7 @@ describe('PrizesService', () => {
     const createPrizeDto = {
       sessionId: 'session-1',
       name: 'Test Prize',
+      description: 'Test prize description',
       cost: 50,
       comments: 'A reward',
     };
