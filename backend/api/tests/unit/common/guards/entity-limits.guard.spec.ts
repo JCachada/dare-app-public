@@ -19,7 +19,7 @@ describe('EntityLimitsGuard', () => {
   const mockExecutionContext = {
     switchToHttp: () => ({
       getRequest: () => ({
-        body: { sessionId: 'test-session-id' },
+        body: { sessionId: '123e4567-e89b-12d3-a456-426614174000' },
         query: {},
       }),
     }),
@@ -106,7 +106,7 @@ describe('EntityLimitsGuard', () => {
         switchToHttp: () => ({
           getRequest: () => ({
             body: {},
-            query: { sessionId: 'query-session-id' },
+            query: { sessionId: '123e4567-e89b-12d3-a456-426614174001' },
           }),
         }),
       } as ExecutionContext;
@@ -118,7 +118,10 @@ describe('EntityLimitsGuard', () => {
 
       expect(result).toBe(true);
       expect(mockDaresRepository.count).toHaveBeenCalledWith({
-        where: { sessionId: 'query-session-id', state: DareState.ACTIVE },
+        where: {
+          sessionId: '123e4567-e89b-12d3-a456-426614174001',
+          state: DareState.ACTIVE,
+        },
       });
     });
 

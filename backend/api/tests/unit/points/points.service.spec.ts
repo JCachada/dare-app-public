@@ -85,8 +85,12 @@ describe('PointsService', () => {
 
   describe('getPointsBySession', () => {
     it('should return existing points record', async () => {
-      const sessionId = 'session-1';
-      const existingPoints = { id: 'points-1', sessionId, currentTotal: 100 };
+      const sessionId = '123e4567-e89b-12d3-a456-426614174000';
+      const existingPoints = {
+        id: '123e4567-e89b-12d3-a456-426614174030',
+        sessionId,
+        currentTotal: 100,
+      };
 
       mockPointsRepository.findOne.mockResolvedValue(existingPoints);
 
@@ -99,8 +103,12 @@ describe('PointsService', () => {
     });
 
     it('should create new points record if none exists', async () => {
-      const sessionId = 'session-1';
-      const newPoints = { id: 'points-1', sessionId, currentTotal: 0 };
+      const sessionId = '123e4567-e89b-12d3-a456-426614174000';
+      const newPoints = {
+        id: '123e4567-e89b-12d3-a456-426614174030',
+        sessionId,
+        currentTotal: 0,
+      };
 
       mockPointsRepository.findOne.mockResolvedValue(null);
       mockPointsRepository.create.mockReturnValue(newPoints);
@@ -119,12 +127,12 @@ describe('PointsService', () => {
 
   describe('awardPoints', () => {
     const awardPointsDto = {
-      sessionId: 'session-1',
-      dareId: 'dare-1',
+      sessionId: '123e4567-e89b-12d3-a456-426614174000',
+      dareId: '123e4567-e89b-12d3-a456-426614174010',
       points: 50,
       description: 'Test award',
     };
-    const deviceId = 'device-1';
+    const deviceId = '123e4567-e89b-12d3-a456-426614174001';
 
     it('should successfully award points', async () => {
       const device = {
@@ -140,7 +148,7 @@ describe('PointsService', () => {
         title: 'Test Dare',
       };
       const existingPoints = {
-        id: 'points-1',
+        id: '123e4567-e89b-12d3-a456-426614174030',
         sessionId: awardPointsDto.sessionId,
         currentTotal: 100,
       };
@@ -277,7 +285,7 @@ describe('PointsService', () => {
         title: 'Test Dare',
       };
       const newPoints = {
-        id: 'points-1',
+        id: '123e4567-e89b-12d3-a456-426614174030',
         sessionId: awardPointsDto.sessionId,
         currentTotal: 50,
       };
@@ -315,15 +323,20 @@ describe('PointsService', () => {
 
   describe('getAuditLog', () => {
     it('should return audit log entries for session', async () => {
-      const sessionId = 'session-1';
+      const sessionId = '123e4567-e89b-12d3-a456-426614174000';
       const auditEntries = [
         {
-          id: 'audit-1',
+          id: '123e4567-e89b-12d3-a456-426614174040',
           sessionId,
           entityType: 'Points',
           action: 'AWARD_POINTS',
         },
-        { id: 'audit-2', sessionId, entityType: 'Dare', action: 'CREATE' },
+        {
+          id: '123e4567-e89b-12d3-a456-426614174041',
+          sessionId,
+          entityType: 'Dare',
+          action: 'CREATE',
+        },
       ];
 
       mockAuditLogRepository.find.mockResolvedValue(auditEntries);

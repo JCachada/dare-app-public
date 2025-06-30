@@ -71,17 +71,20 @@ describe('DaresService', () => {
 
   describe('create', () => {
     const createDareDto = {
-      sessionId: 'session-1',
+      sessionId: '123e4567-e89b-12d3-a456-426614174000',
       title: 'Test Dare',
       conditions: 'Do something',
       points: 10,
     };
 
     it('should create dare with ACTIVE state for DARER role', async () => {
-      const device = { id: 'device-1', role: DeviceRole.DARER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DARER,
+      };
       const savedDare = {
         ...createDareDto,
-        id: 'dare-1',
+        id: '123e4567-e89b-12d3-a456-426614174010',
         state: DareState.ACTIVE,
         proposerDeviceId: undefined,
         createdAt: new Date(),
@@ -95,7 +98,10 @@ describe('DaresService', () => {
       mockDaresRepository.create.mockReturnValue(savedDare);
       mockDaresRepository.save.mockResolvedValue(savedDare);
 
-      const result = await service.create(createDareDto, 'device-1');
+      const result = await service.create(
+        createDareDto,
+        '123e4567-e89b-12d3-a456-426614174001',
+      );
 
       expect(result.state).toBe(DareState.ACTIVE);
       expect(mockDaresRepository.create).toHaveBeenCalledWith({
@@ -106,12 +112,15 @@ describe('DaresService', () => {
     });
 
     it('should create dare with PROPOSED state for DOER role', async () => {
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
       const savedDare = {
         ...createDareDto,
-        id: 'dare-2',
+        id: '123e4567-e89b-12d3-a456-426614174011',
         state: DareState.PROPOSED,
-        proposerDeviceId: 'device-1',
+        proposerDeviceId: '123e4567-e89b-12d3-a456-426614174001',
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -123,19 +132,22 @@ describe('DaresService', () => {
       mockDaresRepository.create.mockReturnValue(savedDare);
       mockDaresRepository.save.mockResolvedValue(savedDare);
 
-      const result = await service.create(createDareDto, 'device-1');
+      const result = await service.create(
+        createDareDto,
+        '123e4567-e89b-12d3-a456-426614174001',
+      );
 
       expect(result.state).toBe(DareState.PROPOSED);
       expect(mockDaresRepository.create).toHaveBeenCalledWith({
         ...createDareDto,
         state: DareState.PROPOSED,
-        proposerDeviceId: 'device-1',
+        proposerDeviceId: '123e4567-e89b-12d3-a456-426614174001',
       });
       expect(
         mockNotificationsService.createNotificationForCrossRoleAction,
       ).toHaveBeenCalledWith(
         savedDare.sessionId,
-        'device-1',
+        '123e4567-e89b-12d3-a456-426614174001',
         'dare.proposed',
         `New dare proposed: ${savedDare.title}`,
       );
@@ -145,25 +157,31 @@ describe('DaresService', () => {
       mockDevicesRepository.findOne.mockResolvedValue(null);
 
       await expect(
-        service.create(createDareDto, 'invalid-device'),
+        service.create(createDareDto, '123e4567-e89b-12d3-a456-426614174999'),
       ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw BadRequestException when active dares limit exceeded', async () => {
-      const device = { id: 'device-1', role: DeviceRole.DARER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DARER,
+      };
 
       mockDevicesRepository.findOne.mockResolvedValue(device);
       mockDaresRepository.count
         .mockResolvedValueOnce(20)
         .mockResolvedValueOnce(0);
 
-      await expect(service.create(createDareDto, 'device-1')).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.create(createDareDto, '123e4567-e89b-12d3-a456-426614174001'),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should throw BadRequestException when proposed dares limit exceeded', async () => {
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
 
       mockDevicesRepository.findOne.mockResolvedValue(device);
       // Mock sequence: activeDares count returns 0, proposedDares count returns 5
@@ -171,7 +189,9 @@ describe('DaresService', () => {
         .mockResolvedValueOnce(0) // activeDares count
         .mockResolvedValueOnce(5); // proposedDares count (>= 5 triggers exception)
 
-      await expect(service.create(createDareDto, 'device-1')).rejects.toThrow(
+      await expect(
+        service.create(createDareDto, '123e4567-e89b-12d3-a456-426614174001'),
+      ).rejects.toThrow(
         new BadRequestException('Maximum 5 proposed dares allowed'),
       );
     });
@@ -179,16 +199,19 @@ describe('DaresService', () => {
 
   describe('update', () => {
     const mockDare = {
-      id: 'dare-1',
-      sessionId: 'session-1',
+      id: '123e4567-e89b-12d3-a456-426614174010',
+      sessionId: '123e4567-e89b-12d3-a456-426614174000',
       title: 'Test Dare',
       state: DareState.PROPOSED,
-      proposerDeviceId: 'device-1',
+      proposerDeviceId: '123e4567-e89b-12d3-a456-426614174001',
     };
 
     it('should allow DOER to complete their own active dare', async () => {
       const activeDare = { ...mockDare, state: DareState.ACTIVE };
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
       const updateDto = { state: DareState.COMPLETED };
 
       mockDaresRepository.findOne.mockResolvedValue(activeDare);
@@ -198,34 +221,48 @@ describe('DaresService', () => {
         ...updateDto,
       });
 
-      const result = await service.update('dare-1', updateDto, 'device-1');
+      const result = await service.update(
+        '123e4567-e89b-12d3-a456-426614174010',
+        updateDto,
+        '123e4567-e89b-12d3-a456-426614174001',
+      );
 
       expect(result.state).toBe(DareState.COMPLETED);
     });
 
     it('should allow DARER to approve proposed dare', async () => {
-      const device = { id: 'device-2', role: DeviceRole.DARER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174002',
+        role: DeviceRole.DARER,
+      };
       const updateDto = { state: DareState.ACTIVE };
 
       mockDaresRepository.findOne.mockResolvedValue(mockDare);
       mockDevicesRepository.findOne.mockResolvedValue(device);
       mockDaresRepository.save.mockResolvedValue({ ...mockDare, ...updateDto });
 
-      const result = await service.update('dare-1', updateDto, 'device-2');
+      const result = await service.update(
+        '123e4567-e89b-12d3-a456-426614174010',
+        updateDto,
+        '123e4567-e89b-12d3-a456-426614174002',
+      );
 
       expect(result.state).toBe(DareState.ACTIVE);
       expect(
         mockNotificationsService.createNotificationForCrossRoleAction,
       ).toHaveBeenCalledWith(
         mockDare.sessionId,
-        'device-2',
+        '123e4567-e89b-12d3-a456-426614174002',
         'dare.approved',
         `Dare approved: ${mockDare.title}`,
       );
     });
 
     it('should throw ForbiddenException when DOER tries to approve dare', async () => {
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
       const updateDto = { state: DareState.ACTIVE };
       const proposedDare = { ...mockDare, state: DareState.PROPOSED };
 
@@ -233,81 +270,126 @@ describe('DaresService', () => {
       mockDevicesRepository.findOne.mockResolvedValue(device);
 
       await expect(
-        service.update('dare-1', updateDto, 'device-1'),
+        service.update(
+          '123e4567-e89b-12d3-a456-426614174010',
+          updateDto,
+          '123e4567-e89b-12d3-a456-426614174001',
+        ),
       ).rejects.toThrow(ForbiddenException);
     });
 
     it('should throw BadRequestException for invalid state transition', async () => {
       const completedDare = { ...mockDare, state: DareState.COMPLETED };
-      const device = { id: 'device-1', role: DeviceRole.DARER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DARER,
+      };
       const updateDto = { state: DareState.PROPOSED };
 
       mockDaresRepository.findOne.mockResolvedValue(completedDare);
       mockDevicesRepository.findOne.mockResolvedValue(device);
 
       await expect(
-        service.update('dare-1', updateDto, 'device-1'),
+        service.update(
+          '123e4567-e89b-12d3-a456-426614174010',
+          updateDto,
+          '123e4567-e89b-12d3-a456-426614174001',
+        ),
       ).rejects.toThrow(BadRequestException);
     });
   });
 
   describe('remove', () => {
     it('should allow DARER to delete any dare', async () => {
-      const mockDare = { id: 'dare-1', state: DareState.ACTIVE };
-      const device = { id: 'device-1', role: DeviceRole.DARER };
+      const mockDare = {
+        id: '123e4567-e89b-12d3-a456-426614174010',
+        state: DareState.ACTIVE,
+      };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DARER,
+      };
 
       mockDaresRepository.findOne.mockResolvedValue(mockDare);
       mockDevicesRepository.findOne.mockResolvedValue(device);
       mockDaresRepository.remove.mockResolvedValue(undefined);
 
-      await service.remove('dare-1', 'device-1');
+      await service.remove(
+        '123e4567-e89b-12d3-a456-426614174010',
+        '123e4567-e89b-12d3-a456-426614174001',
+      );
 
       expect(mockDaresRepository.remove).toHaveBeenCalledWith(mockDare);
     });
 
     it('should allow DOER to delete their own proposed dare', async () => {
       const mockDare = {
-        id: 'dare-1',
+        id: '123e4567-e89b-12d3-a456-426614174010',
         state: DareState.PROPOSED,
-        proposerDeviceId: 'device-1',
+        proposerDeviceId: '123e4567-e89b-12d3-a456-426614174001',
       };
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
 
       mockDaresRepository.findOne.mockResolvedValue(mockDare);
       mockDevicesRepository.findOne.mockResolvedValue(device);
       mockDaresRepository.remove.mockResolvedValue(undefined);
 
-      await service.remove('dare-1', 'device-1');
+      await service.remove(
+        '123e4567-e89b-12d3-a456-426614174010',
+        '123e4567-e89b-12d3-a456-426614174001',
+      );
 
       expect(mockDaresRepository.remove).toHaveBeenCalledWith(mockDare);
     });
 
     it('should throw ForbiddenException when DOER tries to delete active dare', async () => {
-      const mockDare = { id: 'dare-1', state: DareState.ACTIVE };
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const mockDare = {
+        id: '123e4567-e89b-12d3-a456-426614174010',
+        state: DareState.ACTIVE,
+      };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
 
       mockDaresRepository.findOne.mockResolvedValue(mockDare);
       mockDevicesRepository.findOne.mockResolvedValue(device);
 
-      await expect(service.remove('dare-1', 'device-1')).rejects.toThrow(
-        ForbiddenException,
-      );
+      await expect(
+        service.remove(
+          '123e4567-e89b-12d3-a456-426614174010',
+          '123e4567-e89b-12d3-a456-426614174001',
+        ),
+      ).rejects.toThrow(ForbiddenException);
     });
   });
 
   describe('findBySession', () => {
     it('should return dares filtered by session and state', async () => {
       const mockDares = [
-        { id: 'dare-1', sessionId: 'session-1', state: DareState.ACTIVE },
+        {
+          id: '123e4567-e89b-12d3-a456-426614174010',
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
+          state: DareState.ACTIVE,
+        },
       ];
 
       mockDaresRepository.find.mockResolvedValue(mockDares);
 
-      const result = await service.findBySession('session-1', DareState.ACTIVE);
+      const result = await service.findBySession(
+        '123e4567-e89b-12d3-a456-426614174000',
+        DareState.ACTIVE,
+      );
 
       expect(result).toEqual(mockDares);
       expect(mockDaresRepository.find).toHaveBeenCalledWith({
-        where: { sessionId: 'session-1', state: DareState.ACTIVE },
+        where: {
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
+          state: DareState.ACTIVE,
+        },
         order: { createdAt: 'DESC' },
       });
     });
@@ -315,10 +397,12 @@ describe('DaresService', () => {
 
   describe('findOne', () => {
     it('should return dare when found', async () => {
-      const mockDare = { id: 'dare-1' };
+      const mockDare = { id: '123e4567-e89b-12d3-a456-426614174010' };
       mockDaresRepository.findOne.mockResolvedValue(mockDare);
 
-      const result = await service.findOne('dare-1');
+      const result = await service.findOne(
+        '123e4567-e89b-12d3-a456-426614174010',
+      );
 
       expect(result).toEqual(mockDare);
     });
@@ -326,9 +410,9 @@ describe('DaresService', () => {
     it('should throw NotFoundException when dare not found', async () => {
       mockDaresRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.findOne('invalid-id')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.findOne('123e4567-e89b-12d3-a456-426614174999'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 });

@@ -62,7 +62,7 @@ describe('PrizesService', () => {
 
   describe('create', () => {
     const createPrizeDto = {
-      sessionId: 'session-1',
+      sessionId: '123e4567-e89b-12d3-a456-426614174000',
       name: 'Test Prize',
       description: 'Test prize description',
       cost: 50,
@@ -70,10 +70,13 @@ describe('PrizesService', () => {
     };
 
     it('should create prize with AVAILABLE state for DARER role', async () => {
-      const device = { id: 'device-1', role: DeviceRole.DARER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DARER,
+      };
       const savedPrize = {
         ...createPrizeDto,
-        id: 'prize-1',
+        id: '123e4567-e89b-12d3-a456-426614174020',
         state: PrizeState.AVAILABLE,
         proposerDeviceId: undefined,
         createdAt: new Date(),
@@ -87,7 +90,10 @@ describe('PrizesService', () => {
       mockPrizesRepository.create.mockReturnValue(savedPrize);
       mockPrizesRepository.save.mockResolvedValue(savedPrize);
 
-      const result = await service.create(createPrizeDto, 'device-1');
+      const result = await service.create(
+        createPrizeDto,
+        '123e4567-e89b-12d3-a456-426614174001',
+      );
 
       expect(result.state).toBe(PrizeState.AVAILABLE);
       expect(mockPrizesRepository.create).toHaveBeenCalledWith({
@@ -98,12 +104,15 @@ describe('PrizesService', () => {
     });
 
     it('should create prize with PROPOSED state for DOER role', async () => {
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
       const savedPrize = {
         ...createPrizeDto,
-        id: 'prize-2',
+        id: '123e4567-e89b-12d3-a456-426614174021',
         state: PrizeState.PROPOSED,
-        proposerDeviceId: 'device-1',
+        proposerDeviceId: '123e4567-e89b-12d3-a456-426614174001',
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -115,13 +124,16 @@ describe('PrizesService', () => {
       mockPrizesRepository.create.mockReturnValue(savedPrize);
       mockPrizesRepository.save.mockResolvedValue(savedPrize);
 
-      const result = await service.create(createPrizeDto, 'device-1');
+      const result = await service.create(
+        createPrizeDto,
+        '123e4567-e89b-12d3-a456-426614174001',
+      );
 
       expect(result.state).toBe(PrizeState.PROPOSED);
       expect(mockPrizesRepository.create).toHaveBeenCalledWith({
         ...createPrizeDto,
         state: PrizeState.PROPOSED,
-        proposerDeviceId: 'device-1',
+        proposerDeviceId: '123e4567-e89b-12d3-a456-426614174001',
       });
     });
 
@@ -129,25 +141,31 @@ describe('PrizesService', () => {
       mockDevicesRepository.findOne.mockResolvedValue(null);
 
       await expect(
-        service.create(createPrizeDto, 'invalid-device'),
+        service.create(createPrizeDto, '123e4567-e89b-12d3-a456-426614174999'),
       ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw BadRequestException when available prizes limit exceeded', async () => {
-      const device = { id: 'device-1', role: DeviceRole.DARER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DARER,
+      };
 
       mockDevicesRepository.findOne.mockResolvedValue(device);
       mockPrizesRepository.count
         .mockResolvedValueOnce(20)
         .mockResolvedValueOnce(0);
 
-      await expect(service.create(createPrizeDto, 'device-1')).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.create(createPrizeDto, '123e4567-e89b-12d3-a456-426614174001'),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should throw BadRequestException when proposed prizes limit exceeded', async () => {
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
 
       mockDevicesRepository.findOne.mockResolvedValue(device);
       // Mock sequence: availablePrizes count returns 0, proposedPrizes count returns 5
@@ -155,7 +173,9 @@ describe('PrizesService', () => {
         .mockResolvedValueOnce(0) // availablePrizes count
         .mockResolvedValueOnce(5); // proposedPrizes count (>= 5 triggers exception)
 
-      await expect(service.create(createPrizeDto, 'device-1')).rejects.toThrow(
+      await expect(
+        service.create(createPrizeDto, '123e4567-e89b-12d3-a456-426614174001'),
+      ).rejects.toThrow(
         new BadRequestException('Maximum 5 proposed prizes allowed'),
       );
     });
@@ -163,14 +183,17 @@ describe('PrizesService', () => {
 
   describe('update', () => {
     const mockPrize = {
-      id: 'prize-1',
+      id: '123e4567-e89b-12d3-a456-426614174020',
       state: PrizeState.PROPOSED,
-      proposerDeviceId: 'device-1',
+      proposerDeviceId: '123e4567-e89b-12d3-a456-426614174001',
     };
 
     it('should allow DOER to redeem available prize', async () => {
       const availablePrize = { ...mockPrize, state: PrizeState.AVAILABLE };
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
       const updateDto = { state: PrizeState.REDEEMED };
 
       mockPrizesRepository.findOne.mockResolvedValue(availablePrize);
@@ -180,13 +203,20 @@ describe('PrizesService', () => {
         ...updateDto,
       });
 
-      const result = await service.update('prize-1', updateDto, 'device-1');
+      const result = await service.update(
+        '123e4567-e89b-12d3-a456-426614174020',
+        updateDto,
+        '123e4567-e89b-12d3-a456-426614174001',
+      );
 
       expect(result.state).toBe(PrizeState.REDEEMED);
     });
 
     it('should allow DARER to approve proposed prize', async () => {
-      const device = { id: 'device-2', role: DeviceRole.DARER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174002',
+        role: DeviceRole.DARER,
+      };
       const updateDto = { state: PrizeState.AVAILABLE };
 
       mockPrizesRepository.findOne.mockResolvedValue(mockPrize);
@@ -196,13 +226,20 @@ describe('PrizesService', () => {
         ...updateDto,
       });
 
-      const result = await service.update('prize-1', updateDto, 'device-2');
+      const result = await service.update(
+        '123e4567-e89b-12d3-a456-426614174020',
+        updateDto,
+        '123e4567-e89b-12d3-a456-426614174002',
+      );
 
       expect(result.state).toBe(PrizeState.AVAILABLE);
     });
 
     it('should throw ForbiddenException when DOER tries to approve prize', async () => {
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
       const updateDto = { state: PrizeState.AVAILABLE };
       const proposedPrize = { ...mockPrize, state: PrizeState.PROPOSED };
 
@@ -210,84 +247,126 @@ describe('PrizesService', () => {
       mockDevicesRepository.findOne.mockResolvedValue(device);
 
       await expect(
-        service.update('prize-1', updateDto, 'device-1'),
+        service.update(
+          '123e4567-e89b-12d3-a456-426614174020',
+          updateDto,
+          '123e4567-e89b-12d3-a456-426614174001',
+        ),
       ).rejects.toThrow(ForbiddenException);
     });
 
     it('should throw BadRequestException for invalid state transition', async () => {
       const redeemedPrize = { ...mockPrize, state: PrizeState.REDEEMED };
-      const device = { id: 'device-1', role: DeviceRole.DARER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DARER,
+      };
       const updateDto = { state: PrizeState.PROPOSED };
 
       mockPrizesRepository.findOne.mockResolvedValue(redeemedPrize);
       mockDevicesRepository.findOne.mockResolvedValue(device);
 
       await expect(
-        service.update('prize-1', updateDto, 'device-1'),
+        service.update(
+          '123e4567-e89b-12d3-a456-426614174020',
+          updateDto,
+          '123e4567-e89b-12d3-a456-426614174001',
+        ),
       ).rejects.toThrow(BadRequestException);
     });
   });
 
   describe('remove', () => {
     it('should allow DARER to delete any prize', async () => {
-      const mockPrize = { id: 'prize-1', state: PrizeState.AVAILABLE };
-      const device = { id: 'device-1', role: DeviceRole.DARER };
+      const mockPrize = {
+        id: '123e4567-e89b-12d3-a456-426614174020',
+        state: PrizeState.AVAILABLE,
+      };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DARER,
+      };
 
       mockPrizesRepository.findOne.mockResolvedValue(mockPrize);
       mockDevicesRepository.findOne.mockResolvedValue(device);
       mockPrizesRepository.remove.mockResolvedValue(undefined);
 
-      await service.remove('prize-1', 'device-1');
+      await service.remove(
+        '123e4567-e89b-12d3-a456-426614174020',
+        '123e4567-e89b-12d3-a456-426614174001',
+      );
 
       expect(mockPrizesRepository.remove).toHaveBeenCalledWith(mockPrize);
     });
 
     it('should allow DOER to delete their own proposed prize', async () => {
       const mockPrize = {
-        id: 'prize-1',
+        id: '123e4567-e89b-12d3-a456-426614174020',
         state: PrizeState.PROPOSED,
-        proposerDeviceId: 'device-1',
+        proposerDeviceId: '123e4567-e89b-12d3-a456-426614174001',
       };
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
 
       mockPrizesRepository.findOne.mockResolvedValue(mockPrize);
       mockDevicesRepository.findOne.mockResolvedValue(device);
       mockPrizesRepository.remove.mockResolvedValue(undefined);
 
-      await service.remove('prize-1', 'device-1');
+      await service.remove(
+        '123e4567-e89b-12d3-a456-426614174020',
+        '123e4567-e89b-12d3-a456-426614174001',
+      );
 
       expect(mockPrizesRepository.remove).toHaveBeenCalledWith(mockPrize);
     });
 
     it('should throw ForbiddenException when DOER tries to delete available prize', async () => {
-      const mockPrize = { id: 'prize-1', state: PrizeState.AVAILABLE };
-      const device = { id: 'device-1', role: DeviceRole.DOER };
+      const mockPrize = {
+        id: '123e4567-e89b-12d3-a456-426614174020',
+        state: PrizeState.AVAILABLE,
+      };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DOER,
+      };
 
       mockPrizesRepository.findOne.mockResolvedValue(mockPrize);
       mockDevicesRepository.findOne.mockResolvedValue(device);
 
-      await expect(service.remove('prize-1', 'device-1')).rejects.toThrow(
-        ForbiddenException,
-      );
+      await expect(
+        service.remove(
+          '123e4567-e89b-12d3-a456-426614174020',
+          '123e4567-e89b-12d3-a456-426614174001',
+        ),
+      ).rejects.toThrow(ForbiddenException);
     });
   });
 
   describe('findBySession', () => {
     it('should return prizes filtered by session and state', async () => {
       const mockPrizes = [
-        { id: 'prize-1', sessionId: 'session-1', state: PrizeState.AVAILABLE },
+        {
+          id: '123e4567-e89b-12d3-a456-426614174020',
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
+          state: PrizeState.AVAILABLE,
+        },
       ];
 
       mockPrizesRepository.find.mockResolvedValue(mockPrizes);
 
       const result = await service.findBySession(
-        'session-1',
+        '123e4567-e89b-12d3-a456-426614174000',
         PrizeState.AVAILABLE,
       );
 
       expect(result).toEqual(mockPrizes);
       expect(mockPrizesRepository.find).toHaveBeenCalledWith({
-        where: { sessionId: 'session-1', state: PrizeState.AVAILABLE },
+        where: {
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
+          state: PrizeState.AVAILABLE,
+        },
         order: { createdAt: 'DESC' },
       });
     });
@@ -295,10 +374,12 @@ describe('PrizesService', () => {
 
   describe('findOne', () => {
     it('should return prize when found', async () => {
-      const mockPrize = { id: 'prize-1' };
+      const mockPrize = { id: '123e4567-e89b-12d3-a456-426614174020' };
       mockPrizesRepository.findOne.mockResolvedValue(mockPrize);
 
-      const result = await service.findOne('prize-1');
+      const result = await service.findOne(
+        '123e4567-e89b-12d3-a456-426614174020',
+      );
 
       expect(result).toEqual(mockPrize);
     });
@@ -306,9 +387,9 @@ describe('PrizesService', () => {
     it('should throw NotFoundException when prize not found', async () => {
       mockPrizesRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.findOne('invalid-id')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.findOne('123e4567-e89b-12d3-a456-426614174999'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 });

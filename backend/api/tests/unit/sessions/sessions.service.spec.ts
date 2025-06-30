@@ -60,10 +60,13 @@ describe('SessionsService', () => {
         friendlyName: 'Test Darer',
       };
 
-      const mockSession = { id: 'session-1', createdByDeviceId: 'temp' };
+      const mockSession = {
+        id: '123e4567-e89b-12d3-a456-426614174000',
+        createdByDeviceId: 'temp',
+      };
       const mockDevice = {
-        id: 'device-1',
-        sessionId: 'session-1',
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
         role: DeviceRole.DARER,
         friendlyName: 'Test Darer',
       };
@@ -73,7 +76,7 @@ describe('SessionsService', () => {
         .mockResolvedValueOnce(mockSession)
         .mockResolvedValueOnce({
           ...mockSession,
-          createdByDeviceId: 'device-1',
+          createdByDeviceId: '123e4567-e89b-12d3-a456-426614174001',
         });
       mockDeviceRepository.create.mockReturnValue(mockDevice);
       mockDeviceRepository.save.mockResolvedValue(mockDevice);
@@ -81,15 +84,15 @@ describe('SessionsService', () => {
       const result = await service.createSession(createSessionDto);
 
       expect(result).toEqual({
-        sessionId: 'session-1',
-        deviceId: 'device-1',
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
+        deviceId: '123e4567-e89b-12d3-a456-426614174001',
         role: DeviceRole.DARER,
       });
       expect(mockSessionRepository.create).toHaveBeenCalledWith({
         createdByDeviceId: 'temp',
       });
       expect(mockDeviceRepository.create).toHaveBeenCalledWith({
-        sessionId: 'session-1',
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
         role: DeviceRole.DARER,
         friendlyName: 'Test Darer',
       });
@@ -99,15 +102,15 @@ describe('SessionsService', () => {
   describe('createDevice', () => {
     it('should create a device successfully', async () => {
       const createDeviceDto = {
-        sessionId: 'session-1',
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
         role: DeviceRole.DOER,
         friendlyName: 'Test Doer',
       };
 
-      const mockSession = { id: 'session-1' };
+      const mockSession = { id: '123e4567-e89b-12d3-a456-426614174000' };
       const mockDevice = {
-        id: 'device-2',
-        sessionId: 'session-1',
+        id: '123e4567-e89b-12d3-a456-426614174002',
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
         role: DeviceRole.DOER,
         friendlyName: 'Test Doer',
       };
@@ -120,15 +123,15 @@ describe('SessionsService', () => {
       const result = await service.createDevice(createDeviceDto);
 
       expect(result).toEqual({
-        sessionId: 'session-1',
-        deviceId: 'device-2',
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
+        deviceId: '123e4567-e89b-12d3-a456-426614174002',
         role: DeviceRole.DOER,
       });
     });
 
     it('should throw NotFoundException if session does not exist', async () => {
       const createDeviceDto = {
-        sessionId: 'nonexistent-session',
+        sessionId: '123e4567-e89b-12d3-a456-426614174999',
         role: DeviceRole.DOER,
         friendlyName: 'Test Doer',
       };
@@ -142,15 +145,15 @@ describe('SessionsService', () => {
 
     it('should throw ConflictException if role is already taken', async () => {
       const createDeviceDto = {
-        sessionId: 'session-1',
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
         role: DeviceRole.DARER,
         friendlyName: 'Another Darer',
       };
 
-      const mockSession = { id: 'session-1' };
+      const mockSession = { id: '123e4567-e89b-12d3-a456-426614174000' };
       const existingDevice = {
-        id: 'device-1',
-        sessionId: 'session-1',
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
         role: DeviceRole.DARER,
       };
 
