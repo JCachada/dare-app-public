@@ -20,18 +20,23 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import com.dareapp.data.dares.DaresRepository
 import com.dareapp.data.models.DeviceRole
+import com.dareapp.data.notifications.NotificationPreferenceRepository
 import com.dareapp.data.notifications.NotificationRepository
 import com.dareapp.data.points.PointsRepository
 import com.dareapp.data.prizes.PrizesRepository
 import com.dareapp.data.websocket.WebSocketManager
 import com.dareapp.ui.components.NotificationBanner
+import kotlinx.coroutines.launch
 
 data class BottomNavItem(
     val title: String,
@@ -55,6 +60,7 @@ fun MainAppScreen(
     val prizesRepository = remember { PrizesRepository(context) }
     val pointsRepository = remember { PointsRepository(context) }
     val notificationRepository = remember { NotificationRepository() }
+    val notificationPreferenceRepository = remember { NotificationPreferenceRepository(context) }
     val webSocketManager =
         remember {
             WebSocketManager(context, daresRepository, prizesRepository, notificationRepository)
@@ -90,7 +96,16 @@ fun MainAppScreen(
             BottomNavItem(
                 title = "Settings",
                 icon = Icons.Default.Settings,
-                screen = { SettingsScreen(sessionId, deviceId, role?.name, friendlyName, onResetPairing = onResetPairing) },
+                screen = {
+                    SettingsScreenWithRepository(
+                        sessionId,
+                        deviceId,
+                        role?.name,
+                        friendlyName,
+                        notificationPreferenceRepository,
+                        onResetPairing = onResetPairing,
+                    )
+                },
             ),
         )
 
@@ -121,4 +136,42 @@ fun MainAppScreen(
             )
         }
     }
+}
+
+@Composable
+private fun SettingsScreenWithRepository(
+    sessionId: String,
+    deviceId: String,
+    deviceRole: String?,
+    friendlyName: String?,
+    notificationPreferenceRepository: NotificationPreferenceRepository,
+    onResetPairing: () -> Unit = {},
+) {
+    val preferences by notificationPreferenceRepository.preferences.collectAsState()
+    val isLoading by notificationPreferenceRepository.isLoading.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
+    val clipboardManager = LocalClipboardManager.current
+
+    // Load preferences when the screen is first displayed
+    LaunchedEffect(deviceId) {
+        notificationPreferenceRepository.loadPreferences(deviceId)
+    }
+
+    SettingsScreen(
+        sessionId = sessionId,
+        deviceId = deviceId,
+        deviceRole = deviceRole,
+        friendlyName = friendlyName,
+        notificationPreferences = preferences,
+        onBackClick = { /* handled by navigation */ },
+        onCopySessionId = {
+            clipboardManager.setText(AnnotatedString(sessionId))
+        },
+        onToggleNotification = { eventType, enabled ->
+            coroutineScope.launch {
+                notificationPreferenceRepository.updatePreference(deviceId, eventType, enabled)
+            }
+        },
+        onResetPairing = onResetPairing,
+    )
 }

@@ -240,7 +240,7 @@ private fun NotificationPreferencesCard(
                 )
                 Spacer(modifier = Modifier.padding(4.dp))
                 Text(
-                    text = "Notifications",
+                    text = "In App Notifications",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -261,7 +261,7 @@ private fun NotificationPreferencesCard(
 
             defaultTypes.forEach { (eventType, displayName) ->
                 val preference = preferences.find { it.eventType == eventType }
-                val isEnabled = preference?.pushEnabled ?: true
+                val isEnabled = preference?.pushEnabled ?: false
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),

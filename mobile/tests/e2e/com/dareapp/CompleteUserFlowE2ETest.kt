@@ -2,6 +2,7 @@
 // ABOUTME: Tests navigation, API integration, WebSocket sync, and full app functionality
 package com.dareapp
 
+import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -24,12 +26,26 @@ class CompleteUserFlowE2ETest {
     fun setup() {
         // Enable test mode to avoid real API calls
         AppConfig.isTestMode = true
+
+        // Clear any existing session data to ensure tests start fresh
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val sharedPrefs = context.getSharedPreferences("session_preferences", Context.MODE_PRIVATE)
+        sharedPrefs.edit().clear().commit() // Use commit() for immediate write
+
+        // Recreate the activity to ensure session clearing takes effect
+        composeTestRule.activityRule.scenario.recreate()
+
         // Allow UI to settle
         composeTestRule.waitForIdle()
     }
 
     @After
     fun teardown() {
+        // Clear session data after test to prevent interference with next test
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val sharedPrefs = context.getSharedPreferences("session_preferences", Context.MODE_PRIVATE)
+        sharedPrefs.edit().clear().commit() // Use commit() for immediate write
+
         // Disable test mode after tests
         AppConfig.isTestMode = false
         composeTestRule.waitForIdle()
