@@ -18,14 +18,15 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 class ApiIntegrationTest {
     private lateinit var daresApi: DaresApi
     private lateinit var prizesApi: PrizesApi
 
-    private val testSessionId = "test-session-${System.currentTimeMillis()}"
-    private val testDeviceId = "test-device-${System.currentTimeMillis()}"
+    private val testSessionId = UUID.randomUUID().toString()
+    private val testDeviceId = UUID.randomUUID().toString()
     private val baseUrl = "http://localhost:3000/api/v1/"
 
     @Before

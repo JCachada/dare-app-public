@@ -12,18 +12,24 @@ import com.dareapp.data.models.DeviceRole
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class MainAppScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    companion object {
+        private val TEST_SESSION_ID = UUID.randomUUID().toString()
+        private val TEST_DEVICE_ID = UUID.randomUUID().toString()
+    }
+
     @Test
     fun mainAppScreen_displaysBottomNavigation() {
         composeTestRule.setContent {
             MainAppScreen(
-                sessionId = "test-session",
-                deviceId = "test-device",
+                sessionId = TEST_SESSION_ID,
+                deviceId = TEST_DEVICE_ID,
                 role = DeviceRole.DARER,
             )
         }
@@ -38,8 +44,8 @@ class MainAppScreenTest {
     fun mainAppScreen_navigationWorks() {
         composeTestRule.setContent {
             MainAppScreen(
-                sessionId = "test-session",
-                deviceId = "test-device",
+                sessionId = TEST_SESSION_ID,
+                deviceId = TEST_DEVICE_ID,
                 role = DeviceRole.DARER,
             )
         }
@@ -66,8 +72,8 @@ class MainAppScreenTest {
     fun mainAppScreen_defaultsToFirstTab() {
         composeTestRule.setContent {
             MainAppScreen(
-                sessionId = "test-session",
-                deviceId = "test-device",
+                sessionId = TEST_SESSION_ID,
+                deviceId = TEST_DEVICE_ID,
                 role = DeviceRole.DARER,
             )
         }

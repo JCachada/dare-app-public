@@ -10,12 +10,13 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.UUID
 
 class WebSocketIntegrationTest {
     private lateinit var webSocketClient: WebSocketClient
 
-    private val testSessionId = "test-session-ws-${System.currentTimeMillis()}"
-    private val testDeviceId = "test-device-ws-${System.currentTimeMillis()}"
+    private val testSessionId = UUID.randomUUID().toString()
+    private val testDeviceId = UUID.randomUUID().toString()
     private val testWebSocketUrl = "ws://localhost:3001"
 
     @Before
