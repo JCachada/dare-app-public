@@ -2,8 +2,8 @@
 // ABOUTME: Provides endpoints for fetching, marking read, and managing notification preferences
 package com.dareapp.data.notifications
 
-import com.dareapp.data.models.Notification
-import com.dareapp.data.models.NotificationPreference
+import com.dareapp.data.notifications.Notification
+import com.dareapp.data.notifications.NotificationPreference
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PATCH

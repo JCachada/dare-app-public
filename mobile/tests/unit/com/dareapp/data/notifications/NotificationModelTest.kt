@@ -1,6 +1,6 @@
 // ABOUTME: Unit tests for notification data models
 // ABOUTME: Tests data class behavior and enum functionality
-package com.dareapp.data.models
+package com.dareapp.data.notifications
 
 import com.dareapp.data.notifications.InAppNotification
 import com.dareapp.data.notifications.NotificationType

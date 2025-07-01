@@ -2,10 +2,10 @@
 // ABOUTME: Tests dare and prize sorting by different criteria
 package com.dareapp.utils
 
-import com.dareapp.data.models.Dare
-import com.dareapp.data.models.DareState
-import com.dareapp.data.models.Prize
-import com.dareapp.data.models.PrizeState
+import com.dareapp.data.dares.Dare
+import com.dareapp.data.dares.DareState
+import com.dareapp.data.prizes.Prize
+import com.dareapp.data.prizes.PrizeState
 import com.dareapp.ui.components.SortOption
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

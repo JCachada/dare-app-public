@@ -2,8 +2,8 @@
 // ABOUTME: Provides local data manipulation without backend calls
 package com.dareapp.utils
 
-import com.dareapp.data.models.Dare
-import com.dareapp.data.models.Prize
+import com.dareapp.data.dares.Dare
+import com.dareapp.data.prizes.Prize
 import com.dareapp.ui.components.SortOption
 
 object ListUtils {

@@ -9,8 +9,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.dareapp.data.models.Prize
-import com.dareapp.data.models.PrizeState
+import com.dareapp.data.prizes.Prize
+import com.dareapp.data.prizes.PrizeState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

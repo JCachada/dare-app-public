@@ -1,7 +1,9 @@
 // ABOUTME: Unit tests for Dare data model
 // ABOUTME: Tests serialization, state validation, and model behavior
-package com.dareapp.data.models
+package com.dareapp.data.dares
 
+import com.dareapp.data.dares.Dare
+import com.dareapp.data.dares.DareState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -4,7 +4,7 @@ package com.dareapp.data.points
 
 import android.content.Context
 import com.dareapp.AppConfig
-import com.dareapp.data.models.Points
+import com.dareapp.data.points.Points
 import com.google.gson.GsonBuilder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

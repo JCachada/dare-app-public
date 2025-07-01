@@ -5,8 +5,8 @@ package com.dareapp.data.dares
 import android.content.Context
 import android.util.Log
 import com.dareapp.AppConfig
-import com.dareapp.data.models.Dare
-import com.dareapp.data.models.DareState
+import com.dareapp.data.dares.Dare
+import com.dareapp.data.dares.DareState
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -27,8 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.dareapp.data.models.Dare
-import com.dareapp.data.models.DareState
+import com.dareapp.data.dares.Dare
+import com.dareapp.data.dares.DareState
 
 @Composable
 fun DareCard(

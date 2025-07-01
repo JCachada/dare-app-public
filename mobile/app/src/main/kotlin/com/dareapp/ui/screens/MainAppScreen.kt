@@ -28,8 +28,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import com.dareapp.data.common.DeviceRole
 import com.dareapp.data.dares.DaresRepository
-import com.dareapp.data.models.DeviceRole
 import com.dareapp.data.notifications.NotificationPreferenceRepository
 import com.dareapp.data.notifications.NotificationRepository
 import com.dareapp.data.points.PointsRepository

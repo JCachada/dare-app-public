@@ -1,6 +1,6 @@
 // ABOUTME: Data model for dare entities
 // ABOUTME: Represents dare state, content, and metadata for mobile app
-package com.dareapp.data.models
+package com.dareapp.data.dares
 
 import kotlinx.serialization.Serializable
 

@@ -39,10 +39,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.dareapp.data.models.DeviceRole
-import com.dareapp.data.models.Prize
-import com.dareapp.data.models.PrizeState
+import com.dareapp.data.common.DeviceRole
 import com.dareapp.data.points.PointsRepository
+import com.dareapp.data.prizes.Prize
+import com.dareapp.data.prizes.PrizeState
 import com.dareapp.data.prizes.PrizesRepository
 import com.dareapp.ui.components.CreatePrizeDialog
 import com.dareapp.ui.components.EmptyState

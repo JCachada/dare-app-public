@@ -4,8 +4,8 @@ package com.dareapp.data.prizes
 
 import android.content.Context
 import com.dareapp.AppConfig
-import com.dareapp.data.models.Prize
-import com.dareapp.data.models.PrizeState
+import com.dareapp.data.prizes.Prize
+import com.dareapp.data.prizes.PrizeState
 import com.google.gson.GsonBuilder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -4,7 +4,7 @@ package com.dareapp.data.sessions
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.dareapp.data.models.DeviceRole
+import com.dareapp.data.common.DeviceRole
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

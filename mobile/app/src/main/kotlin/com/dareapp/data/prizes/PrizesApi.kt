@@ -2,7 +2,7 @@
 // ABOUTME: Defines HTTP operations for creating, reading, updating, and deleting prizes
 package com.dareapp.data.prizes
 
-import com.dareapp.data.models.Prize
+import com.dareapp.data.prizes.Prize
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET

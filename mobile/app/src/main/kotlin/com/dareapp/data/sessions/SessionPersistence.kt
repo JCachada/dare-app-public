@@ -4,7 +4,7 @@ package com.dareapp.data.sessions
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.dareapp.data.models.DeviceRole
+import com.dareapp.data.common.DeviceRole
 
 class SessionPersistence(
     context: Context,

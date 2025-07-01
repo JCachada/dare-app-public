@@ -1,6 +1,6 @@
 // ABOUTME: Data model for notification preferences per device and event type
 // ABOUTME: Controls whether push notifications are enabled for specific events
-package com.dareapp.data.models
+package com.dareapp.data.notifications
 
 import kotlinx.serialization.Serializable
 

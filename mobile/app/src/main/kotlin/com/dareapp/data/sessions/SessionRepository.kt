@@ -5,7 +5,7 @@ package com.dareapp.data.sessions
 import android.content.Context
 import android.util.Log
 import com.dareapp.AppConfig
-import com.dareapp.data.models.DeviceRole
+import com.dareapp.data.common.DeviceRole
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

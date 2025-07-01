@@ -19,7 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.dareapp.data.models.DareState
+import com.dareapp.data.dares.DareState
 
 @Composable
 fun CreateDareDialog(

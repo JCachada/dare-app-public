@@ -1,6 +1,6 @@
 // ABOUTME: Data model for API error responses from backend
 // ABOUTME: Maps backend error format to mobile-friendly error handling
-package com.dareapp.data.models
+package com.dareapp.data.common
 
 import kotlinx.serialization.Serializable
 

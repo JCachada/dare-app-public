@@ -2,7 +2,7 @@
 // ABOUTME: Handles fetching current points and awarding points to completed dares
 package com.dareapp.data.points
 
-import com.dareapp.data.models.Points
+import com.dareapp.data.points.Points
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET

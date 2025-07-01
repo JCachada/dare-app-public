@@ -20,7 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.dareapp.data.models.DeviceRole
+import com.dareapp.data.common.DeviceRole
 import com.dareapp.data.sessions.SessionRepository
 import com.dareapp.ui.screens.DaresScreen
 import com.dareapp.ui.screens.MainAppScreen

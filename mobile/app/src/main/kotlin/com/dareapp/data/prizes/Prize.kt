@@ -1,6 +1,6 @@
 // ABOUTME: Data model for prize entities
 // ABOUTME: Represents prize state, content, and metadata for mobile app
-package com.dareapp.data.models
+package com.dareapp.data.prizes
 
 import kotlinx.serialization.Serializable
 

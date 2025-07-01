@@ -2,7 +2,7 @@
 // ABOUTME: Handles HTTP requests for creating sessions and registering devices
 package com.dareapp.data.sessions
 
-import com.dareapp.data.models.DeviceRole
+import com.dareapp.data.common.DeviceRole
 import retrofit2.http.Body
 import retrofit2.http.POST
 

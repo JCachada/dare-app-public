@@ -3,11 +3,11 @@
 package com.dareapp.data
 
 import com.dareapp.data.dares.CreateDareRequest
+import com.dareapp.data.dares.DareState
 import com.dareapp.data.dares.DaresApi
 import com.dareapp.data.dares.UpdateDareRequest
-import com.dareapp.data.models.DareState
-import com.dareapp.data.models.PrizeState
 import com.dareapp.data.prizes.CreatePrizeRequest
+import com.dareapp.data.prizes.PrizeState
 import com.dareapp.data.prizes.PrizesApi
 import com.dareapp.data.prizes.UpdatePrizeRequest
 import kotlinx.coroutines.test.runTest

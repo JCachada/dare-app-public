@@ -2,7 +2,7 @@
 // ABOUTME: Defines HTTP operations for creating, reading, updating, and deleting dares
 package com.dareapp.data.dares
 
-import com.dareapp.data.models.Dare
+import com.dareapp.data.dares.Dare
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET

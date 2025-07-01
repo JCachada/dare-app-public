@@ -30,8 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.dareapp.data.models.Prize
-import com.dareapp.data.models.PrizeState
+import com.dareapp.data.prizes.Prize
+import com.dareapp.data.prizes.PrizeState
 
 @Composable
 fun PrizeCard(

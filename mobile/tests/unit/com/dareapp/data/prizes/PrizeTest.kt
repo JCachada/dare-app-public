@@ -1,7 +1,9 @@
 // ABOUTME: Unit tests for Prize data model
 // ABOUTME: Tests serialization, state validation, and model behavior
-package com.dareapp.data.models
+package com.dareapp.data.prizes
 
+import com.dareapp.data.prizes.Prize
+import com.dareapp.data.prizes.PrizeState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

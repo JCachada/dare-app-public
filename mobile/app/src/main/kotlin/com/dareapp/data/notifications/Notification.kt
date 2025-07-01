@@ -1,6 +1,6 @@
 // ABOUTME: Data model for notifications received from the backend
 // ABOUTME: Represents in-app notifications with read status and event type
-package com.dareapp.data.models
+package com.dareapp.data.notifications
 
 import kotlinx.serialization.Serializable
 

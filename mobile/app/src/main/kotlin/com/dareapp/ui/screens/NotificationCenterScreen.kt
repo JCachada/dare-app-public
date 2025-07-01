@@ -37,7 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.dareapp.data.models.Notification
+import com.dareapp.data.notifications.Notification
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

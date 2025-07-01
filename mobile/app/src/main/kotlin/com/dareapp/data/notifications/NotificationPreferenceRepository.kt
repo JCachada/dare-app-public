@@ -6,7 +6,7 @@ package com.dareapp.data.notifications
 import android.content.Context
 import android.util.Log
 import com.dareapp.AppConfig
-import com.dareapp.data.models.NotificationPreference
+import com.dareapp.data.notifications.NotificationPreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

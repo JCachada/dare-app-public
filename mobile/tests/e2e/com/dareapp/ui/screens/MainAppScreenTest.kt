@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.dareapp.data.models.DeviceRole
+import com.dareapp.data.common.DeviceRole
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
