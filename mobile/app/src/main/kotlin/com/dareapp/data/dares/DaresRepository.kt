@@ -73,7 +73,7 @@ class DaresRepository(
                     conditions = conditions,
                     points = points,
                     comments = comments,
-                    state = state?.name?.lowercase(),
+                    state = state?.name,
                 )
 
             val newDare = createDareHttp(request, deviceId)
@@ -110,7 +110,7 @@ class DaresRepository(
                     conditions = conditions,
                     points = points,
                     comments = comments,
-                    state = state?.name?.lowercase(),
+                    state = state?.name,
                 )
 
             val updatedDare = updateDareHttp(dareId, request, deviceId)

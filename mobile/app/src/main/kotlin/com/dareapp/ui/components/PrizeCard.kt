@@ -41,6 +41,7 @@ fun PrizeCard(
     onRedeem: () -> Unit = {},
     onDelete: () -> Unit = {},
     isDarer: Boolean = false,
+    currentPoints: Int = 0,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -134,8 +135,10 @@ fun PrizeCard(
                     PrizeState.AVAILABLE -> {
                         // Only Doers can redeem available prizes
                         if (!isDarer) {
+                            val hasEnoughPoints = currentPoints >= prize.cost
                             Button(
-                                onClick = onRedeem,
+                                onClick = { if (hasEnoughPoints) onRedeem() },
+                                enabled = hasEnoughPoints,
                                 modifier = Modifier.height(36.dp),
                             ) {
                                 Icon(
@@ -144,7 +147,7 @@ fun PrizeCard(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Redeem")
+                                Text(if (hasEnoughPoints) "Redeem" else "Not enough points")
                             }
                         }
                     }

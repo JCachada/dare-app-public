@@ -264,6 +264,7 @@ fun PrizesScreenContent(
                                 onRedeem = { onRedeemPrize(prize.id) },
                                 onDelete = { onDeletePrize(prize.id) },
                                 isDarer = isDarer,
+                                currentPoints = currentPoints,
                             )
                         }
 

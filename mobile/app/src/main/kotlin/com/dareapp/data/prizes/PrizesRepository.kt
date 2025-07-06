@@ -114,7 +114,7 @@ class PrizesRepository(
                     name = name,
                     cost = cost,
                     comments = comments,
-                    state = state?.name?.lowercase(),
+                    state = state?.name,
                 )
 
             val updatedPrize = api.updatePrize(prizeId, request, deviceId)
