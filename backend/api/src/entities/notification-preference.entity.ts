@@ -16,7 +16,7 @@ export class NotificationPreference {
   deviceId: string;
 
   @ManyToOne(() => Device)
-  @JoinColumn({ name: 'device_id' })
+  @JoinColumn({ name: 'deviceId' })
   device: Device;
 
   @Column({ type: 'varchar', length: 50 })

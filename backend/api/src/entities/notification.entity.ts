@@ -18,7 +18,7 @@ export class Notification {
   sessionId: string;
 
   @ManyToOne(() => Session)
-  @JoinColumn({ name: 'session_id' })
+  @JoinColumn({ name: 'sessionId' })
   session: Session;
 
   @Column()
@@ -31,7 +31,7 @@ export class Notification {
   readByDeviceId: string | null;
 
   @ManyToOne(() => Device, { nullable: true })
-  @JoinColumn({ name: 'read_by_device_id' })
+  @JoinColumn({ name: 'readByDeviceId' })
   readByDevice: Device | null;
 
   @CreateDateColumn()
@@ -41,6 +41,6 @@ export class Notification {
   targetDeviceId: string;
 
   @ManyToOne(() => Device)
-  @JoinColumn({ name: 'target_device_id' })
+  @JoinColumn({ name: 'targetDeviceId' })
   targetDevice: Device;
 }
