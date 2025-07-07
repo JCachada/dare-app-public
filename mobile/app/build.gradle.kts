@@ -102,6 +102,10 @@ dependencies {
     implementation("com.google.zxing:core:3.5.2")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 
+    // OpenAPI/Contract Testing
+    testImplementation("io.swagger.parser.v3:swagger-parser:2.1.19")
+    testImplementation("com.networknt:json-schema-validator:1.0.87")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     testImplementation("com.squareup.retrofit2:retrofit:2.9.0")
