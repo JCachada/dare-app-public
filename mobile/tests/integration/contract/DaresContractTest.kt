@@ -4,7 +4,7 @@ package com.dareapp.contract
 
 import com.dareapp.data.dares.CreateDareRequest
 import com.dareapp.data.dares.DareState
-import com.dareapp.data.dares.UpdateDareStateRequest
+import com.dareapp.data.dares.UpdateDareRequest
 import com.google.gson.Gson
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -32,9 +32,12 @@ class DaresContractTest {
     fun `POST dares should match OpenAPI contract`() {
         val createRequest =
             CreateDareRequest(
+                sessionId = testSessionId,
                 title = "Test Dare",
                 conditions = "Complete the test dare",
                 points = 100,
+                comments = null,
+                state = null,
             )
 
         val requestBody = gson.toJson(createRequest)
@@ -96,8 +99,8 @@ class DaresContractTest {
     @Test
     fun `PATCH dare state should match OpenAPI contract`() {
         val updateRequest =
-            UpdateDareStateRequest(
-                state = DareState.ACTIVE,
+            UpdateDareRequest(
+                state = DareState.ACTIVE.name,
             )
 
         val requestBody = gson.toJson(updateRequest)

@@ -128,6 +128,89 @@ jobs:
           cd mobile
           ./gradlew test
 
+  contract-testing:
+    runs-on: ubuntu-latest
+    needs: [backend-unit] # Ensure backend is ready before running contract tests
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dare_app
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: "npm"
+          cache-dependency-path: backend/api/package-lock.json
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Install backend dependencies
+        run: |
+          cd backend/api
+          npm ci
+
+      - name: Start backend server
+        run: |
+          cd backend/api
+          npm start &
+
+          # Wait for backend to be ready
+          echo "Waiting for backend to start..."
+          timeout 60 bash -c 'until curl -f http://localhost:3000/health; do sleep 2; done'
+          echo "Backend is ready"
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          DB_NAME: dare_app
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x mobile/gradlew
+
+      - name: Run contract tests
+        run: |
+          cd mobile
+          ./gradlew test --tests "*contract*"
+
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: dare_app
+
   android-e2e-regression:
     runs-on: ubuntu-latest
 

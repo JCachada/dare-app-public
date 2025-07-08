@@ -2,9 +2,8 @@
 // ABOUTME: Ensures mobile app requests match backend API contract for session operations
 package com.dareapp.contract
 
-import com.dareapp.data.devices.DeviceRole
+import com.dareapp.data.common.DeviceRole
 import com.dareapp.data.sessions.CreateSessionRequest
-import com.dareapp.data.sessions.JoinSessionRequest
 import com.google.gson.Gson
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -30,8 +29,8 @@ class SessionsContractTest {
     fun `POST sessions should match OpenAPI contract`() {
         val createRequest =
             CreateSessionRequest(
-                deviceName = "Test Device",
                 role = DeviceRole.DARER,
+                friendlyName = "Test Device",
             )
 
         val requestBody = gson.toJson(createRequest)
@@ -66,119 +65,11 @@ class SessionsContractTest {
         )
     }
 
-    @Test
-    fun `POST sessions join should match OpenAPI contract`() {
-        val joinRequest =
-            JoinSessionRequest(
-                sessionId = testSessionId,
-                deviceName = "Test Device",
-                role = DeviceRole.DOER,
-            )
+    // Note: Join session functionality is handled by DevicesContractTest
+    // since it uses POST /api/devices endpoint
 
-        val requestBody = gson.toJson(joinRequest)
-        val mediaType = "application/json".toMediaType()
+    // Note: Current session and points endpoints would be tested here
+    // if they existed in the backend API
 
-        // Validate request against OpenAPI spec
-        OpenApiTestUtils.validateRequestBody(
-            method = "POST",
-            path = "/api/sessions/join",
-            requestBody = requestBody,
-            contentType = "application/json",
-        )
-
-        // Make actual request to validate response
-        val request =
-            Request
-                .Builder()
-                .url("$baseUrl/api/sessions/join")
-                .post(requestBody.toRequestBody(mediaType))
-                .build()
-
-        val response = client.newCall(request).execute()
-        val responseBody = response.body?.string()
-
-        // Validate response against OpenAPI spec
-        OpenApiTestUtils.validateResponse(
-            method = "POST",
-            path = "/api/sessions/join",
-            statusCode = response.code,
-            responseBody = responseBody,
-            contentType = "application/json",
-        )
-    }
-
-    @Test
-    fun `GET sessions current should match OpenAPI contract`() {
-        val request =
-            Request
-                .Builder()
-                .url("$baseUrl/api/sessions/current")
-                .addHeader("Session-ID", testSessionId)
-                .build()
-
-        val response = client.newCall(request).execute()
-        val responseBody = response.body?.string()
-
-        // Validate response against OpenAPI spec
-        OpenApiTestUtils.validateResponse(
-            method = "GET",
-            path = "/api/sessions/current",
-            statusCode = response.code,
-            responseBody = responseBody,
-            contentType = "application/json",
-        )
-    }
-
-    @Test
-    fun `GET sessions points should match OpenAPI contract`() {
-        val request =
-            Request
-                .Builder()
-                .url("$baseUrl/api/sessions/points")
-                .addHeader("Session-ID", testSessionId)
-                .addHeader("Device-ID", UUID.randomUUID().toString())
-                .build()
-
-        val response = client.newCall(request).execute()
-        val responseBody = response.body?.string()
-
-        // Validate response against OpenAPI spec
-        OpenApiTestUtils.validateResponse(
-            method = "GET",
-            path = "/api/sessions/points",
-            statusCode = response.code,
-            responseBody = responseBody,
-            contentType = "application/json",
-        )
-    }
-
-    @Test
-    fun `device role enum values should match OpenAPI spec`() {
-        val spec = OpenApiTestUtils.getOpenApiSpec()
-
-        // Find DeviceRole schema
-        val deviceRoleSchema =
-            spec.components?.schemas?.get("DeviceRole")
-                ?: error("DeviceRole schema not found in OpenAPI spec")
-
-        val allowedValues = OpenApiTestUtils.getEnumValues(deviceRoleSchema)
-
-        // Validate each mobile enum value against OpenAPI spec
-        for (mobileRole in DeviceRole.values()) {
-            OpenApiTestUtils.validateEnumValue(
-                enumValue = mobileRole.name,
-                allowedValues = allowedValues,
-                fieldName = "DeviceRole",
-            )
-        }
-
-        // Ensure mobile has all values from backend
-        for (backendValue in allowedValues) {
-            try {
-                DeviceRole.valueOf(backendValue)
-            } catch (e: IllegalArgumentException) {
-                error("Backend DeviceRole value '$backendValue' not found in mobile enum")
-            }
-        }
-    }
+    // Note: DeviceRole enum validation is handled by DevicesContractTest
 }

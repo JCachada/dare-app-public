@@ -4,7 +4,7 @@ package com.dareapp.contract
 
 import com.dareapp.data.prizes.CreatePrizeRequest
 import com.dareapp.data.prizes.PrizeState
-import com.dareapp.data.prizes.UpdatePrizeStateRequest
+import com.dareapp.data.prizes.UpdatePrizeRequest
 import com.google.gson.Gson
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -32,9 +32,11 @@ class PrizesContractTest {
     fun `POST prizes should match OpenAPI contract`() {
         val createRequest =
             CreatePrizeRequest(
-                title = "Test Prize",
-                description = "A test prize for contract validation",
+                sessionId = testSessionId,
+                name = "Test Prize",
                 cost = 50,
+                comments = null,
+                description = "A test prize for contract validation",
             )
 
         val requestBody = gson.toJson(createRequest)
@@ -96,8 +98,8 @@ class PrizesContractTest {
     @Test
     fun `PATCH prize state should match OpenAPI contract`() {
         val updateRequest =
-            UpdatePrizeStateRequest(
-                state = PrizeState.REDEEMED,
+            UpdatePrizeRequest(
+                state = PrizeState.REDEEMED.name,
             )
 
         val requestBody = gson.toJson(updateRequest)
