@@ -123,10 +123,10 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x mobile/gradlew
 
-      - name: Run unit and integration tests
+      - name: Run unit and integration tests (excluding contract tests)
         run: |
           cd mobile
-          ./gradlew test
+          ./gradlew testDebugUnitTest --tests "com.dareapp.data.*" --tests "com.dareapp.ui.*" --tests "com.dareapp.utils.*"
 
   contract-testing:
     runs-on: ubuntu-latest
@@ -202,7 +202,7 @@ jobs:
       - name: Run contract tests
         run: |
           cd mobile
-          ./gradlew test --tests "*contract*"
+          ./gradlew testDebugUnitTest --tests "com.dareapp.contract.*"
 
     env:
       DB_HOST: localhost
