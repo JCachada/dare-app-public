@@ -45,19 +45,19 @@ class PrizesContractTest {
         // Validate request against OpenAPI spec
         OpenApiTestUtils.validateRequestBody(
             method = "POST",
-            path = "/api/prizes",
+            path = "/prizes",
             requestBody = requestBody,
             contentType = "application/json",
         )
 
         // Make actual request to validate response
+        val deviceId = UUID.randomUUID().toString()
         val request =
             Request
                 .Builder()
-                .url("$baseUrl/api/prizes")
+                .url("$baseUrl/prizes")
                 .post(requestBody.toRequestBody(mediaType))
-                .addHeader("Session-ID", testSessionId)
-                .addHeader("Device-ID", UUID.randomUUID().toString())
+                .addHeader("x-device-id", deviceId)
                 .build()
 
         val response = client.newCall(request).execute()
@@ -66,7 +66,7 @@ class PrizesContractTest {
         // Validate response against OpenAPI spec
         OpenApiTestUtils.validateResponse(
             method = "POST",
-            path = "/api/prizes",
+            path = "/prizes",
             statusCode = response.code,
             responseBody = responseBody,
             contentType = "application/json",
@@ -78,8 +78,7 @@ class PrizesContractTest {
         val request =
             Request
                 .Builder()
-                .url("$baseUrl/api/prizes")
-                .addHeader("Session-ID", testSessionId)
+                .url("$baseUrl/prizes/session/$testSessionId")
                 .build()
 
         val response = client.newCall(request).execute()
@@ -88,7 +87,7 @@ class PrizesContractTest {
         // Validate response against OpenAPI spec
         OpenApiTestUtils.validateResponse(
             method = "GET",
-            path = "/api/prizes",
+            path = "/prizes/session/{sessionId}",
             statusCode = response.code,
             responseBody = responseBody,
             contentType = "application/json",
@@ -108,19 +107,19 @@ class PrizesContractTest {
         // Validate request against OpenAPI spec
         OpenApiTestUtils.validateRequestBody(
             method = "PATCH",
-            path = "/api/prizes/{id}",
+            path = "/prizes/{id}",
             requestBody = requestBody,
             contentType = "application/json",
         )
 
         // Make actual request to validate response
+        val deviceId = UUID.randomUUID().toString()
         val request =
             Request
                 .Builder()
-                .url("$baseUrl/api/prizes/$testPrizeId")
+                .url("$baseUrl/prizes/$testPrizeId")
                 .patch(requestBody.toRequestBody(mediaType))
-                .addHeader("Session-ID", testSessionId)
-                .addHeader("Device-ID", UUID.randomUUID().toString())
+                .addHeader("x-device-id", deviceId)
                 .build()
 
         val response = client.newCall(request).execute()
@@ -129,7 +128,7 @@ class PrizesContractTest {
         // Validate response against OpenAPI spec
         OpenApiTestUtils.validateResponse(
             method = "PATCH",
-            path = "/api/prizes/{id}",
+            path = "/prizes/{id}",
             statusCode = response.code,
             responseBody = responseBody,
             contentType = "application/json",

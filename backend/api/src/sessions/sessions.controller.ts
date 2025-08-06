@@ -4,6 +4,7 @@ import { Body, Controller, Post } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SessionsService } from './sessions.service';
 import { CreateSessionDto } from './dto/create-session.dto';
+import { CreateSessionResponseDto } from './dto/create-session-response.dto';
 import { CreateDeviceDto } from '../devices/dto/create-device.dto';
 import { Session } from '../entities/session.entity';
 import { Device } from '../entities/device.entity';
@@ -21,7 +22,7 @@ export class SessionsController {
   @ApiResponse({
     status: 201,
     description: 'Session created successfully',
-    type: Session,
+    type: CreateSessionResponseDto,
   })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   createSession(@Body() createSessionDto: CreateSessionDto) {

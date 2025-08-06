@@ -52,6 +52,7 @@ export class PrizesController {
     type: Prize,
   })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 404, description: 'Device not found' })
   @ApiResponse({
     status: 429,
     description: 'Rate limit exceeded for prize creation',

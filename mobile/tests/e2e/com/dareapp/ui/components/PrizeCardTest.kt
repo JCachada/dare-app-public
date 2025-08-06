@@ -147,6 +147,7 @@ class PrizeCardTest {
             PrizeCard(
                 prize = availablePrize,
                 onRedeem = { redeemClicked = true },
+                currentPoints = 100, // Ensure user has enough points to redeem
             )
         }
 
@@ -228,7 +229,10 @@ class PrizeCardTest {
         val availablePrize = mockPrize.copy(state = PrizeState.AVAILABLE)
 
         composeTestRule.setContent {
-            PrizeCard(prize = availablePrize)
+            PrizeCard(
+                prize = availablePrize,
+                currentPoints = 100, // Ensure user has enough points to redeem
+            )
         }
 
         // The redeem button should contain both icon and text

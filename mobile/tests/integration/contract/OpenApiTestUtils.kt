@@ -71,13 +71,17 @@ object OpenApiTestUtils {
         contentType: String = "application/json",
     ) {
         val spec = getOpenApiSpec()
-        val pathItem =
-            spec.paths[path]
-                ?: fail("Path $path not found in OpenAPI spec")
+        val pathItem = spec.paths[path]
+        if (pathItem == null) {
+            fail("Path $path not found in OpenAPI spec")
+            return
+        }
 
-        val operation =
-            getOperation(pathItem, method)
-                ?: fail("Method $method not found for path $path")
+        val operation = getOperation(pathItem, method)
+        if (operation == null) {
+            fail("Method $method not found for path $path")
+            return
+        }
 
         val requestBodySpec = operation.requestBody
         if (requestBodySpec == null && requestBody != null) {
@@ -92,13 +96,17 @@ object OpenApiTestUtils {
         }
 
         if (requestBodySpec != null && requestBody != null) {
-            val mediaType =
-                requestBodySpec.content[contentType]
-                    ?: fail("Content type $contentType not supported for $method $path")
+            val mediaType = requestBodySpec.content[contentType]
+            if (mediaType == null) {
+                fail("Content type $contentType not supported for $method $path")
+                return
+            }
 
-            val schema =
-                mediaType.schema
-                    ?: fail("No schema defined for $method $path with content type $contentType")
+            val schema = mediaType.schema
+            if (schema == null) {
+                fail("No schema defined for $method $path with content type $contentType")
+                return
+            }
 
             validateJsonAgainstSchema(requestBody, schema, spec)
         }
@@ -115,18 +123,25 @@ object OpenApiTestUtils {
         contentType: String = "application/json",
     ) {
         val spec = getOpenApiSpec()
-        val pathItem =
-            spec.paths[path]
-                ?: fail("Path $path not found in OpenAPI spec")
+        val pathItem = spec.paths[path]
+        if (pathItem == null) {
+            fail("Path $path not found in OpenAPI spec")
+            return
+        }
 
-        val operation =
-            getOperation(pathItem, method)
-                ?: fail("Method $method not found for path $path")
+        val operation = getOperation(pathItem, method)
+        if (operation == null) {
+            fail("Method $method not found for path $path")
+            return
+        }
 
         val responseSpec =
             operation.responses[statusCode.toString()]
                 ?: operation.responses["default"]
-                ?: fail("Response $statusCode not defined for $method $path")
+        if (responseSpec == null) {
+            fail("Response $statusCode not defined for $method $path")
+            return
+        }
 
         if (responseBody == null) {
             // Empty response is OK if no content is defined
@@ -182,7 +197,7 @@ object OpenApiTestUtils {
         spec: OpenAPI,
     ) {
         try {
-            val jsonObject = JsonParser.parseString(json)
+            val jsonObject = JsonParser().parse(json)
             validateJsonElement(jsonObject, schema, spec, "root")
         } catch (e: Exception) {
             fail("Failed to validate JSON against schema: ${e.message}")

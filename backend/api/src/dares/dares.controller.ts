@@ -53,6 +53,7 @@ export class DaresController {
     type: Dare,
   })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 404, description: 'Device not found' })
   @ApiResponse({
     status: 429,
     description: 'Rate limit exceeded for dare creation',

@@ -39,7 +39,7 @@ class SessionsContractTest {
         // Validate request against OpenAPI spec
         OpenApiTestUtils.validateRequestBody(
             method = "POST",
-            path = "/api/sessions",
+            path = "/sessions",
             requestBody = requestBody,
             contentType = "application/json",
         )
@@ -48,7 +48,7 @@ class SessionsContractTest {
         val request =
             Request
                 .Builder()
-                .url("$baseUrl/api/sessions")
+                .url("$baseUrl/sessions")
                 .post(requestBody.toRequestBody(mediaType))
                 .build()
 
@@ -58,7 +58,7 @@ class SessionsContractTest {
         // Validate response against OpenAPI spec
         OpenApiTestUtils.validateResponse(
             method = "POST",
-            path = "/api/sessions",
+            path = "/sessions",
             statusCode = response.code,
             responseBody = responseBody,
             contentType = "application/json",

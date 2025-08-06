@@ -40,7 +40,7 @@ class DevicesContractTest {
         // Validate request against OpenAPI spec
         OpenApiTestUtils.validateRequestBody(
             method = "POST",
-            path = "/api/devices",
+            path = "/devices",
             requestBody = requestBody,
             contentType = "application/json",
         )
@@ -49,7 +49,7 @@ class DevicesContractTest {
         val request =
             Request
                 .Builder()
-                .url("$baseUrl/api/devices")
+                .url("$baseUrl/devices")
                 .post(requestBody.toRequestBody(mediaType))
                 .build()
 
@@ -59,7 +59,7 @@ class DevicesContractTest {
         // Validate response against OpenAPI spec
         OpenApiTestUtils.validateResponse(
             method = "POST",
-            path = "/api/devices",
+            path = "/devices",
             statusCode = response.code,
             responseBody = responseBody,
             contentType = "application/json",

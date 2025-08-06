@@ -46,19 +46,19 @@ class DaresContractTest {
         // Validate request against OpenAPI spec
         OpenApiTestUtils.validateRequestBody(
             method = "POST",
-            path = "/api/dares",
+            path = "/dares",
             requestBody = requestBody,
             contentType = "application/json",
         )
 
         // Make actual request to validate response
+        val deviceId = UUID.randomUUID().toString()
         val request =
             Request
                 .Builder()
-                .url("$baseUrl/api/dares")
+                .url("$baseUrl/dares")
                 .post(requestBody.toRequestBody(mediaType))
-                .addHeader("Session-ID", testSessionId)
-                .addHeader("Device-ID", UUID.randomUUID().toString())
+                .addHeader("x-device-id", deviceId)
                 .build()
 
         val response = client.newCall(request).execute()
@@ -67,7 +67,7 @@ class DaresContractTest {
         // Validate response against OpenAPI spec
         OpenApiTestUtils.validateResponse(
             method = "POST",
-            path = "/api/dares",
+            path = "/dares",
             statusCode = response.code,
             responseBody = responseBody,
             contentType = "application/json",
@@ -79,8 +79,7 @@ class DaresContractTest {
         val request =
             Request
                 .Builder()
-                .url("$baseUrl/api/dares")
-                .addHeader("Session-ID", testSessionId)
+                .url("$baseUrl/dares/session/$testSessionId")
                 .build()
 
         val response = client.newCall(request).execute()
@@ -89,7 +88,7 @@ class DaresContractTest {
         // Validate response against OpenAPI spec
         OpenApiTestUtils.validateResponse(
             method = "GET",
-            path = "/api/dares",
+            path = "/dares/session/{sessionId}",
             statusCode = response.code,
             responseBody = responseBody,
             contentType = "application/json",
@@ -109,19 +108,19 @@ class DaresContractTest {
         // Validate request against OpenAPI spec
         OpenApiTestUtils.validateRequestBody(
             method = "PATCH",
-            path = "/api/dares/{id}",
+            path = "/dares/{id}",
             requestBody = requestBody,
             contentType = "application/json",
         )
 
         // Make actual request to validate response
+        val deviceId = UUID.randomUUID().toString()
         val request =
             Request
                 .Builder()
-                .url("$baseUrl/api/dares/$testDareId")
+                .url("$baseUrl/dares/$testDareId")
                 .patch(requestBody.toRequestBody(mediaType))
-                .addHeader("Session-ID", testSessionId)
-                .addHeader("Device-ID", UUID.randomUUID().toString())
+                .addHeader("x-device-id", deviceId)
                 .build()
 
         val response = client.newCall(request).execute()
@@ -130,7 +129,7 @@ class DaresContractTest {
         // Validate response against OpenAPI spec
         OpenApiTestUtils.validateResponse(
             method = "PATCH",
-            path = "/api/dares/{id}",
+            path = "/dares/{id}",
             statusCode = response.code,
             responseBody = responseBody,
             contentType = "application/json",
