@@ -7,135 +7,108 @@ import {
 
 export class CreateNotifications1734996000000 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
-    // Create notifications table
-    await queryRunner.createTable(
-      new Table({
-        name: 'notifications',
-        columns: [
-          {
-            name: 'id',
-            type: 'uuid',
-            isPrimary: true,
-            generationStrategy: 'uuid',
-            default: 'uuid_generate_v4()',
-          },
-          {
-            name: 'session_id',
-            type: 'uuid',
-            isNullable: false,
-          },
-          {
-            name: 'message',
-            type: 'varchar',
-            isNullable: false,
-          },
-          {
-            name: 'event_type',
-            type: 'varchar',
-            length: '50',
-            isNullable: false,
-          },
-          {
-            name: 'read_by_device_id',
-            type: 'uuid',
-            isNullable: true,
-          },
-          {
-            name: 'target_device_id',
-            type: 'uuid',
-            isNullable: false,
-          },
-          {
-            name: 'created_at',
-            type: 'timestamp',
-            default: 'now()',
-            isNullable: false,
-          },
-        ],
-      }),
-      true,
-    );
+    // Check if notifications table exists before creating
+    const notificationsExists = await queryRunner.query(`
+      SELECT 1 FROM information_schema.tables WHERE table_name = 'notifications'
+    `);
 
-    // Create notification_preferences table
-    await queryRunner.createTable(
-      new Table({
-        name: 'notification_preferences',
-        columns: [
-          {
-            name: 'id',
-            type: 'uuid',
-            isPrimary: true,
-            generationStrategy: 'uuid',
-            default: 'uuid_generate_v4()',
-          },
-          {
-            name: 'device_id',
-            type: 'uuid',
-            isNullable: false,
-          },
-          {
-            name: 'event_type',
-            type: 'varchar',
-            length: '50',
-            isNullable: false,
-          },
-          {
-            name: 'push_enabled',
-            type: 'boolean',
-            default: true,
-            isNullable: false,
-          },
-        ],
-      }),
-      true,
-    );
+    if (notificationsExists.length === 0) {
+      await queryRunner.query(`
+        CREATE TABLE "notifications" (
+          "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
+          "sessionId" uuid NOT NULL,
+          "message" character varying NOT NULL,
+          "eventType" character varying(50) NOT NULL,
+          "readByDeviceId" uuid,
+          "targetDeviceId" uuid NOT NULL,
+          "createdAt" TIMESTAMP NOT NULL DEFAULT now(),
+          CONSTRAINT "PK_notifications" PRIMARY KEY ("id")
+        )
+      `);
+    }
 
-    // Add foreign keys for notifications table
-    await queryRunner.createForeignKey(
-      'notifications',
-      new TableForeignKey({
-        columnNames: ['session_id'],
-        referencedTableName: 'sessions',
-        referencedColumnNames: ['id'],
-        onDelete: 'CASCADE',
-      }),
-    );
+    // Check if notification_preferences table exists before creating
+    const notificationPreferencesExists = await queryRunner.query(`
+      SELECT 1 FROM information_schema.tables WHERE table_name = 'notification_preferences'
+    `);
 
-    await queryRunner.createForeignKey(
-      'notifications',
-      new TableForeignKey({
-        columnNames: ['read_by_device_id'],
-        referencedTableName: 'devices',
-        referencedColumnNames: ['id'],
-        onDelete: 'SET NULL',
-      }),
-    );
+    if (notificationPreferencesExists.length === 0) {
+      await queryRunner.query(`
+        CREATE TABLE "notification_preferences" (
+          "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
+          "deviceId" uuid NOT NULL,
+          "eventType" character varying(50) NOT NULL,
+          "pushEnabled" boolean NOT NULL DEFAULT true,
+          CONSTRAINT "PK_notification_preferences" PRIMARY KEY ("id")
+        )
+      `);
+    }
 
-    await queryRunner.createForeignKey(
-      'notifications',
-      new TableForeignKey({
-        columnNames: ['target_device_id'],
-        referencedTableName: 'devices',
-        referencedColumnNames: ['id'],
-        onDelete: 'CASCADE',
-      }),
-    );
+    // Add foreign key constraints with existence checks
+    const sessionFkExists = await queryRunner.query(`
+      SELECT 1 FROM information_schema.table_constraints
+      WHERE constraint_name = 'FK_notifications_sessions'
+    `);
 
-    // Add foreign key for notification_preferences table
-    await queryRunner.createForeignKey(
-      'notification_preferences',
-      new TableForeignKey({
-        columnNames: ['device_id'],
-        referencedTableName: 'devices',
-        referencedColumnNames: ['id'],
-        onDelete: 'CASCADE',
-      }),
-    );
+    if (sessionFkExists.length === 0) {
+      await queryRunner.query(`
+        ALTER TABLE "notifications"
+        ADD CONSTRAINT "FK_notifications_sessions"
+        FOREIGN KEY ("sessionId") REFERENCES "sessions"("id") ON DELETE CASCADE
+      `);
+    }
+
+    const readDeviceFkExists = await queryRunner.query(`
+      SELECT 1 FROM information_schema.table_constraints
+      WHERE constraint_name = 'FK_notifications_read_device'
+    `);
+
+    if (readDeviceFkExists.length === 0) {
+      await queryRunner.query(`
+        ALTER TABLE "notifications"
+        ADD CONSTRAINT "FK_notifications_read_device"
+        FOREIGN KEY ("readByDeviceId") REFERENCES "devices"("id") ON DELETE SET NULL
+      `);
+    }
+
+    const targetDeviceFkExists = await queryRunner.query(`
+      SELECT 1 FROM information_schema.table_constraints
+      WHERE constraint_name = 'FK_notifications_target_device'
+    `);
+
+    if (targetDeviceFkExists.length === 0) {
+      await queryRunner.query(`
+        ALTER TABLE "notifications"
+        ADD CONSTRAINT "FK_notifications_target_device"
+        FOREIGN KEY ("targetDeviceId") REFERENCES "devices"("id") ON DELETE CASCADE
+      `);
+    }
+
+    const prefDeviceFkExists = await queryRunner.query(`
+      SELECT 1 FROM information_schema.table_constraints
+      WHERE constraint_name = 'FK_notification_preferences_device'
+    `);
+
+    if (prefDeviceFkExists.length === 0) {
+      await queryRunner.query(`
+        ALTER TABLE "notification_preferences"
+        ADD CONSTRAINT "FK_notification_preferences_device"
+        FOREIGN KEY ("deviceId") REFERENCES "devices"("id") ON DELETE CASCADE
+      `);
+    }
 
     // Add unique constraint for notification preferences
-    await queryRunner.query(
-      'ALTER TABLE notification_preferences ADD CONSTRAINT unique_device_event_type UNIQUE (device_id, event_type)',
-    );
+    const uniqueConstraintExists = await queryRunner.query(`
+      SELECT 1 FROM information_schema.table_constraints
+      WHERE constraint_name = 'unique_device_event_type'
+    `);
+
+    if (uniqueConstraintExists.length === 0) {
+      await queryRunner.query(`
+        ALTER TABLE "notification_preferences"
+        ADD CONSTRAINT "unique_device_event_type" UNIQUE ("deviceId", "eventType")
+      `);
+    }
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

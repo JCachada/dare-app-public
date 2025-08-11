@@ -12,12 +12,42 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { Session } from './entities/session.entity';
 import { Device } from './entities/device.entity';
 import { Dare } from './entities/dare.entity';
+import { DareAttempt } from './entities/dare-attempt.entity';
 import { Prize } from './entities/prize.entity';
 import { Points } from './entities/points.entity';
 import { AuditLog } from './entities/audit-log.entity';
 import { Notification } from './entities/notification.entity';
 import { NotificationPreference } from './entities/notification-preference.entity';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { CreateSessionAndDevice1734994800000 } from './database/migrations/1734994800000-CreateSessionAndDevice';
+import { CreateNotifications1734996000000 } from './database/migrations/1734996000000-CreateNotifications';
+import { CreateDares1734998000000 } from './database/migrations/1734998000000-CreateDares';
+import { CreatePrizes1735000000000 } from './database/migrations/1735000000000-CreatePrizes';
+import { FixPrizeStateEnum1735002000000 } from './database/migrations/1735002000000-FixPrizeStateEnum';
+import { AddMissingColumnsOnly1735008000000 } from './database/migrations/1735008000000-AddMissingColumnsOnly';
+import { CreatePointsTable1735010000000 } from './database/migrations/1735010000000-CreatePointsTable';
+import { RenameNotificationColumns1735016000000 } from './database/migrations/1735016000000-RenameNotificationColumns';
+import { CreateAuditLogTable1735020000000 } from './database/migrations/1735020000000-CreateAuditLogTable';
+import { AddRepeatableDareSupport1754870464000 } from './database/migrations/1754870464000-AddRepeatableDareSupport';
+
+const migrations = [
+  CreateSessionAndDevice1734994800000,
+  CreateNotifications1734996000000,
+  CreateDares1734998000000,
+  CreatePrizes1735000000000,
+  FixPrizeStateEnum1735002000000,
+  AddMissingColumnsOnly1735008000000,
+  CreatePointsTable1735010000000,
+  RenameNotificationColumns1735016000000,
+  CreateAuditLogTable1735020000000,
+  AddRepeatableDareSupport1754870464000,
+];
+
+console.log('TypeORM migrations configuration:');
+console.log('Number of migrations:', migrations.length);
+migrations.forEach((migration, index) => {
+  console.log(`${index + 1}. ${migration.name} (${typeof migration})`);
+});
 
 @Module({
   imports: [
@@ -32,14 +62,17 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
         Session,
         Device,
         Dare,
+        DareAttempt,
         Prize,
         Points,
         AuditLog,
         Notification,
         NotificationPreference,
       ],
-      synchronize: process.env.NODE_ENV !== 'production',
-      logging: process.env.NODE_ENV === 'development',
+      migrations: migrations,
+      migrationsRun: true, // Automatically run migrations on startup
+      synchronize: false, // Use migrations instead of synchronize
+      logging: ['query', 'error', 'schema', 'warn', 'info', 'log', 'migration'],
     }),
     SessionsModule,
     DaresModule,

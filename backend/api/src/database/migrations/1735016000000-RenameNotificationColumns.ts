@@ -4,43 +4,76 @@ export class RenameNotificationColumns1735016000000
   implements MigrationInterface
 {
   public async up(queryRunner: QueryRunner): Promise<void> {
-    // First, drop the unique constraint on notification_preferences
-    await queryRunner.query(
-      'ALTER TABLE notification_preferences DROP CONSTRAINT IF EXISTS unique_device_event_type',
-    );
+    // Check if tables exist and have snake_case columns before renaming
+    const notificationsColumns = await queryRunner.query(`
+      SELECT column_name FROM information_schema.columns
+      WHERE table_name = 'notifications'
+    `);
 
-    // Rename columns in notifications table from snake_case to camelCase
-    await queryRunner.query(
-      'ALTER TABLE notifications RENAME COLUMN session_id TO "sessionId"',
-    );
-    await queryRunner.query(
-      'ALTER TABLE notifications RENAME COLUMN event_type TO "eventType"',
-    );
-    await queryRunner.query(
-      'ALTER TABLE notifications RENAME COLUMN read_by_device_id TO "readByDeviceId"',
-    );
-    await queryRunner.query(
-      'ALTER TABLE notifications RENAME COLUMN target_device_id TO "targetDeviceId"',
-    );
-    await queryRunner.query(
-      'ALTER TABLE notifications RENAME COLUMN created_at TO "createdAt"',
-    );
+    const notificationPrefColumns = await queryRunner.query(`
+      SELECT column_name FROM information_schema.columns
+      WHERE table_name = 'notification_preferences'
+    `);
 
-    // Rename columns in notification_preferences table
-    await queryRunner.query(
-      'ALTER TABLE notification_preferences RENAME COLUMN device_id TO "deviceId"',
-    );
-    await queryRunner.query(
-      'ALTER TABLE notification_preferences RENAME COLUMN event_type TO "eventType"',
-    );
-    await queryRunner.query(
-      'ALTER TABLE notification_preferences RENAME COLUMN push_enabled TO "pushEnabled"',
-    );
+    const notificationCols = notificationsColumns.map((row) => row.column_name);
+    const prefCols = notificationPrefColumns.map((row) => row.column_name);
 
-    // Recreate the unique constraint with the new column names
-    await queryRunner.query(
-      'ALTER TABLE notification_preferences ADD CONSTRAINT unique_device_event_type UNIQUE ("deviceId", "eventType")',
-    );
+    // Only proceed if we have snake_case columns that need renaming
+    if (notificationCols.includes('session_id')) {
+      // Drop the unique constraint on notification_preferences first
+      await queryRunner.query(
+        'ALTER TABLE notification_preferences DROP CONSTRAINT IF EXISTS unique_device_event_type',
+      );
+
+      // Rename columns in notifications table from snake_case to camelCase
+      if (notificationCols.includes('session_id')) {
+        await queryRunner.query(
+          'ALTER TABLE notifications RENAME COLUMN session_id TO "sessionId"',
+        );
+      }
+      if (notificationCols.includes('event_type')) {
+        await queryRunner.query(
+          'ALTER TABLE notifications RENAME COLUMN event_type TO "eventType"',
+        );
+      }
+      if (notificationCols.includes('read_by_device_id')) {
+        await queryRunner.query(
+          'ALTER TABLE notifications RENAME COLUMN read_by_device_id TO "readByDeviceId"',
+        );
+      }
+      if (notificationCols.includes('target_device_id')) {
+        await queryRunner.query(
+          'ALTER TABLE notifications RENAME COLUMN target_device_id TO "targetDeviceId"',
+        );
+      }
+      if (notificationCols.includes('created_at')) {
+        await queryRunner.query(
+          'ALTER TABLE notifications RENAME COLUMN created_at TO "createdAt"',
+        );
+      }
+
+      // Rename columns in notification_preferences table
+      if (prefCols.includes('device_id')) {
+        await queryRunner.query(
+          'ALTER TABLE notification_preferences RENAME COLUMN device_id TO "deviceId"',
+        );
+      }
+      if (prefCols.includes('event_type')) {
+        await queryRunner.query(
+          'ALTER TABLE notification_preferences RENAME COLUMN event_type TO "eventType"',
+        );
+      }
+      if (prefCols.includes('push_enabled')) {
+        await queryRunner.query(
+          'ALTER TABLE notification_preferences RENAME COLUMN push_enabled TO "pushEnabled"',
+        );
+      }
+
+      // Recreate the unique constraint with the new column names
+      await queryRunner.query(
+        'ALTER TABLE notification_preferences ADD CONSTRAINT unique_device_event_type UNIQUE ("deviceId", "eventType")',
+      );
+    }
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {

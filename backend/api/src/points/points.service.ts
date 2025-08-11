@@ -10,6 +10,7 @@ import { Repository, DataSource } from 'typeorm';
 import { Points } from '../entities/points.entity';
 import { AuditLog, AuditAction } from '../entities/audit-log.entity';
 import { Dare, DareState } from '../entities/dare.entity';
+import { DareAttempt, DareAttemptState } from '../entities/dare-attempt.entity';
 import { Device, DeviceRole } from '../entities/device.entity';
 import { AwardPointsDto } from './dto/award-points.dto';
 
@@ -22,6 +23,8 @@ export class PointsService {
     private auditLogRepository: Repository<AuditLog>,
     @InjectRepository(Dare)
     private dareRepository: Repository<Dare>,
+    @InjectRepository(DareAttempt)
+    private dareAttemptRepository: Repository<DareAttempt>,
     @InjectRepository(Device)
     private deviceRepository: Repository<Device>,
     private dataSource: DataSource,
@@ -122,6 +125,64 @@ export class PointsService {
         description:
           description ||
           `Awarded ${pointsToAward} points for dare: ${dare.title}`,
+      });
+
+      await manager.save(AuditLog, auditLog);
+
+      return savedPoints;
+    });
+  }
+
+  async awardPointsForAttempt(attemptId: string): Promise<Points> {
+    return await this.dataSource.transaction(async (manager) => {
+      // Get the attempt with dare details
+      const attempt = await manager.findOne(DareAttempt, {
+        where: { id: attemptId },
+        relations: ['dare'],
+      });
+
+      if (!attempt) {
+        throw new NotFoundException('Dare attempt not found');
+      }
+
+      if (attempt.state !== DareAttemptState.APPROVED) {
+        throw new BadRequestException(
+          'Can only award points for approved attempts',
+        );
+      }
+
+      const dare = attempt.dare;
+      const sessionId = attempt.sessionId;
+
+      // Get or create points record
+      let pointsRecord = await manager.findOne(Points, {
+        where: { sessionId },
+      });
+
+      const oldTotal = pointsRecord?.currentTotal || 0;
+
+      if (!pointsRecord) {
+        pointsRecord = manager.create(Points, {
+          sessionId,
+          currentTotal: dare.points,
+        });
+      } else {
+        pointsRecord.currentTotal += dare.points;
+      }
+
+      // Save points atomically
+      const savedPoints = await manager.save(Points, pointsRecord);
+
+      // Create audit log entry
+      const auditLog = manager.create(AuditLog, {
+        sessionId,
+        deviceId: attempt.deviceId,
+        entityType: 'Points',
+        entityId: savedPoints.id,
+        action: AuditAction.AWARD_POINTS,
+        oldValues: { currentTotal: oldTotal },
+        newValues: { currentTotal: savedPoints.currentTotal },
+        description: `Awarded ${dare.points} points for approved attempt of: ${dare.title}`,
       });
 
       await manager.save(AuditLog, auditLog);

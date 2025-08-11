@@ -25,7 +25,8 @@ repos:
         name: eslint (js/ts)
         entry: eslint --ext .js,.jsx,.ts,.tsx --max-warnings=0
         language: node
-        files: \.(js|jsx|ts|tsx)$
+        files: ^backend/api/.*\.(js|jsx|ts|tsx)$
+        args: [--config, backend/api/eslint.config.mjs]
 
   # 4) Dockerfile linting
   - repo: https://github.com/hadolint/hadolint

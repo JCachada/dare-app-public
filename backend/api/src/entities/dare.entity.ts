@@ -6,11 +6,13 @@ import {
   Column,
   ManyToOne,
   JoinColumn,
+  OneToMany,
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { Session } from './session.entity';
+import { DareAttempt } from './dare-attempt.entity';
 
 export enum DareState {
   PROPOSED = 'PROPOSED',
@@ -99,6 +101,14 @@ export class Dare {
   pointsAwarded: boolean;
 
   @ApiProperty({
+    description: 'Whether this dare can be completed multiple times',
+    example: false,
+    default: false,
+  })
+  @Column({ type: 'boolean', default: false })
+  isRepeatable: boolean;
+
+  @ApiProperty({
     description: 'Timestamp when the dare was created',
     example: '2023-12-25T10:30:00Z',
   })
@@ -115,4 +125,7 @@ export class Dare {
   @ManyToOne(() => Session)
   @JoinColumn({ name: 'sessionId' })
   session: Session;
+
+  @OneToMany(() => DareAttempt, (attempt) => attempt.dare)
+  attempts: DareAttempt[];
 }

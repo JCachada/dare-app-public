@@ -3,6 +3,7 @@
 package com.dareapp.data.dares
 
 import com.dareapp.data.dares.Dare
+import com.dareapp.data.dares.DareAttempt
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -19,6 +20,7 @@ data class CreateDareRequest(
     val points: Int,
     val comments: String?,
     val state: String?,
+    val isRepeatable: Boolean = false,
 )
 
 data class UpdateDareRequest(
@@ -27,6 +29,16 @@ data class UpdateDareRequest(
     val points: Int? = null,
     val comments: String? = null,
     val state: String? = null,
+)
+
+data class CreateDareAttemptRequest(
+    val dareId: String,
+    val submissionNotes: String? = null,
+)
+
+data class ReviewDareAttemptRequest(
+    val state: String, // "APPROVED" or "REJECTED"
+    val reviewNotes: String? = null,
 )
 
 interface DaresApi {
@@ -59,4 +71,28 @@ interface DaresApi {
         @Path("id") id: String,
         @Header("x-device-id") deviceId: String,
     )
+
+    @POST("dares/attempts")
+    suspend fun createDareAttempt(
+        @Body request: CreateDareAttemptRequest,
+        @Header("x-device-id") deviceId: String,
+    ): DareAttempt
+
+    @PATCH("dares/attempts/{id}/review")
+    suspend fun reviewDareAttempt(
+        @Path("id") id: String,
+        @Body request: ReviewDareAttemptRequest,
+        @Header("x-device-id") deviceId: String,
+    ): DareAttempt
+
+    @GET("dares/attempts/session/{sessionId}")
+    suspend fun getDareAttemptsBySession(
+        @Path("sessionId") sessionId: String,
+        @Query("state") state: String? = null,
+    ): List<DareAttempt>
+
+    @GET("dares/{dareId}/attempts")
+    suspend fun getDareAttemptsByDare(
+        @Path("dareId") dareId: String,
+    ): List<DareAttempt>
 }

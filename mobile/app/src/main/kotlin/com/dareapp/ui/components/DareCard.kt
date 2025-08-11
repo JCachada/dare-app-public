@@ -36,6 +36,8 @@ fun DareCard(
     onApprove: () -> Unit = {},
     onReject: () -> Unit = {},
     onComplete: () -> Unit = {},
+    onSubmitAttempt: () -> Unit = {},
+    onViewAttempts: () -> Unit = {},
     onDelete: () -> Unit = {},
     onAwardPoints: (Dare) -> Unit = {},
     isDarer: Boolean = false,
@@ -66,6 +68,16 @@ fun DareCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+
+                    if (dare.isRepeatable) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "⟳ Repeatable",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
                 }
 
                 StateChip(state = dare.state.name)
@@ -112,11 +124,31 @@ fun DareCard(
                             }
                         }
                         DareState.ACTIVE -> {
-                            Button(
-                                onClick = onComplete,
-                                modifier = Modifier.height(32.dp),
-                            ) {
-                                Text("Complete")
+                            if (dare.isRepeatable) {
+                                // For repeatable dares, show different buttons based on role
+                                if (isDarer) {
+                                    Button(
+                                        onClick = onViewAttempts,
+                                        modifier = Modifier.height(32.dp),
+                                    ) {
+                                        Text("View Attempts")
+                                    }
+                                } else {
+                                    Button(
+                                        onClick = onSubmitAttempt,
+                                        modifier = Modifier.height(32.dp),
+                                    ) {
+                                        Text("Submit Attempt")
+                                    }
+                                }
+                            } else {
+                                // For regular dares, show complete button
+                                Button(
+                                    onClick = onComplete,
+                                    modifier = Modifier.height(32.dp),
+                                ) {
+                                    Text("Complete")
+                                }
                             }
                         }
                         DareState.COMPLETED -> {

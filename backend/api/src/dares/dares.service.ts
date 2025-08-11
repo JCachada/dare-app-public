@@ -11,20 +11,28 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Dare, DareState } from '../entities/dare.entity';
+import { DareAttempt, DareAttemptState } from '../entities/dare-attempt.entity';
 import { Device, DeviceRole } from '../entities/device.entity';
 import { CreateDareDto } from './dto/create-dare.dto';
 import { UpdateDareDto } from './dto/update-dare.dto';
+import { CreateDareAttemptDto } from './dto/create-dare-attempt.dto';
+import { ReviewDareAttemptDto } from './dto/review-dare-attempt.dto';
 import { NotificationsService } from '../notifications/notifications.service';
+import { PointsService } from '../points/points.service';
 
 @Injectable()
 export class DaresService {
   constructor(
     @InjectRepository(Dare)
     private daresRepository: Repository<Dare>,
+    @InjectRepository(DareAttempt)
+    private dareAttemptsRepository: Repository<DareAttempt>,
     @InjectRepository(Device)
     private devicesRepository: Repository<Device>,
     @Inject(forwardRef(() => NotificationsService))
     private notificationsService: NotificationsService,
+    @Inject(forwardRef(() => PointsService))
+    private pointsService: PointsService,
   ) {}
 
   async create(createDareDto: CreateDareDto, deviceId: string): Promise<Dare> {
@@ -135,6 +143,13 @@ export class DaresService {
       );
     }
 
+    // Handle repeatable dares differently - they shouldn't be marked as completed directly
+    if (updateDareDto.state === DareState.COMPLETED && dare.isRepeatable) {
+      throw new BadRequestException(
+        'Repeatable dares cannot be marked as completed directly. Submit an attempt instead.',
+      );
+    }
+
     // Only allow certain roles to edit certain fields
     if (device.role === DeviceRole.DOER) {
       // Doers can only mark as completed or edit their proposed dares
@@ -232,5 +247,152 @@ export class DaresService {
         throw new ForbiddenException('Only Darer can approve/reject dares');
       }
     }
+  }
+
+  async createAttempt(
+    createAttemptDto: CreateDareAttemptDto,
+    deviceId: string,
+  ): Promise<DareAttempt> {
+    // Get device to check role
+    const device = await this.devicesRepository.findOne({
+      where: { id: deviceId },
+    });
+
+    if (!device) {
+      throw new NotFoundException('Device not found');
+    }
+
+    if (device.role !== DeviceRole.DOER) {
+      throw new ForbiddenException('Only Dare Doers can submit attempts');
+    }
+
+    // Get the dare and validate
+    const dare = await this.findOne(createAttemptDto.dareId);
+
+    if (!dare.isRepeatable) {
+      throw new BadRequestException('This dare is not repeatable');
+    }
+
+    if (dare.state !== DareState.ACTIVE) {
+      throw new BadRequestException(
+        'Can only submit attempts for active dares',
+      );
+    }
+
+    if (dare.sessionId !== device.sessionId) {
+      throw new ForbiddenException(
+        'Cannot submit attempt for dare from different session',
+      );
+    }
+
+    const attempt = this.dareAttemptsRepository.create({
+      dareId: dare.id,
+      sessionId: dare.sessionId,
+      deviceId,
+      submissionNotes: createAttemptDto.submissionNotes,
+      state: DareAttemptState.PENDING,
+    });
+
+    const savedAttempt = await this.dareAttemptsRepository.save(attempt);
+
+    // Create notification for darer
+    await this.notificationsService.createNotificationForCrossRoleAction(
+      dare.sessionId,
+      deviceId,
+      'dare.attempt.submitted',
+      `New attempt submitted for: ${dare.title}`,
+    );
+
+    return savedAttempt;
+  }
+
+  async reviewAttempt(
+    attemptId: string,
+    reviewDto: ReviewDareAttemptDto,
+    deviceId: string,
+  ): Promise<DareAttempt> {
+    // Get device to check role
+    const device = await this.devicesRepository.findOne({
+      where: { id: deviceId },
+    });
+
+    if (!device) {
+      throw new NotFoundException('Device not found');
+    }
+
+    if (device.role !== DeviceRole.DARER) {
+      throw new ForbiddenException('Only Darers can review attempts');
+    }
+
+    // Get the attempt
+    const attempt = await this.dareAttemptsRepository.findOne({
+      where: { id: attemptId },
+      relations: ['dare'],
+    });
+
+    if (!attempt) {
+      throw new NotFoundException('Dare attempt not found');
+    }
+
+    if (attempt.sessionId !== device.sessionId) {
+      throw new ForbiddenException(
+        'Cannot review attempt from different session',
+      );
+    }
+
+    if (attempt.state !== DareAttemptState.PENDING) {
+      throw new BadRequestException('Attempt has already been reviewed');
+    }
+
+    // Update attempt
+    attempt.state = reviewDto.state;
+    attempt.reviewNotes = reviewDto.reviewNotes || null;
+    const updatedAttempt = await this.dareAttemptsRepository.save(attempt);
+
+    // Award points if approved
+    if (reviewDto.state === DareAttemptState.APPROVED) {
+      await this.pointsService.awardPointsForAttempt(attempt.id);
+    }
+
+    // Create notification
+    const isApproved = reviewDto.state === DareAttemptState.APPROVED;
+    const eventType = isApproved
+      ? 'dare.attempt.approved'
+      : 'dare.attempt.rejected';
+    const message = `Attempt ${isApproved ? 'approved' : 'rejected'} for: ${
+      attempt.dare.title
+    }`;
+
+    await this.notificationsService.createNotificationForCrossRoleAction(
+      attempt.sessionId,
+      deviceId,
+      eventType,
+      message,
+    );
+
+    return updatedAttempt;
+  }
+
+  async findAttemptsBySession(
+    sessionId: string,
+    state?: DareAttemptState,
+  ): Promise<DareAttempt[]> {
+    const where: any = { sessionId };
+    if (state) {
+      where.state = state;
+    }
+
+    return await this.dareAttemptsRepository.find({
+      where,
+      relations: ['dare'],
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async findAttemptsByDare(dareId: string): Promise<DareAttempt[]> {
+    return await this.dareAttemptsRepository.find({
+      where: { dareId },
+      order: { createdAt: 'DESC' },
+    });
   }
 }

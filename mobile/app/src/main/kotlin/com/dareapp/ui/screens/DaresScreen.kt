@@ -51,6 +51,7 @@ import com.dareapp.ui.components.EmptyState
 import com.dareapp.ui.components.EmptyStateType
 import com.dareapp.ui.components.SortBar
 import com.dareapp.ui.components.SortOption
+import com.dareapp.ui.components.SubmitAttemptDialog
 import com.dareapp.utils.ListUtils
 import kotlinx.coroutines.launch
 
@@ -87,6 +88,8 @@ fun DaresScreenWithRepository(
 
     val isDarer = role == DeviceRole.DARER
     var showCreateDialog by remember { mutableStateOf(false) }
+    var showSubmitAttemptDialog by remember { mutableStateOf(false) }
+    var selectedDareForAttempt by remember { mutableStateOf<Dare?>(null) }
 
     LaunchedEffect(sessionId) {
         repository.loadDares(sessionId)
@@ -122,6 +125,13 @@ fun DaresScreenWithRepository(
                 )
             }
         },
+        onSubmitAttempt = { dare ->
+            selectedDareForAttempt = dare
+            showSubmitAttemptDialog = true
+        },
+        onViewAttempts = { dare ->
+            // TODO: Navigate to DareAttemptsScreen
+        },
         onDeleteDare = { dareId ->
             scope.launch {
                 repository.deleteDare(dareId, deviceId)
@@ -143,7 +153,7 @@ fun DaresScreenWithRepository(
 
         CreateDareDialog(
             onDismiss = { showCreateDialog = false },
-            onConfirm = { title, conditions, darePoints, comments, state ->
+            onConfirm = { title, conditions, darePoints, comments, state, isRepeatable ->
                 scope.launch {
                     repository.createDare(
                         sessionId = sessionId,
@@ -153,12 +163,36 @@ fun DaresScreenWithRepository(
                         comments = comments,
                         deviceId = deviceId,
                         state = state,
+                        isRepeatable = isRepeatable,
                     )
                 }
                 showCreateDialog = false
             },
             desiredState = desiredState,
         )
+    }
+
+    selectedDareForAttempt?.let { dare ->
+        if (showSubmitAttemptDialog) {
+            SubmitAttemptDialog(
+                dare = dare,
+                onDismiss = {
+                    showSubmitAttemptDialog = false
+                    selectedDareForAttempt = null
+                },
+                onConfirm = { submissionNotes ->
+                    scope.launch {
+                        repository.createDareAttempt(
+                            dareId = dare.id,
+                            submissionNotes = submissionNotes,
+                            deviceId = deviceId,
+                        )
+                    }
+                    showSubmitAttemptDialog = false
+                    selectedDareForAttempt = null
+                },
+            )
+        }
     }
 }
 
@@ -171,6 +205,8 @@ fun DaresScreenContent(
     onApproveDare: (String) -> Unit = {},
     onRejectDare: (String) -> Unit = {},
     onCompleteDare: (String) -> Unit = {},
+    onSubmitAttempt: (Dare) -> Unit = {},
+    onViewAttempts: (Dare) -> Unit = {},
     onDeleteDare: (String) -> Unit = {},
     onAwardPoints: (String, Int) -> Unit = { _, _ -> },
     isDarer: Boolean = false,
@@ -287,6 +323,8 @@ fun DaresScreenContent(
                                 onApprove = { onApproveDare(dare.id) },
                                 onReject = { onRejectDare(dare.id) },
                                 onComplete = { onCompleteDare(dare.id) },
+                                onSubmitAttempt = { onSubmitAttempt(dare) },
+                                onViewAttempts = { onViewAttempts(dare) },
                                 onDelete = { onDeleteDare(dare.id) },
                                 onAwardPoints = { selectedDare ->
                                     selectedDareForAward = selectedDare

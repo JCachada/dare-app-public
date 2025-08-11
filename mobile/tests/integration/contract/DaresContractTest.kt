@@ -38,6 +38,7 @@ class DaresContractTest {
                 points = 100,
                 comments = null,
                 state = null,
+                isRepeatable = false,
             )
 
         val requestBody = gson.toJson(createRequest)

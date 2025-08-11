@@ -7,6 +7,7 @@ import {
   Min,
   IsOptional,
   IsUUID,
+  IsBoolean,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -53,4 +54,14 @@ export class CreateDareDto {
   @IsString()
   @IsOptional()
   comments?: string;
+
+  @ApiProperty({
+    description: 'Whether this dare can be completed multiple times',
+    example: false,
+    required: false,
+    default: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  isRepeatable?: boolean = false;
 }

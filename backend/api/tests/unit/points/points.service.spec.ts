@@ -7,6 +7,7 @@ import { PointsService } from '../../../src/points/points.service';
 import { Points } from '../../../src/entities/points.entity';
 import { AuditLog } from '../../../src/entities/audit-log.entity';
 import { Dare, DareState } from '../../../src/entities/dare.entity';
+import { DareAttempt } from '../../../src/entities/dare-attempt.entity';
 import { Device, DeviceRole } from '../../../src/entities/device.entity';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 
@@ -15,6 +16,7 @@ describe('PointsService', () => {
   let pointsRepository: Repository<Points>;
   let auditLogRepository: Repository<AuditLog>;
   let dareRepository: Repository<Dare>;
+  let dareAttemptRepository: Repository<DareAttempt>;
   let deviceRepository: Repository<Device>;
   let dataSource: DataSource;
 
@@ -29,6 +31,10 @@ describe('PointsService', () => {
   };
 
   const mockDareRepository = {
+    findOne: jest.fn(),
+  };
+
+  const mockDareAttemptRepository = {
     findOne: jest.fn(),
   };
 
@@ -57,6 +63,10 @@ describe('PointsService', () => {
           useValue: mockDareRepository,
         },
         {
+          provide: getRepositoryToken(DareAttempt),
+          useValue: mockDareAttemptRepository,
+        },
+        {
           provide: getRepositoryToken(Device),
           useValue: mockDeviceRepository,
         },
@@ -75,6 +85,9 @@ describe('PointsService', () => {
       getRepositoryToken(AuditLog),
     );
     dareRepository = module.get<Repository<Dare>>(getRepositoryToken(Dare));
+    dareAttemptRepository = module.get<Repository<DareAttempt>>(
+      getRepositoryToken(DareAttempt),
+    );
     deviceRepository = module.get<Repository<Device>>(
       getRepositoryToken(Device),
     );

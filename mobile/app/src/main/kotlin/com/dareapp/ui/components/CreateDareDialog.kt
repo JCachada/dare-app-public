@@ -4,10 +4,13 @@ package com.dareapp.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,13 +27,14 @@ import com.dareapp.data.dares.DareState
 @Composable
 fun CreateDareDialog(
     onDismiss: () -> Unit,
-    onConfirm: (title: String, conditions: String, points: Int, comments: String?, state: DareState) -> Unit,
+    onConfirm: (title: String, conditions: String, points: Int, comments: String?, state: DareState, isRepeatable: Boolean) -> Unit,
     desiredState: DareState = DareState.PROPOSED,
 ) {
     var title by remember { mutableStateOf("") }
     var conditions by remember { mutableStateOf("") }
     var comments by remember { mutableStateOf("") }
     var pointsText by remember { mutableStateOf("10") }
+    var isRepeatable by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -73,6 +77,20 @@ fun CreateDareDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = isRepeatable,
+                        onCheckedChange = { isRepeatable = it },
+                    )
+                    Text(
+                        text = "Repeatable (can be completed multiple times)",
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
             }
         },
         confirmButton = {
@@ -81,7 +99,7 @@ fun CreateDareDialog(
                     val points = pointsText.toIntOrNull() ?: 10
                     val commentsText = if (comments.isBlank()) null else comments
                     if (title.isNotBlank() && conditions.isNotBlank()) {
-                        onConfirm(title, conditions, points, commentsText, desiredState)
+                        onConfirm(title, conditions, points, commentsText, desiredState, isRepeatable)
                     }
                 },
                 enabled = title.isNotBlank() && conditions.isNotBlank(),

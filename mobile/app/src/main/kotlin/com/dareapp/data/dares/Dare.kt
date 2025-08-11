@@ -15,6 +15,7 @@ data class Dare(
     val proposerDeviceId: String? = null,
     val comments: String? = null,
     val pointsAwarded: Boolean = false,
+    val isRepeatable: Boolean = false,
     val createdAt: String,
     val updatedAt: String,
 )

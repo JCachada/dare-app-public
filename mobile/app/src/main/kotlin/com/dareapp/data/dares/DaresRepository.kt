@@ -26,6 +26,9 @@ class DaresRepository(
     private val _dares = MutableStateFlow<List<Dare>>(emptyList())
     val dares: StateFlow<List<Dare>> = _dares.asStateFlow()
 
+    private val _dareAttempts = MutableStateFlow<List<DareAttempt>>(emptyList())
+    val dareAttempts: StateFlow<List<DareAttempt>> = _dareAttempts.asStateFlow()
+
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
@@ -61,6 +64,7 @@ class DaresRepository(
         comments: String?,
         deviceId: String,
         state: DareState? = null,
+        isRepeatable: Boolean = false,
     ): Result<Dare> =
         try {
             _isLoading.value = true
@@ -74,6 +78,7 @@ class DaresRepository(
                     points = points,
                     comments = comments,
                     state = state?.name,
+                    isRepeatable = isRepeatable,
                 )
 
             val newDare = createDareHttp(request, deviceId)
@@ -149,6 +154,101 @@ class DaresRepository(
             Result.success(Unit)
         } catch (e: Exception) {
             _error.value = "Failed to delete dare: ${e.message}"
+            Result.failure(e)
+        } finally {
+            _isLoading.value = false
+        }
+
+    suspend fun createDareAttempt(
+        dareId: String,
+        submissionNotes: String?,
+        deviceId: String,
+    ): Result<DareAttempt> =
+        try {
+            _isLoading.value = true
+            _error.value = null
+
+            val request =
+                CreateDareAttemptRequest(
+                    dareId = dareId,
+                    submissionNotes = submissionNotes,
+                )
+
+            val newAttempt = createDareAttemptHttp(request, deviceId)
+
+            // Update local list
+            val currentAttempts = _dareAttempts.value.toMutableList()
+            currentAttempts.add(0, newAttempt) // Add to beginning
+            _dareAttempts.value = currentAttempts
+
+            Result.success(newAttempt)
+        } catch (e: Exception) {
+            _error.value = "Failed to create dare attempt: ${e.message}"
+            Result.failure(e)
+        } finally {
+            _isLoading.value = false
+        }
+
+    suspend fun reviewDareAttempt(
+        attemptId: String,
+        state: DareAttemptState,
+        reviewNotes: String?,
+        deviceId: String,
+    ): Result<DareAttempt> =
+        try {
+            _isLoading.value = true
+            _error.value = null
+
+            val request =
+                ReviewDareAttemptRequest(
+                    state = state.name,
+                    reviewNotes = reviewNotes,
+                )
+
+            val updatedAttempt = reviewDareAttemptHttp(attemptId, request, deviceId)
+
+            // Update local list
+            val currentAttempts = _dareAttempts.value.toMutableList()
+            val index = currentAttempts.indexOfFirst { it.id == attemptId }
+            if (index != -1) {
+                currentAttempts[index] = updatedAttempt
+                _dareAttempts.value = currentAttempts
+            }
+
+            Result.success(updatedAttempt)
+        } catch (e: Exception) {
+            _error.value = "Failed to review dare attempt: ${e.message}"
+            Result.failure(e)
+        } finally {
+            _isLoading.value = false
+        }
+
+    suspend fun loadDareAttemptsBySession(
+        sessionId: String,
+        state: DareAttemptState? = null,
+    ) {
+        try {
+            _isLoading.value = true
+            _error.value = null
+
+            val attemptsList = getDareAttemptsBySessionHttp(sessionId, state)
+            _dareAttempts.value = attemptsList
+        } catch (e: Exception) {
+            _error.value = "Failed to load dare attempts: ${e.message}"
+        } finally {
+            _isLoading.value = false
+        }
+    }
+
+    suspend fun loadDareAttemptsByDare(dareId: String): Result<List<DareAttempt>> =
+        try {
+            _isLoading.value = true
+            _error.value = null
+
+            val attemptsList = getDareAttemptsByDareHttp(dareId)
+            Result.success(attemptsList)
+        } catch (e: Exception) {
+            _error.value = "Failed to load attempts for dare: ${e.message}"
             Result.failure(e)
         } finally {
             _isLoading.value = false
@@ -310,4 +410,160 @@ class DaresRepository(
             connection.disconnect()
         }
     }
+
+    private suspend fun createDareAttemptHttp(
+        request: CreateDareAttemptRequest,
+        deviceId: String,
+    ): DareAttempt =
+        withContext(Dispatchers.IO) {
+            val url = URL("$backendUrl/dares/attempts")
+            val connection = url.openConnection() as HttpURLConnection
+
+            try {
+                Log.d("DaresRepository", "Making HTTP POST request to: $url")
+
+                connection.requestMethod = "POST"
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.setRequestProperty("Accept", "application/json")
+                connection.setRequestProperty("x-device-id", deviceId)
+                connection.doOutput = true
+                connection.connectTimeout = 30000
+                connection.readTimeout = 30000
+
+                val requestBody = gson.toJson(request)
+                Log.d("DaresRepository", "Request body: $requestBody")
+
+                OutputStreamWriter(connection.outputStream).use { writer ->
+                    writer.write(requestBody)
+                    writer.flush()
+                }
+
+                val responseCode = connection.responseCode
+                Log.d("DaresRepository", "Response code: $responseCode")
+
+                if (responseCode == HttpURLConnection.HTTP_CREATED) {
+                    val responseText = connection.inputStream.bufferedReader().use { it.readText() }
+                    Log.d("DaresRepository", "Response: $responseText")
+                    gson.fromJson(responseText, DareAttempt::class.java)
+                } else {
+                    val errorText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
+                    throw Exception("HTTP $responseCode: $errorText")
+                }
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+    private suspend fun reviewDareAttemptHttp(
+        attemptId: String,
+        request: ReviewDareAttemptRequest,
+        deviceId: String,
+    ): DareAttempt =
+        withContext(Dispatchers.IO) {
+            val url = URL("$backendUrl/dares/attempts/$attemptId/review")
+            val connection = url.openConnection() as HttpURLConnection
+
+            try {
+                Log.d("DaresRepository", "Making HTTP PATCH request to: $url")
+
+                connection.requestMethod = "PATCH"
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.setRequestProperty("Accept", "application/json")
+                connection.setRequestProperty("x-device-id", deviceId)
+                connection.doOutput = true
+                connection.connectTimeout = 30000
+                connection.readTimeout = 30000
+
+                val requestBody = gson.toJson(request)
+                Log.d("DaresRepository", "Request body: $requestBody")
+
+                OutputStreamWriter(connection.outputStream).use { writer ->
+                    writer.write(requestBody)
+                    writer.flush()
+                }
+
+                val responseCode = connection.responseCode
+                Log.d("DaresRepository", "Response code: $responseCode")
+
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+                    val responseText = connection.inputStream.bufferedReader().use { it.readText() }
+                    Log.d("DaresRepository", "Response: $responseText")
+                    gson.fromJson(responseText, DareAttempt::class.java)
+                } else {
+                    val errorText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
+                    throw Exception("HTTP $responseCode: $errorText")
+                }
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+    private suspend fun getDareAttemptsBySessionHttp(
+        sessionId: String,
+        state: DareAttemptState?,
+    ): List<DareAttempt> =
+        withContext(Dispatchers.IO) {
+            val urlString =
+                if (state != null) {
+                    "$backendUrl/dares/attempts/session/$sessionId?state=${state.name}"
+                } else {
+                    "$backendUrl/dares/attempts/session/$sessionId"
+                }
+            val url = URL(urlString)
+            val connection = url.openConnection() as HttpURLConnection
+
+            try {
+                Log.d("DaresRepository", "Making HTTP GET request to: $url")
+
+                connection.requestMethod = "GET"
+                connection.setRequestProperty("Accept", "application/json")
+                connection.connectTimeout = 30000
+                connection.readTimeout = 30000
+
+                val responseCode = connection.responseCode
+                Log.d("DaresRepository", "Response code: $responseCode")
+
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+                    val responseText = connection.inputStream.bufferedReader().use { it.readText() }
+                    Log.d("DaresRepository", "Response: $responseText")
+                    val attemptsArray = gson.fromJson(responseText, Array<DareAttempt>::class.java)
+                    attemptsArray.toList()
+                } else {
+                    val errorText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
+                    throw Exception("HTTP $responseCode: $errorText")
+                }
+            } finally {
+                connection.disconnect()
+            }
+        }
+
+    private suspend fun getDareAttemptsByDareHttp(dareId: String): List<DareAttempt> =
+        withContext(Dispatchers.IO) {
+            val url = URL("$backendUrl/dares/$dareId/attempts")
+            val connection = url.openConnection() as HttpURLConnection
+
+            try {
+                Log.d("DaresRepository", "Making HTTP GET request to: $url")
+
+                connection.requestMethod = "GET"
+                connection.setRequestProperty("Accept", "application/json")
+                connection.connectTimeout = 30000
+                connection.readTimeout = 30000
+
+                val responseCode = connection.responseCode
+                Log.d("DaresRepository", "Response code: $responseCode")
+
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+                    val responseText = connection.inputStream.bufferedReader().use { it.readText() }
+                    Log.d("DaresRepository", "Response: $responseText")
+                    val attemptsArray = gson.fromJson(responseText, Array<DareAttempt>::class.java)
+                    attemptsArray.toList()
+                } else {
+                    val errorText = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
+                    throw Exception("HTTP $responseCode: $errorText")
+                }
+            } finally {
+                connection.disconnect()
+            }
+        }
 }

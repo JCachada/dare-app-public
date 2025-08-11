@@ -24,7 +24,10 @@ import {
 import { DaresService } from './dares.service';
 import { CreateDareDto } from './dto/create-dare.dto';
 import { UpdateDareDto } from './dto/update-dare.dto';
+import { CreateDareAttemptDto } from './dto/create-dare-attempt.dto';
+import { ReviewDareAttemptDto } from './dto/review-dare-attempt.dto';
 import { DareState, Dare } from '../entities/dare.entity';
+import { DareAttempt, DareAttemptState } from '../entities/dare-attempt.entity';
 import {
   EntityLimitsGuard,
   EntityLimits,
@@ -170,5 +173,115 @@ export class DaresController {
   @ApiResponse({ status: 403, description: 'Unauthorized to delete this dare' })
   remove(@Param('id') id: string, @Headers('x-device-id') deviceId: string) {
     return this.daresService.remove(id, deviceId);
+  }
+
+  @Post('attempts')
+  @ApiOperation({
+    summary: 'Submit a dare attempt',
+    description: 'Submits an attempt for a repeatable dare for darer review',
+  })
+  @ApiHeader({
+    name: 'x-device-id',
+    description: 'Device ID of the requesting device',
+    required: true,
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Dare attempt created successfully',
+    type: DareAttempt,
+  })
+  @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({
+    status: 403,
+    description: 'Only Dare Doers can submit attempts',
+  })
+  @ApiResponse({ status: 404, description: 'Dare not found' })
+  createAttempt(
+    @Body() createAttemptDto: CreateDareAttemptDto,
+    @Headers('x-device-id') deviceId: string,
+  ) {
+    return this.daresService.createAttempt(createAttemptDto, deviceId);
+  }
+
+  @Patch('attempts/:id/review')
+  @ApiOperation({
+    summary: 'Review a dare attempt',
+    description: 'Approve or reject a dare attempt (Darer only)',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Dare attempt ID',
+    type: 'string',
+    format: 'uuid',
+  })
+  @ApiHeader({
+    name: 'x-device-id',
+    description: 'Device ID of the requesting device',
+    required: true,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Dare attempt reviewed successfully',
+    type: DareAttempt,
+  })
+  @ApiResponse({ status: 400, description: 'Invalid input data' })
+  @ApiResponse({ status: 403, description: 'Only Darers can review attempts' })
+  @ApiResponse({ status: 404, description: 'Dare attempt not found' })
+  reviewAttempt(
+    @Param('id') id: string,
+    @Body() reviewDto: ReviewDareAttemptDto,
+    @Headers('x-device-id') deviceId: string,
+  ) {
+    return this.daresService.reviewAttempt(id, reviewDto, deviceId);
+  }
+
+  @Get('attempts/session/:sessionId')
+  @ApiOperation({
+    summary: 'Get dare attempts for a session',
+    description:
+      'Retrieves all dare attempts for a specific session, optionally filtered by state',
+  })
+  @ApiParam({
+    name: 'sessionId',
+    description: 'Session ID to retrieve attempts for',
+    type: 'string',
+    format: 'uuid',
+  })
+  @ApiQuery({
+    name: 'state',
+    description: 'Filter attempts by state',
+    enum: DareAttemptState,
+    required: false,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Dare attempts retrieved successfully',
+    type: [DareAttempt],
+  })
+  findAttemptsBySession(
+    @Param('sessionId') sessionId: string,
+    @Query('state') state?: DareAttemptState,
+  ) {
+    return this.daresService.findAttemptsBySession(sessionId, state);
+  }
+
+  @Get(':dareId/attempts')
+  @ApiOperation({
+    summary: 'Get attempts for a specific dare',
+    description: 'Retrieves all attempts for a given dare',
+  })
+  @ApiParam({
+    name: 'dareId',
+    description: 'Dare ID',
+    type: 'string',
+    format: 'uuid',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Dare attempts retrieved successfully',
+    type: [DareAttempt],
+  })
+  findAttemptsByDare(@Param('dareId') dareId: string) {
+    return this.daresService.findAttemptsByDare(dareId);
   }
 }

@@ -6,14 +6,31 @@ export class FixPrizeStateEnum1735002000000 implements MigrationInterface {
   name = 'FixPrizeStateEnum1735002000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    // Update existing enum values to match the code
-    await queryRunner.query(`
-      ALTER TYPE "public"."prizes_state_enum" RENAME VALUE 'ACTIVE' TO 'AVAILABLE'
+    // Check if enum exists and has the expected values before renaming
+    const enumValues = await queryRunner.query(`
+      SELECT unnest(enum_range(NULL::"public"."prizes_state_enum")) as enum_value
     `);
 
-    await queryRunner.query(`
-      ALTER TYPE "public"."prizes_state_enum" RENAME VALUE 'AWARDED' TO 'REDEEMED'
-    `);
+    const currentValues = enumValues.map((row) => row.enum_value);
+
+    // Only rename if the old values exist and new values don't
+    if (
+      currentValues.includes('ACTIVE') &&
+      !currentValues.includes('AVAILABLE')
+    ) {
+      await queryRunner.query(`
+        ALTER TYPE "public"."prizes_state_enum" RENAME VALUE 'ACTIVE' TO 'AVAILABLE'
+      `);
+    }
+
+    if (
+      currentValues.includes('AWARDED') &&
+      !currentValues.includes('REDEEMED')
+    ) {
+      await queryRunner.query(`
+        ALTER TYPE "public"."prizes_state_enum" RENAME VALUE 'AWARDED' TO 'REDEEMED'
+      `);
+    }
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
