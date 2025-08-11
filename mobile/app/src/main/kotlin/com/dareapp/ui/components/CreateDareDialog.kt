@@ -27,7 +27,7 @@ import com.dareapp.data.dares.DareState
 @Composable
 fun CreateDareDialog(
     onDismiss: () -> Unit,
-    onConfirm: (title: String, conditions: String, points: Int, comments: String?, state: DareState, isRepeatable: Boolean) -> Unit,
+    onConfirm: (title: String, conditions: String, points: Int, comments: String?, isRepeatable: Boolean) -> Unit,
     desiredState: DareState = DareState.PROPOSED,
 ) {
     var title by remember { mutableStateOf("") }
@@ -99,7 +99,7 @@ fun CreateDareDialog(
                     val points = pointsText.toIntOrNull() ?: 10
                     val commentsText = if (comments.isBlank()) null else comments
                     if (title.isNotBlank() && conditions.isNotBlank()) {
-                        onConfirm(title, conditions, points, commentsText, desiredState, isRepeatable)
+                        onConfirm(title, conditions, points, commentsText, isRepeatable)
                     }
                 },
                 enabled = title.isNotBlank() && conditions.isNotBlank(),

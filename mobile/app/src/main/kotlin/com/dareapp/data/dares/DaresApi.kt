@@ -19,7 +19,6 @@ data class CreateDareRequest(
     val conditions: String,
     val points: Int,
     val comments: String?,
-    val state: String?,
     val isRepeatable: Boolean = false,
 )
 

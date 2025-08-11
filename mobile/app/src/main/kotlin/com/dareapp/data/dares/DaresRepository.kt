@@ -63,7 +63,6 @@ class DaresRepository(
         points: Int,
         comments: String?,
         deviceId: String,
-        state: DareState? = null,
         isRepeatable: Boolean = false,
     ): Result<Dare> =
         try {
@@ -77,7 +76,6 @@ class DaresRepository(
                     conditions = conditions,
                     points = points,
                     comments = comments,
-                    state = state?.name,
                     isRepeatable = isRepeatable,
                 )
 

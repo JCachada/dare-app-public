@@ -37,7 +37,6 @@ class DaresContractTest {
                 conditions = "Complete the test dare",
                 points = 100,
                 comments = null,
-                state = null,
                 isRepeatable = false,
             )
 

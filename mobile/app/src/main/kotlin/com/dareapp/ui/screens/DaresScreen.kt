@@ -153,7 +153,7 @@ fun DaresScreenWithRepository(
 
         CreateDareDialog(
             onDismiss = { showCreateDialog = false },
-            onConfirm = { title, conditions, darePoints, comments, state, isRepeatable ->
+            onConfirm = { title, conditions, darePoints, comments, isRepeatable ->
                 scope.launch {
                     repository.createDare(
                         sessionId = sessionId,
@@ -162,7 +162,6 @@ fun DaresScreenWithRepository(
                         points = darePoints,
                         comments = comments,
                         deviceId = deviceId,
-                        state = state,
                         isRepeatable = isRepeatable,
                     )
                 }
