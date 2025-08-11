@@ -34,6 +34,8 @@ Writing code
     YOU MUST NEVER refer to temporal context in comments (like "recently refactored" "moved") or code. Comments should be evergreen and describe the code as it is. If you name something "new" or "enhanced" or "improved", you've probably made a mistake and MUST STOP and ask me what to do.
     All code files MUST start with a brief 2-line comment explaining what the file does. Each line MUST start with "ABOUTME: " to make them easily greppable.
     YOU MUST NOT change whitespace that does not affect execution or output. Otherwise, use a formatting tool.
+    YOU MUST NOT skip things to make a step work, or to add TODOs to the code to make a problem go away. You MUST solve problems with the current step before moving forward.
+    YOU MUST NOT commit fixes because you think something "might" be the problem. If you have an hypothesis about the root cause, you MUST test it out first and only then try to fix it by changing the code.
 
 Version Control
 
