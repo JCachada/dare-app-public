@@ -4,8 +4,10 @@ package com.dareapp
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -552,6 +554,50 @@ class FullAppRegressionTest {
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Available").performClick()
         composeTestRule.waitForIdle()
+    }
+
+    @Test
+    fun regression_roleBasedUIPermissions_doerCannotSeeApproveRejectButtons() {
+        // Critical path: DOERs should NOT see approve/reject buttons on PROPOSED dares
+        navigateToDoerMainApp()
+
+        // Navigate to Proposed tab where mock test dare will be shown
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.waitForIdle()
+
+        // Verify the test dare is loaded
+        composeTestRule.onNodeWithText("Test Proposed Dare").assertIsDisplayed()
+
+        // Verify that approve/reject buttons are NOT present for DOER
+        // These buttons should only be visible to DARER role
+        composeTestRule.onNodeWithContentDescription("Approve").assertIsNotDisplayed()
+        composeTestRule.onNodeWithContentDescription("Reject").assertIsNotDisplayed()
+
+        // But the basic UI should still work
+        composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
+    }
+
+    @Test
+    fun regression_roleBasedUIPermissions_darerCanSeeApproveRejectButtons() {
+        // Critical path: DARERs should see approve/reject buttons on PROPOSED dares
+        navigateToDarerMainApp()
+
+        // Navigate to Proposed tab where mock test dare will be shown
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.waitForIdle()
+
+        // Verify the test dare is loaded
+        composeTestRule.onNodeWithText("Test Proposed Dare").assertIsDisplayed()
+
+        // Verify that approve/reject buttons ARE present for DARER
+        // These buttons should be visible to DARER role only
+        composeTestRule.onNodeWithContentDescription("Approve").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Reject").assertIsDisplayed()
+
+        // Verify the basic UI works
+        composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
     }
 
     private fun verifySettingsScreenFunctionality() {

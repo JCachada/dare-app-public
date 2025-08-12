@@ -47,12 +47,73 @@ class DaresRepository(
             _isLoading.value = true
             _error.value = null
 
-            val daresList = getDaresBySessionHttp(sessionId, state)
+            val daresList =
+                if (AppConfig.isTestMode) {
+                    // Return mock test dares for UI testing
+                    createTestDares(sessionId, state)
+                } else {
+                    getDaresBySessionHttp(sessionId, state)
+                }
             _dares.value = daresList
         } catch (e: Exception) {
             _error.value = "Failed to load dares: ${e.message}"
         } finally {
             _isLoading.value = false
+        }
+    }
+
+    private fun createTestDares(
+        sessionId: String,
+        state: DareState?,
+    ): List<Dare> {
+        val testDares =
+            listOf(
+                // Test PROPOSED dare for role-based UI testing
+                Dare(
+                    id = "test-proposed-dare-1",
+                    sessionId = sessionId,
+                    title = "Test Proposed Dare",
+                    conditions = "Complete this test dare to verify UI behavior",
+                    points = 50,
+                    comments = "Test dare for UI testing",
+                    state = DareState.PROPOSED,
+                    isRepeatable = false,
+                    createdAt = "2024-01-01T10:00:00Z",
+                    updatedAt = "2024-01-01T10:00:00Z",
+                ),
+                // Test ACTIVE dare
+                Dare(
+                    id = "test-active-dare-1",
+                    sessionId = sessionId,
+                    title = "Test Active Dare",
+                    conditions = "Complete this active dare",
+                    points = 100,
+                    comments = null,
+                    state = DareState.ACTIVE,
+                    isRepeatable = false,
+                    createdAt = "2024-01-01T09:00:00Z",
+                    updatedAt = "2024-01-01T09:00:00Z",
+                ),
+                // Test REPEATABLE ACTIVE dare
+                Dare(
+                    id = "test-repeatable-dare-1",
+                    sessionId = sessionId,
+                    title = "Test Repeatable Dare",
+                    conditions = "Complete this repeatable dare multiple times",
+                    points = 25,
+                    comments = "This can be done multiple times",
+                    state = DareState.ACTIVE,
+                    isRepeatable = true,
+                    createdAt = "2024-01-01T08:00:00Z",
+                    updatedAt = "2024-01-01T08:00:00Z",
+                ),
+            )
+
+        // Filter by state if specified
+        return if (state != null) {
+            testDares.filter { it.state == state }
+        } else {
+            testDares
         }
     }
 

@@ -102,25 +102,28 @@ fun DareCard(
                 ) {
                     when (dare.state) {
                         DareState.PROPOSED -> {
-                            IconButton(
-                                onClick = onApprove,
-                                modifier = Modifier.size(32.dp),
-                            ) {
-                                Icon(
-                                    Icons.Default.Check,
-                                    contentDescription = "Approve",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            IconButton(
-                                onClick = onReject,
-                                modifier = Modifier.size(32.dp),
-                            ) {
-                                Icon(
-                                    Icons.Default.Close,
-                                    contentDescription = "Reject",
-                                    tint = MaterialTheme.colorScheme.error,
-                                )
+                            // Only DARER can approve/reject proposed dares
+                            if (isDarer) {
+                                IconButton(
+                                    onClick = onApprove,
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Check,
+                                        contentDescription = "Approve",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                IconButton(
+                                    onClick = onReject,
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Close,
+                                        contentDescription = "Reject",
+                                        tint = MaterialTheme.colorScheme.error,
+                                    )
+                                }
                             }
                         }
                         DareState.ACTIVE -> {

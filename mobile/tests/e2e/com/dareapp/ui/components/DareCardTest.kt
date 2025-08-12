@@ -88,6 +88,7 @@ class DareCardTest {
                 dare = mockDare,
                 onApprove = { approveClicked = true },
                 onReject = { rejectClicked = true },
+                isDarer = true, // DARER role should see approve/reject buttons
             )
         }
 
@@ -100,6 +101,20 @@ class DareCardTest {
         composeTestRule.onNodeWithContentDescription("Reject").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Reject").performClick()
         assert(rejectClicked)
+    }
+
+    @Test
+    fun dareCard_proposedState_hidesApproveAndRejectButtonsForDoer() {
+        composeTestRule.setContent {
+            DareCard(
+                dare = mockDare,
+                isDarer = false, // DOER role should NOT see approve/reject buttons
+            )
+        }
+
+        // Check approve and reject buttons are NOT displayed for DOER
+        composeTestRule.onNodeWithContentDescription("Approve").assertIsNotDisplayed()
+        composeTestRule.onNodeWithContentDescription("Reject").assertIsNotDisplayed()
     }
 
     @Test
