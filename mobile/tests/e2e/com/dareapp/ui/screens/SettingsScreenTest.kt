@@ -4,9 +4,11 @@ package com.dareapp.ui.screens
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dareapp.data.notifications.NotificationPreference
 import org.junit.Rule
@@ -112,17 +114,17 @@ class SettingsScreenTest {
                 deviceRole = "DARER",
                 friendlyName = "Test Device",
                 notificationPreferences = emptyList(),
-                onCopySessionId = {},
-                onToggleNotification = { _, _ -> },
-                onResetPairing = {},
             )
         }
 
-        // Wait for UI to be composed and rendered
+        // Wait for composition
         composeTestRule.waitForIdle()
 
-        // First check if App Actions exists anywhere
-        composeTestRule.onNodeWithText("App Actions").assertExists()
-        composeTestRule.onNodeWithText("Reset Pairing").assertExists()
+        // Scroll to the bottom of the LazyColumn to make App Actions visible
+        // LazyColumn items: Spacer(0), SessionInfo(1), Notifications(2), AppActions(3), Spacer(4)
+        composeTestRule.onNode(hasScrollAction()).performScrollToIndex(3)
+
+        composeTestRule.onNodeWithText("App Actions").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Reset Pairing").assertIsDisplayed()
     }
 }
