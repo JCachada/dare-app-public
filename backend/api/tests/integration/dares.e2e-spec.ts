@@ -155,14 +155,14 @@ describe('DaresController (e2e)', () => {
         });
     });
 
-    it('should allow DOER to complete active dare', () => {
+    it('should allow DOER to submit active dare for review', () => {
       return request(app.getHttpServer())
         .patch(`/dares/${proposedDareId}`)
         .set('x-device-id', '123e4567-e89b-12d3-a456-426614174002')
-        .send({ state: DareState.COMPLETED })
+        .send({ state: DareState.IN_REVIEW })
         .expect(200)
         .expect((res) => {
-          expect(res.body.state).toBe(DareState.COMPLETED);
+          expect(res.body.state).toBe(DareState.IN_REVIEW);
         });
     });
   });

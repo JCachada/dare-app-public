@@ -115,6 +115,8 @@ class SettingsScreenTest {
             )
         }
 
+        // Wait for UI to be composed and rendered
+        composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("App Actions").assertIsDisplayed()
         composeTestRule.onNodeWithText("Reset Pairing").assertIsDisplayed()
     }
