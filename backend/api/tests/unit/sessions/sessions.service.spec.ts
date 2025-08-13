@@ -164,5 +164,59 @@ describe('SessionsService', () => {
         ConflictException,
       );
     });
+
+    it('should allow rejoining with same role and friendly name', async () => {
+      const createDeviceDto = {
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
+        role: DeviceRole.DARER,
+        friendlyName: 'Test Darer', // Same name as existing device
+      };
+
+      const mockSession = { id: '123e4567-e89b-12d3-a456-426614174000' };
+      const existingDevice = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
+        role: DeviceRole.DARER,
+        friendlyName: 'Test Darer', // Same name - should allow rejoin
+      };
+
+      mockSessionRepository.findOne.mockResolvedValue(mockSession);
+      mockDeviceRepository.findOne.mockResolvedValue(existingDevice);
+
+      const result = await service.createDevice(createDeviceDto);
+
+      // Should return the existing device (rejoin)
+      expect(result).toEqual({
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
+        deviceId: '123e4567-e89b-12d3-a456-426614174001',
+        role: DeviceRole.DARER,
+      });
+      // Should not create a new device
+      expect(mockDeviceRepository.create).not.toHaveBeenCalled();
+      expect(mockDeviceRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('should throw ConflictException if role is taken by different friendly name', async () => {
+      const createDeviceDto = {
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
+        role: DeviceRole.DARER,
+        friendlyName: 'Different Darer', // Different name
+      };
+
+      const mockSession = { id: '123e4567-e89b-12d3-a456-426614174000' };
+      const existingDevice = {
+        id: '123e4567-e89b-12d3-a456-426614174001',
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
+        role: DeviceRole.DARER,
+        friendlyName: 'Original Darer', // Different name - should conflict
+      };
+
+      mockSessionRepository.findOne.mockResolvedValue(mockSession);
+      mockDeviceRepository.findOne.mockResolvedValue(existingDevice);
+
+      await expect(service.createDevice(createDeviceDto)).rejects.toThrow(
+        ConflictException,
+      );
+    });
   });
 });

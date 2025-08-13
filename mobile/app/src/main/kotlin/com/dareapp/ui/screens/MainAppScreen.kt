@@ -163,7 +163,6 @@ private fun SettingsScreenWithRepository(
         deviceRole = deviceRole,
         friendlyName = friendlyName,
         notificationPreferences = preferences,
-        onBackClick = { /* handled by navigation */ },
         onCopySessionId = {
             clipboardManager.setText(AnnotatedString(sessionId))
         },

@@ -201,4 +201,68 @@ class DareCardTest {
         composeTestRule.setContent { DareCard(dare = rejectedDare) }
         composeTestRule.onNodeWithText("REJECTED").assertIsDisplayed()
     }
+
+    @Test
+    fun dareCard_inReviewState_displaysCorrectly() {
+        val inReviewDare = mockDare.copy(state = DareState.IN_REVIEW)
+
+        composeTestRule.setContent { DareCard(dare = inReviewDare) }
+        composeTestRule.onNodeWithText("IN REVIEW").assertIsDisplayed()
+    }
+
+    @Test
+    fun dareCard_inReviewState_showsAwaitingReviewForDoer() {
+        val inReviewDare = mockDare.copy(state = DareState.IN_REVIEW)
+
+        composeTestRule.setContent {
+            DareCard(
+                dare = inReviewDare,
+                isDarer = false, // DOER role should see "Awaiting review"
+            )
+        }
+
+        composeTestRule.onNodeWithText("Awaiting review").assertIsDisplayed()
+    }
+
+    @Test
+    fun dareCard_inReviewState_showsApproveAndRejectButtonsForDarer() {
+        val inReviewDare = mockDare.copy(state = DareState.IN_REVIEW)
+        var approveClicked = false
+        var rejectClicked = false
+
+        composeTestRule.setContent {
+            DareCard(
+                dare = inReviewDare,
+                onApprove = { approveClicked = true },
+                onReject = { rejectClicked = true },
+                isDarer = true, // DARER role should see approve/reject buttons
+            )
+        }
+
+        // Check approve button exists and works
+        composeTestRule.onNodeWithContentDescription("Approve").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Approve").performClick()
+        assert(approveClicked)
+
+        // Check reject button exists and works
+        composeTestRule.onNodeWithContentDescription("Reject").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Reject").performClick()
+        assert(rejectClicked)
+    }
+
+    @Test
+    fun dareCard_inReviewState_showsGreyChip() {
+        // Test IN_REVIEW state shows grey chip with "IN REVIEW" text
+        val inReviewDare = mockDare.copy(state = DareState.IN_REVIEW)
+        composeTestRule.setContent { DareCard(dare = inReviewDare) }
+        composeTestRule.onNodeWithText("IN REVIEW").assertIsDisplayed()
+    }
+
+    @Test
+    fun dareCard_completedState_showsGreenChip() {
+        // Test COMPLETED state shows green chip with "COMPLETED" text
+        val completedDare = mockDare.copy(state = DareState.COMPLETED)
+        composeTestRule.setContent { DareCard(dare = completedDare) }
+        composeTestRule.onNodeWithText("COMPLETED").assertIsDisplayed()
+    }
 }

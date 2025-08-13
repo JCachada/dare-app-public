@@ -134,6 +134,13 @@ export class DaresService {
       throw new NotFoundException('Device not found');
     }
 
+    // Handle repeatable dares differently - they shouldn't be marked as completed directly
+    if (updateDareDto.state === DareState.COMPLETED && dare.isRepeatable) {
+      throw new BadRequestException(
+        'Repeatable dares cannot be marked as completed directly. Submit an attempt instead.',
+      );
+    }
+
     // Validate state transitions
     if (updateDareDto.state) {
       this.validateStateTransition(
@@ -143,17 +150,10 @@ export class DaresService {
       );
     }
 
-    // Handle repeatable dares differently - they shouldn't be marked as completed directly
-    if (updateDareDto.state === DareState.COMPLETED && dare.isRepeatable) {
-      throw new BadRequestException(
-        'Repeatable dares cannot be marked as completed directly. Submit an attempt instead.',
-      );
-    }
-
     // Only allow certain roles to edit certain fields
     if (device.role === DeviceRole.DOER) {
-      // Doers can only mark as completed or edit their proposed dares
-      if (updateDareDto.state && updateDareDto.state !== DareState.COMPLETED) {
+      // Doers can only mark as in review (submit for approval) or edit their proposed dares
+      if (updateDareDto.state && updateDareDto.state !== DareState.IN_REVIEW) {
         if (
           dare.state !== DareState.PROPOSED ||
           dare.proposerDeviceId !== deviceId
@@ -180,6 +180,10 @@ export class DaresService {
         case DareState.REJECTED:
           message = `Dare rejected: ${updatedDare.title}`;
           eventType = 'dare.rejected';
+          break;
+        case DareState.IN_REVIEW:
+          message = `Dare submitted for review: ${updatedDare.title}`;
+          eventType = 'dare.submitted';
           break;
         case DareState.COMPLETED:
           message = `Dare completed: ${updatedDare.title}`;
@@ -230,7 +234,8 @@ export class DaresService {
   ) {
     const validTransitions: Record<DareState, DareState[]> = {
       [DareState.PROPOSED]: [DareState.ACTIVE, DareState.REJECTED],
-      [DareState.ACTIVE]: [DareState.COMPLETED, DareState.REJECTED],
+      [DareState.ACTIVE]: [DareState.IN_REVIEW, DareState.REJECTED],
+      [DareState.IN_REVIEW]: [DareState.COMPLETED, DareState.REJECTED],
       [DareState.COMPLETED]: [],
       [DareState.REJECTED]: [],
     };
@@ -245,6 +250,9 @@ export class DaresService {
     if (deviceRole === DeviceRole.DOER) {
       if (newState === DareState.ACTIVE || newState === DareState.REJECTED) {
         throw new ForbiddenException('Only Darer can approve/reject dares');
+      }
+      if (newState === DareState.COMPLETED) {
+        throw new ForbiddenException('Only Darer can mark dares as completed');
       }
     }
   }

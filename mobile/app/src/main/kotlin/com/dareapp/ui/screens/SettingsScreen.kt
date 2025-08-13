@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Info
@@ -43,7 +42,6 @@ fun SettingsScreen(
     deviceRole: String? = null,
     friendlyName: String? = null,
     notificationPreferences: List<NotificationPreference> = emptyList(),
-    onBackClick: () -> Unit = {},
     onCopySessionId: () -> Unit = {},
     onToggleNotification: (String, Boolean) -> Unit = { _, _ -> },
     onResetPairing: () -> Unit = {},
@@ -53,14 +51,6 @@ fun SettingsScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Settings") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                        )
-                    }
-                },
             )
         },
     ) { paddingValues ->

@@ -29,6 +29,8 @@ import { CreatePointsTable1735010000000 } from './database/migrations/1735010000
 import { RenameNotificationColumns1735016000000 } from './database/migrations/1735016000000-RenameNotificationColumns';
 import { CreateAuditLogTable1735020000000 } from './database/migrations/1735020000000-CreateAuditLogTable';
 import { AddRepeatableDareSupport1754870464000 } from './database/migrations/1754870464000-AddRepeatableDareSupport';
+import { AddInReviewDareState1754870465000 } from './database/migrations/1754870465000-AddInReviewDareState';
+import { RemoveUnusedSessionFriendlyNames1754870466000 } from './database/migrations/1754870466000-RemoveUnusedSessionFriendlyNames';
 
 const migrations = [
   CreateSessionAndDevice1734994800000,
@@ -41,6 +43,8 @@ const migrations = [
   RenameNotificationColumns1735016000000,
   CreateAuditLogTable1735020000000,
   AddRepeatableDareSupport1754870464000,
+  AddInReviewDareState1754870465000,
+  RemoveUnusedSessionFriendlyNames1754870466000,
 ];
 
 console.log('TypeORM migrations configuration:');

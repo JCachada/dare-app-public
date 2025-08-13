@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dareapp.data.dares.Dare
@@ -154,6 +155,38 @@ fun DareCard(
                                 }
                             }
                         }
+                        DareState.IN_REVIEW -> {
+                            if (isDarer) {
+                                // DARER can approve (complete) or reject submitted dares
+                                IconButton(
+                                    onClick = onApprove,
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Check,
+                                        contentDescription = "Approve",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                                IconButton(
+                                    onClick = onReject,
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Close,
+                                        contentDescription = "Reject",
+                                        tint = MaterialTheme.colorScheme.error,
+                                    )
+                                }
+                            } else {
+                                // DOER has submitted for review, no actions available
+                                Text(
+                                    text = "Awaiting review",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                         DareState.COMPLETED -> {
                             if (isDarer) {
                                 Button(
@@ -209,13 +242,14 @@ fun DareCard(
 
 @Composable
 private fun StateChip(state: String) {
-    val color =
+    val (displayText, color) =
         when (state) {
-            "PROPOSED" -> MaterialTheme.colorScheme.tertiary
-            "ACTIVE" -> MaterialTheme.colorScheme.primary
-            "COMPLETED" -> MaterialTheme.colorScheme.secondary
-            "REJECTED" -> MaterialTheme.colorScheme.error
-            else -> MaterialTheme.colorScheme.outline
+            "PROPOSED" -> "PROPOSED" to MaterialTheme.colorScheme.tertiary
+            "ACTIVE" -> "ACTIVE" to MaterialTheme.colorScheme.primary
+            "IN_REVIEW" -> "IN REVIEW" to Color.Gray
+            "COMPLETED" -> "COMPLETED" to Color(0xFF4CAF50) // Green
+            "REJECTED" -> "REJECTED" to MaterialTheme.colorScheme.error
+            else -> state to MaterialTheme.colorScheme.outline
         }
 
     Surface(
@@ -224,7 +258,7 @@ private fun StateChip(state: String) {
         modifier = Modifier.padding(4.dp),
     ) {
         Text(
-            text = state,
+            text = displayText,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelSmall,
             color = color,

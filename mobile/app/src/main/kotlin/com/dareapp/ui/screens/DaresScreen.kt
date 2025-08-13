@@ -102,27 +102,57 @@ fun DaresScreenWithRepository(
         onCreateDare = {
             showCreateDialog = true
         },
-        onApproveDare = { dareId ->
+        onApproveDare = { dare ->
             scope.launch {
-                repository.updateDare(
-                    dareId = dareId,
-                    state = DareState.ACTIVE,
-                    deviceId = deviceId,
-                )
+                try {
+                    val targetState =
+                        when (dare.state) {
+                            DareState.PROPOSED -> DareState.ACTIVE
+                            DareState.IN_REVIEW -> DareState.COMPLETED
+                            else -> DareState.ACTIVE // fallback
+                        }
+                    val result =
+                        repository.updateDare(
+                            dareId = dare.id,
+                            state = targetState,
+                            deviceId = deviceId,
+                        )
+                    if (result.isFailure) {
+                        // Error is already set in repository, just log for debugging
+                        android.util.Log.e("DaresScreen", "Failed to approve dare: ${result.exceptionOrNull()?.message}")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("DaresScreen", "Exception approving dare", e)
+                }
             }
         },
         onRejectDare = { dareId ->
             scope.launch {
-                repository.deleteDare(dareId, deviceId)
+                try {
+                    val result = repository.deleteDare(dareId, deviceId)
+                    if (result.isFailure) {
+                        android.util.Log.e("DaresScreen", "Failed to reject dare: ${result.exceptionOrNull()?.message}")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("DaresScreen", "Exception rejecting dare", e)
+                }
             }
         },
         onCompleteDare = { dareId ->
             scope.launch {
-                repository.updateDare(
-                    dareId = dareId,
-                    state = DareState.COMPLETED,
-                    deviceId = deviceId,
-                )
+                try {
+                    val result =
+                        repository.updateDare(
+                            dareId = dareId,
+                            state = DareState.IN_REVIEW,
+                            deviceId = deviceId,
+                        )
+                    if (result.isFailure) {
+                        android.util.Log.e("DaresScreen", "Failed to complete dare: ${result.exceptionOrNull()?.message}")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("DaresScreen", "Exception completing dare", e)
+                }
             }
         },
         onSubmitAttempt = { dare ->
@@ -134,12 +164,23 @@ fun DaresScreenWithRepository(
         },
         onDeleteDare = { dareId ->
             scope.launch {
-                repository.deleteDare(dareId, deviceId)
+                try {
+                    val result = repository.deleteDare(dareId, deviceId)
+                    if (result.isFailure) {
+                        android.util.Log.e("DaresScreen", "Failed to delete dare: ${result.exceptionOrNull()?.message}")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("DaresScreen", "Exception deleting dare", e)
+                }
             }
         },
         onAwardPoints = { dareId, pointsToAward ->
             scope.launch {
-                pointsRepository.awardPoints(deviceId, sessionId, dareId, pointsToAward)
+                try {
+                    pointsRepository.awardPoints(deviceId, sessionId, dareId, pointsToAward)
+                } catch (e: Exception) {
+                    android.util.Log.e("DaresScreen", "Exception awarding points", e)
+                }
             }
         },
         isDarer = isDarer,
@@ -155,15 +196,23 @@ fun DaresScreenWithRepository(
             onDismiss = { showCreateDialog = false },
             onConfirm = { title, conditions, darePoints, comments, isRepeatable ->
                 scope.launch {
-                    repository.createDare(
-                        sessionId = sessionId,
-                        title = title,
-                        conditions = conditions,
-                        points = darePoints,
-                        comments = comments,
-                        deviceId = deviceId,
-                        isRepeatable = isRepeatable,
-                    )
+                    try {
+                        val result =
+                            repository.createDare(
+                                sessionId = sessionId,
+                                title = title,
+                                conditions = conditions,
+                                points = darePoints,
+                                comments = comments,
+                                deviceId = deviceId,
+                                isRepeatable = isRepeatable,
+                            )
+                        if (result.isFailure) {
+                            android.util.Log.e("DaresScreen", "Failed to create dare: ${result.exceptionOrNull()?.message}")
+                        }
+                    } catch (e: Exception) {
+                        android.util.Log.e("DaresScreen", "Exception creating dare", e)
+                    }
                 }
                 showCreateDialog = false
             },
@@ -181,11 +230,19 @@ fun DaresScreenWithRepository(
                 },
                 onConfirm = { submissionNotes ->
                     scope.launch {
-                        repository.createDareAttempt(
-                            dareId = dare.id,
-                            submissionNotes = submissionNotes,
-                            deviceId = deviceId,
-                        )
+                        try {
+                            val result =
+                                repository.createDareAttempt(
+                                    dareId = dare.id,
+                                    submissionNotes = submissionNotes,
+                                    deviceId = deviceId,
+                                )
+                            if (result.isFailure) {
+                                android.util.Log.e("DaresScreen", "Failed to create dare attempt: ${result.exceptionOrNull()?.message}")
+                            }
+                        } catch (e: Exception) {
+                            android.util.Log.e("DaresScreen", "Exception creating dare attempt", e)
+                        }
                     }
                     showSubmitAttemptDialog = false
                     selectedDareForAttempt = null
@@ -201,7 +258,7 @@ fun DaresScreenContent(
     dares: List<Dare> = emptyList(),
     currentPoints: Int = 0,
     onCreateDare: () -> Unit = {},
-    onApproveDare: (String) -> Unit = {},
+    onApproveDare: (Dare) -> Unit = {},
     onRejectDare: (String) -> Unit = {},
     onCompleteDare: (String) -> Unit = {},
     onSubmitAttempt: (Dare) -> Unit = {},
@@ -305,7 +362,7 @@ fun DaresScreenContent(
                         when (selectedTab) {
                             0 -> dares.filter { it.state == DareState.ACTIVE }
                             1 -> dares.filter { it.state == DareState.PROPOSED }
-                            2 -> dares.filter { it.state == DareState.COMPLETED }
+                            2 -> dares.filter { it.state == DareState.COMPLETED || it.state == DareState.IN_REVIEW }
                             else -> emptyList()
                         }
 
@@ -319,7 +376,7 @@ fun DaresScreenContent(
                         items(sortedDares) { dare ->
                             DareCard(
                                 dare = dare,
-                                onApprove = { onApproveDare(dare.id) },
+                                onApprove = { onApproveDare(dare) },
                                 onReject = { onRejectDare(dare.id) },
                                 onComplete = { onCompleteDare(dare.id) },
                                 onSubmitAttempt = { onSubmitAttempt(dare) },

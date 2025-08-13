@@ -66,8 +66,6 @@ describe('Points (e2e)', () => {
     it('should award points for completed dare', async () => {
       // Setup session and devices
       const session = await sessionRepository.save({
-        darerFriendlyName: 'Alice',
-        dareDoerFriendlyName: 'Bob',
         createdByDeviceId: 'device-1',
       });
 
@@ -124,8 +122,6 @@ describe('Points (e2e)', () => {
 
     it('should reject award from DOER device', async () => {
       const session = await sessionRepository.save({
-        darerFriendlyName: 'Alice',
-        dareDoerFriendlyName: 'Bob',
         createdByDeviceId: 'device-1',
       });
 
@@ -159,8 +155,6 @@ describe('Points (e2e)', () => {
 
     it('should reject awarding points for non-completed dare', async () => {
       const session = await sessionRepository.save({
-        darerFriendlyName: 'Alice',
-        dareDoerFriendlyName: 'Bob',
         createdByDeviceId: 'device-1',
       });
 
@@ -194,8 +188,6 @@ describe('Points (e2e)', () => {
 
     it('should reject double awarding points', async () => {
       const session = await sessionRepository.save({
-        darerFriendlyName: 'Alice',
-        dareDoerFriendlyName: 'Bob',
         createdByDeviceId: 'device-1',
       });
 
@@ -229,8 +221,6 @@ describe('Points (e2e)', () => {
 
     it('should accumulate points across multiple awards', async () => {
       const session = await sessionRepository.save({
-        darerFriendlyName: 'Alice',
-        dareDoerFriendlyName: 'Bob',
         createdByDeviceId: 'device-1',
       });
 
@@ -274,8 +264,6 @@ describe('Points (e2e)', () => {
   describe('/api/v1/points/:sessionId (GET)', () => {
     it('should return current points for session', async () => {
       const session = await sessionRepository.save({
-        darerFriendlyName: 'Alice',
-        dareDoerFriendlyName: 'Bob',
         createdByDeviceId: 'device-1',
       });
 
@@ -293,8 +281,6 @@ describe('Points (e2e)', () => {
 
     it('should create and return zero points if none exist', async () => {
       const session = await sessionRepository.save({
-        darerFriendlyName: 'Alice',
-        dareDoerFriendlyName: 'Bob',
         createdByDeviceId: 'device-1',
       });
 
@@ -316,8 +302,6 @@ describe('Points (e2e)', () => {
   describe('/api/v1/points/:sessionId/audit (GET)', () => {
     it('should return audit log for session', async () => {
       const session = await sessionRepository.save({
-        darerFriendlyName: 'Alice',
-        dareDoerFriendlyName: 'Bob',
         createdByDeviceId: 'device-1',
       });
 

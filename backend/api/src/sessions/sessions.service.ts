@@ -64,6 +64,17 @@ export class SessionsService {
     });
 
     if (existingDevice) {
+      // Allow rejoining if the friendly name matches
+      if (existingDevice.friendlyName === createDeviceDto.friendlyName) {
+        // Return existing device details (rejoin)
+        return {
+          sessionId: existingDevice.sessionId,
+          deviceId: existingDevice.id,
+          role: existingDevice.role,
+        };
+      }
+
+      // Reject if different friendly name is trying to use same role
       throw new ConflictException(
         `Role ${createDeviceDto.role} is already taken in this session`,
       );

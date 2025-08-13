@@ -28,24 +28,6 @@ export class Session {
   createdAt: Date;
 
   @ApiProperty({
-    description: 'Friendly name for the DARER participant',
-    example: 'Mom',
-    required: false,
-    maxLength: 255,
-  })
-  @Column({ nullable: true })
-  darerFriendlyName: string;
-
-  @ApiProperty({
-    description: 'Friendly name for the DOER participant',
-    example: 'John',
-    required: false,
-    maxLength: 255,
-  })
-  @Column({ nullable: true })
-  dareDoerFriendlyName: string;
-
-  @ApiProperty({
     description: 'Device ID that created this session',
     example: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
     format: 'uuid',

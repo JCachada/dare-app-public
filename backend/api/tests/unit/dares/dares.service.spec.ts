@@ -234,13 +234,13 @@ describe('DaresService', () => {
       proposerDeviceId: '123e4567-e89b-12d3-a456-426614174001',
     };
 
-    it('should allow DOER to complete their own active dare', async () => {
+    it('should allow DOER to submit active dare for review', async () => {
       const activeDare = { ...mockDare, state: DareState.ACTIVE };
       const device = {
         id: '123e4567-e89b-12d3-a456-426614174001',
         role: DeviceRole.DOER,
       };
-      const updateDto = { state: DareState.COMPLETED };
+      const updateDto = { state: DareState.IN_REVIEW };
 
       mockDaresRepository.findOne.mockResolvedValue(activeDare);
       mockDevicesRepository.findOne.mockResolvedValue(device);
@@ -255,7 +255,7 @@ describe('DaresService', () => {
         '123e4567-e89b-12d3-a456-426614174001',
       );
 
-      expect(result.state).toBe(DareState.COMPLETED);
+      expect(result.state).toBe(DareState.IN_REVIEW);
     });
 
     it('should allow DARER to approve proposed dare', async () => {
@@ -283,6 +283,38 @@ describe('DaresService', () => {
         '123e4567-e89b-12d3-a456-426614174002',
         'dare.approved',
         `Dare approved: ${mockDare.title}`,
+      );
+    });
+
+    it('should allow DARER to approve IN_REVIEW dare', async () => {
+      const inReviewDare = { ...mockDare, state: DareState.IN_REVIEW };
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174002',
+        role: DeviceRole.DARER,
+      };
+      const updateDto = { state: DareState.COMPLETED };
+
+      mockDaresRepository.findOne.mockResolvedValue(inReviewDare);
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+      mockDaresRepository.save.mockResolvedValue({
+        ...inReviewDare,
+        ...updateDto,
+      });
+
+      const result = await service.update(
+        '123e4567-e89b-12d3-a456-426614174010',
+        updateDto,
+        '123e4567-e89b-12d3-a456-426614174002',
+      );
+
+      expect(result.state).toBe(DareState.COMPLETED);
+      expect(
+        mockNotificationsService.createNotificationForCrossRoleAction,
+      ).toHaveBeenCalledWith(
+        inReviewDare.sessionId,
+        '123e4567-e89b-12d3-a456-426614174002',
+        'dare.completed',
+        `Dare completed: ${inReviewDare.title}`,
       );
     });
 
@@ -653,6 +685,45 @@ describe('DaresService', () => {
           mockDarerDevice.id,
           'dare.attempt.approved',
           `Attempt approved for: ${mockAttempt.dare.title}`,
+        );
+      });
+
+      it('should keep repeatable dare ACTIVE after attempt approval', async () => {
+        const reviewDto: {
+          state: DareAttemptState.APPROVED | DareAttemptState.REJECTED;
+          reviewNotes: string;
+        } = {
+          state: DareAttemptState.APPROVED,
+          reviewNotes: 'Great job!',
+        };
+        const repeatableDare = {
+          id: '123e4567-e89b-12d3-a456-426614174010',
+          state: DareState.ACTIVE,
+          isRepeatable: true,
+        };
+        const attemptWithDare = {
+          ...mockAttempt,
+          state: DareAttemptState.PENDING, // Ensure it's in PENDING state
+          dare: repeatableDare,
+        };
+        const updatedAttempt = { ...attemptWithDare, ...reviewDto };
+
+        mockDevicesRepository.findOne.mockResolvedValue(mockDarerDevice);
+        mockDareAttemptsRepository.findOne.mockResolvedValue(attemptWithDare);
+        mockDareAttemptsRepository.save.mockResolvedValue(updatedAttempt);
+        mockPointsService.awardPointsForAttempt.mockResolvedValue(undefined);
+
+        await service.reviewAttempt(
+          mockAttempt.id,
+          reviewDto,
+          mockDarerDevice.id,
+        );
+
+        // Verify the dare repository is NOT called to update the dare state
+        // The dare should remain ACTIVE and unchanged
+        expect(mockDaresRepository.save).not.toHaveBeenCalled();
+        expect(mockPointsService.awardPointsForAttempt).toHaveBeenCalledWith(
+          mockAttempt.id,
         );
       });
 

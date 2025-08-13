@@ -38,9 +38,10 @@ class DareTest {
     @Test
     fun testAllDareStates() {
         val states = DareState.values()
-        assertEquals(4, states.size)
+        assertEquals(5, states.size)
         assertTrue(states.contains(DareState.PROPOSED))
         assertTrue(states.contains(DareState.ACTIVE))
+        assertTrue(states.contains(DareState.IN_REVIEW))
         assertTrue(states.contains(DareState.COMPLETED))
         assertTrue(states.contains(DareState.REJECTED))
     }

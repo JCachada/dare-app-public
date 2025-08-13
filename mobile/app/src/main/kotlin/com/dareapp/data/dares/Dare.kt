@@ -24,6 +24,7 @@ data class Dare(
 enum class DareState {
     PROPOSED,
     ACTIVE,
+    IN_REVIEW,
     COMPLETED,
     REJECTED,
 }

@@ -11,6 +11,9 @@ object AppConfig {
     // Test mode flag - set this to true during E2E tests
     var isTestMode: Boolean = false
 
+    // Developer mode flag - set this to true to use localhost URLs
+    var isDeveloperMode: Boolean = false
+
     private fun loadProperties(context: Context): Properties {
         if (properties == null) {
             properties =
@@ -32,9 +35,9 @@ object AppConfig {
     fun getBackendBaseUrl(context: Context): String {
         val baseUrl =
             if (isTestMode) {
-                "http://localhost:3000" // Test mode URL (won't be used anyway)
+                "http://10.0.2.2:3000" // Test mode URL for emulator (maps to host localhost)
             } else {
-                loadProperties(context).getProperty("backend.base.url", "http://10.0.2.2:3000")
+                loadProperties(context).getProperty("backend.base.url", "https://REDACTED-URL.example.com")
             }
         // Ensure trailing slash for Retrofit
         return if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
@@ -42,8 +45,8 @@ object AppConfig {
 
     fun getBackendWebSocketUrl(context: Context): String =
         if (isTestMode) {
-            "ws://localhost:3000" // Test mode URL (won't be used anyway)
+            "ws://10.0.2.2:3000" // Test mode URL for emulator (maps to host localhost)
         } else {
-            loadProperties(context).getProperty("backend.ws.url", "ws://10.0.2.2:3000")
+            loadProperties(context).getProperty("backend.ws.url", "wss://REDACTED-URL.example.com")
         }
 }
