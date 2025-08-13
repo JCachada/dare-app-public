@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dareapp.data.notifications.NotificationPreference
@@ -112,11 +113,20 @@ class SettingsScreenTest {
                 deviceRole = "DARER",
                 friendlyName = "Test Device",
                 notificationPreferences = emptyList(),
+                onCopySessionId = {},
+                onToggleNotification = { _, _ -> },
+                onResetPairing = {},
             )
         }
 
         // Wait for UI to be composed and rendered
         composeTestRule.waitForIdle()
+
+        // Use waitUntil to ensure App Actions text is visible before asserting
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            composeTestRule.onAllNodesWithText("App Actions").fetchSemanticsNodes().isNotEmpty()
+        }
+
         composeTestRule.onNodeWithText("App Actions").assertIsDisplayed()
         composeTestRule.onNodeWithText("Reset Pairing").assertIsDisplayed()
     }
