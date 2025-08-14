@@ -157,7 +157,7 @@ class PrizeCardTest {
     }
 
     @Test
-    fun prizeCard_redeemedState_showsDeleteButton() {
+    fun prizeCard_redeemedState_showsDeleteButtonForDarer() {
         val redeemedPrize = mockPrize.copy(state = PrizeState.REDEEMED)
         var deleteClicked = false
 
@@ -165,6 +165,7 @@ class PrizeCardTest {
             PrizeCard(
                 prize = redeemedPrize,
                 onDelete = { deleteClicked = true },
+                isDarer = true, // Only DARER should see delete button
             )
         }
 
@@ -174,7 +175,21 @@ class PrizeCardTest {
     }
 
     @Test
-    fun prizeCard_rejectedState_showsDeleteButton() {
+    fun prizeCard_redeemedState_hidesDeleteButtonForDoer() {
+        val redeemedPrize = mockPrize.copy(state = PrizeState.REDEEMED)
+
+        composeTestRule.setContent {
+            PrizeCard(
+                prize = redeemedPrize,
+                isDarer = false, // DOER should NOT see delete button
+            )
+        }
+
+        composeTestRule.onNodeWithContentDescription("Delete").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun prizeCard_rejectedState_showsDeleteButtonForDarer() {
         val rejectedPrize = mockPrize.copy(state = PrizeState.REJECTED)
         var deleteClicked = false
 
@@ -182,12 +197,27 @@ class PrizeCardTest {
             PrizeCard(
                 prize = rejectedPrize,
                 onDelete = { deleteClicked = true },
+                isDarer = true, // Only DARER should see delete button
             )
         }
 
         composeTestRule.onNodeWithContentDescription("Delete").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Delete").performClick()
         assert(deleteClicked)
+    }
+
+    @Test
+    fun prizeCard_rejectedState_hidesDeleteButtonForDoer() {
+        val rejectedPrize = mockPrize.copy(state = PrizeState.REJECTED)
+
+        composeTestRule.setContent {
+            PrizeCard(
+                prize = rejectedPrize,
+                isDarer = false, // DOER should NOT see delete button
+            )
+        }
+
+        composeTestRule.onNodeWithContentDescription("Delete").assertIsNotDisplayed()
     }
 
     @Test

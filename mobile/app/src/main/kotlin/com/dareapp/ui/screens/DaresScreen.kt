@@ -84,6 +84,7 @@ fun DaresScreenWithRepository(
     val error by repository.error.collectAsState()
 
     val points by pointsRepository.points.collectAsState()
+    val isPointsLoading by pointsRepository.isLoading.collectAsState()
     val currentPoints = points?.currentTotal ?: 0
 
     val isDarer = role == DeviceRole.DARER
@@ -159,9 +160,6 @@ fun DaresScreenWithRepository(
             selectedDareForAttempt = dare
             showSubmitAttemptDialog = true
         },
-        onViewAttempts = { dare ->
-            // TODO: Navigate to DareAttemptsScreen
-        },
         onDeleteDare = { dareId ->
             scope.launch {
                 try {
@@ -185,6 +183,7 @@ fun DaresScreenWithRepository(
         },
         isDarer = isDarer,
         isLoading = isLoading,
+        isPointsLoading = isPointsLoading,
         error = error,
     )
 
@@ -262,11 +261,11 @@ fun DaresScreenContent(
     onRejectDare: (String) -> Unit = {},
     onCompleteDare: (String) -> Unit = {},
     onSubmitAttempt: (Dare) -> Unit = {},
-    onViewAttempts: (Dare) -> Unit = {},
     onDeleteDare: (String) -> Unit = {},
     onAwardPoints: (String, Int) -> Unit = { _, _ -> },
     isDarer: Boolean = false,
     isLoading: Boolean = false,
+    isPointsLoading: Boolean = false,
     error: String? = null,
 ) {
     var selectedTab by remember { mutableStateOf(0) }
@@ -380,7 +379,6 @@ fun DaresScreenContent(
                                 onReject = { onRejectDare(dare.id) },
                                 onComplete = { onCompleteDare(dare.id) },
                                 onSubmitAttempt = { onSubmitAttempt(dare) },
-                                onViewAttempts = { onViewAttempts(dare) },
                                 onDelete = { onDeleteDare(dare.id) },
                                 onAwardPoints = { selectedDare ->
                                     selectedDareForAward = selectedDare
@@ -418,6 +416,7 @@ fun DaresScreenContent(
             if (showAwardDialog) {
                 AwardPointsDialog(
                     dare = dare,
+                    isLoading = isPointsLoading,
                     onAward = { points ->
                         onAwardPoints(dare.id, points)
                         showAwardDialog = false

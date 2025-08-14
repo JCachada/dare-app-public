@@ -100,30 +100,60 @@ fun PrizesScreenWithRepository(
         },
         onApprovePrize = { prizeId ->
             scope.launch {
-                repository.updatePrize(
-                    prizeId = prizeId,
-                    state = PrizeState.AVAILABLE,
-                    deviceId = deviceId,
-                )
+                try {
+                    val result =
+                        repository.updatePrize(
+                            prizeId = prizeId,
+                            state = PrizeState.AVAILABLE,
+                            deviceId = deviceId,
+                        )
+                    if (result.isFailure) {
+                        android.util.Log.e("PrizesScreen", "Failed to approve prize: ${result.exceptionOrNull()?.message}")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("PrizesScreen", "Exception approving prize", e)
+                }
             }
         },
         onRejectPrize = { prizeId ->
             scope.launch {
-                repository.deletePrize(prizeId, deviceId)
+                try {
+                    val result = repository.deletePrize(prizeId, deviceId)
+                    if (result.isFailure) {
+                        android.util.Log.e("PrizesScreen", "Failed to reject prize: ${result.exceptionOrNull()?.message}")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("PrizesScreen", "Exception rejecting prize", e)
+                }
             }
         },
         onRedeemPrize = { prizeId ->
             scope.launch {
-                repository.updatePrize(
-                    prizeId = prizeId,
-                    state = PrizeState.REDEEMED,
-                    deviceId = deviceId,
-                )
+                try {
+                    val result =
+                        repository.updatePrize(
+                            prizeId = prizeId,
+                            state = PrizeState.REDEEMED,
+                            deviceId = deviceId,
+                        )
+                    if (result.isFailure) {
+                        android.util.Log.e("PrizesScreen", "Failed to redeem prize: ${result.exceptionOrNull()?.message}")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("PrizesScreen", "Exception redeeming prize", e)
+                }
             }
         },
         onDeletePrize = { prizeId ->
             scope.launch {
-                repository.deletePrize(prizeId, deviceId)
+                try {
+                    val result = repository.deletePrize(prizeId, deviceId)
+                    if (result.isFailure) {
+                        android.util.Log.e("PrizesScreen", "Failed to delete prize: ${result.exceptionOrNull()?.message}")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("PrizesScreen", "Exception deleting prize", e)
+                }
             }
         },
         isLoading = isLoading,
@@ -135,14 +165,22 @@ fun PrizesScreenWithRepository(
             onDismiss = { showCreateDialog = false },
             onConfirm = { title, description, cost ->
                 scope.launch {
-                    repository.createPrize(
-                        sessionId = sessionId,
-                        name = title,
-                        description = description,
-                        cost = cost,
-                        comments = null,
-                        deviceId = deviceId,
-                    )
+                    try {
+                        val result =
+                            repository.createPrize(
+                                sessionId = sessionId,
+                                name = title,
+                                description = description,
+                                cost = cost,
+                                comments = null,
+                                deviceId = deviceId,
+                            )
+                        if (result.isFailure) {
+                            android.util.Log.e("PrizesScreen", "Failed to create prize: ${result.exceptionOrNull()?.message}")
+                        }
+                    } catch (e: Exception) {
+                        android.util.Log.e("PrizesScreen", "Exception creating prize", e)
+                    }
                 }
                 showCreateDialog = false
             },

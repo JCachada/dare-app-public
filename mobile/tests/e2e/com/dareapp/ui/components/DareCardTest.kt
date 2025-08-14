@@ -135,20 +135,38 @@ class DareCardTest {
     }
 
     @Test
-    fun dareCard_completedState_showsDeleteButton() {
+    fun dareCard_completedState_showsAwardPointsButtonForDarer() {
         val completedDare = mockDare.copy(state = DareState.COMPLETED)
-        var deleteClicked = false
+        var awardPointsClicked = false
 
         composeTestRule.setContent {
             DareCard(
                 dare = completedDare,
-                onDelete = { deleteClicked = true },
+                onAwardPoints = { awardPointsClicked = true },
+                isDarer = true,
             )
         }
 
-        composeTestRule.onNodeWithContentDescription("Delete").assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription("Delete").performClick()
-        assert(deleteClicked)
+        composeTestRule.onNodeWithText("Award Points").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Award Points").performClick()
+        assert(awardPointsClicked)
+    }
+
+    @Test
+    fun dareCard_completedState_hidesDeleteButtonForDoer() {
+        val completedDare = mockDare.copy(state = DareState.COMPLETED)
+
+        composeTestRule.setContent {
+            DareCard(
+                dare = completedDare,
+                isDarer = false, // DOER should NOT see delete button for completed dares
+            )
+        }
+
+        // DOER should not see delete button for completed dares
+        composeTestRule.onNodeWithContentDescription("Delete").assertIsNotDisplayed()
+        // DOER should not see Award Points button either
+        composeTestRule.onNodeWithText("Award Points").assertIsNotDisplayed()
     }
 
     @Test
@@ -264,5 +282,79 @@ class DareCardTest {
         val completedDare = mockDare.copy(state = DareState.COMPLETED)
         composeTestRule.setContent { DareCard(dare = completedDare) }
         composeTestRule.onNodeWithText("COMPLETED").assertIsDisplayed()
+    }
+
+    @Test
+    fun dareCard_repeatableDare_showsRepeatableIndicator() {
+        val repeatableDare = mockDare.copy(isRepeatable = true, state = DareState.ACTIVE)
+
+        composeTestRule.setContent {
+            DareCard(dare = repeatableDare)
+        }
+
+        composeTestRule.onNodeWithText("⟳ Repeatable").assertIsDisplayed()
+    }
+
+    @Test
+    fun dareCard_repeatableDare_doesNotShowViewAttemptsButton() {
+        val repeatableDare = mockDare.copy(isRepeatable = true, state = DareState.ACTIVE)
+
+        composeTestRule.setContent {
+            DareCard(
+                dare = repeatableDare,
+                isDarer = true, // DARER should NOT see "View Attempts" button
+            )
+        }
+
+        // View Attempts button should not be displayed as the feature is not implemented
+        composeTestRule.onNodeWithText("View Attempts").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun dareCard_repeatableDare_showsSubmitAttemptButtonForDoer() {
+        val repeatableDare = mockDare.copy(isRepeatable = true, state = DareState.ACTIVE)
+        var submitAttemptClicked = false
+
+        composeTestRule.setContent {
+            DareCard(
+                dare = repeatableDare,
+                onSubmitAttempt = { submitAttemptClicked = true },
+                isDarer = false, // DOER should see "Submit Attempt" button
+            )
+        }
+
+        composeTestRule.onNodeWithText("Submit Attempt").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Submit Attempt").performClick()
+        assert(submitAttemptClicked)
+    }
+
+    @Test
+    fun dareCard_activeRegularDare_showsCompleteButtonForDoerOnly() {
+        val activeDare = mockDare.copy(state = DareState.ACTIVE, isRepeatable = false)
+
+        // Test DOER sees Complete button
+        composeTestRule.setContent {
+            DareCard(
+                dare = activeDare,
+                isDarer = false, // DOER should see Complete button
+            )
+        }
+
+        composeTestRule.onNodeWithText("Complete").assertIsDisplayed()
+    }
+
+    @Test
+    fun dareCard_activeRegularDare_hidesCompleteButtonForDarer() {
+        val activeDare = mockDare.copy(state = DareState.ACTIVE, isRepeatable = false)
+
+        // Test DARER does NOT see Complete button
+        composeTestRule.setContent {
+            DareCard(
+                dare = activeDare,
+                isDarer = true, // DARER should NOT see Complete button
+            )
+        }
+
+        composeTestRule.onNodeWithText("Complete").assertIsNotDisplayed()
     }
 }

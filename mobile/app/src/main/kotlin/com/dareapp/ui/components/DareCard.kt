@@ -38,7 +38,6 @@ fun DareCard(
     onReject: () -> Unit = {},
     onComplete: () -> Unit = {},
     onSubmitAttempt: () -> Unit = {},
-    onViewAttempts: () -> Unit = {},
     onDelete: () -> Unit = {},
     onAwardPoints: (Dare) -> Unit = {},
     isDarer: Boolean = false,
@@ -129,15 +128,9 @@ fun DareCard(
                         }
                         DareState.ACTIVE -> {
                             if (dare.isRepeatable) {
-                                // For repeatable dares, show different buttons based on role
-                                if (isDarer) {
-                                    Button(
-                                        onClick = onViewAttempts,
-                                        modifier = Modifier.height(32.dp),
-                                    ) {
-                                        Text("View Attempts")
-                                    }
-                                } else {
+                                // For repeatable dares, only DOER can submit attempts
+                                // DARER does not have any actions (View Attempts not implemented)
+                                if (!isDarer) {
                                     Button(
                                         onClick = onSubmitAttempt,
                                         modifier = Modifier.height(32.dp),
@@ -146,12 +139,14 @@ fun DareCard(
                                     }
                                 }
                             } else {
-                                // For regular dares, show complete button
-                                Button(
-                                    onClick = onComplete,
-                                    modifier = Modifier.height(32.dp),
-                                ) {
-                                    Text("Complete")
+                                // For regular dares, only DOER can complete them
+                                if (!isDarer) {
+                                    Button(
+                                        onClick = onComplete,
+                                        modifier = Modifier.height(32.dp),
+                                    ) {
+                                        Text("Complete")
+                                    }
                                 }
                             }
                         }
@@ -195,19 +190,8 @@ fun DareCard(
                                 ) {
                                     Text("Award Points")
                                 }
-                            } else {
-                                // Completed dares can be deleted
-                                IconButton(
-                                    onClick = onDelete,
-                                    modifier = Modifier.size(32.dp),
-                                ) {
-                                    Icon(
-                                        Icons.Default.Delete,
-                                        contentDescription = "Delete",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
                             }
+                            // DOER cannot delete completed dares - only DARER can manage them
                         }
                         else -> {
                             // Rejected dares can be deleted

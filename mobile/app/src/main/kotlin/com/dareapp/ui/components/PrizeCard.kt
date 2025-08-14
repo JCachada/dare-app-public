@@ -152,16 +152,18 @@ fun PrizeCard(
                         }
                     }
                     else -> {
-                        // Redeemed or rejected prizes can be deleted
-                        IconButton(
-                            onClick = onDelete,
-                            modifier = Modifier.size(32.dp),
-                        ) {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = "Delete",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                        // Only DARER can delete redeemed or rejected prizes
+                        if (isDarer) {
+                            IconButton(
+                                onClick = onDelete,
+                                modifier = Modifier.size(32.dp),
+                            ) {
+                                Icon(
+                                    Icons.Default.Delete,
+                                    contentDescription = "Delete",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
