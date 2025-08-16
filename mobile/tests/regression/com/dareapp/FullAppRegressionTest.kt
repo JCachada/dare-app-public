@@ -152,7 +152,7 @@ class FullAppRegressionTest {
         // Should still be functional
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
     }
 
     @Test
@@ -166,7 +166,7 @@ class FullAppRegressionTest {
         // Switch tabs within Dares
         composeTestRule.onNodeWithText("Proposed").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Active").performClick()
         composeTestRule.waitForIdle()
@@ -228,7 +228,7 @@ class FullAppRegressionTest {
         composeTestRule.onNodeWithText("Proposed").performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
 
         // Switch to Prizes and check empty states
@@ -285,7 +285,7 @@ class FullAppRegressionTest {
         // when processing dares with isRepeatable property
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
     }
 
     @Test
@@ -302,7 +302,7 @@ class FullAppRegressionTest {
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
 
         // Test tab switching to ensure no crashes with attempt-related UI
-        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Active").performClick()
         composeTestRule.waitForIdle()
@@ -321,7 +321,7 @@ class FullAppRegressionTest {
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
 
         // Switch tabs to test stability
-        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Proposed").performClick()
         composeTestRule.waitForIdle()
@@ -335,7 +335,7 @@ class FullAppRegressionTest {
         navigateToDarerMainApp()
 
         // Test state consistency across all dare tabs
-        val tabs = listOf("Active", "Proposed", "Completed")
+        val tabs = listOf("Active", "Proposed", "History")
 
         tabs.forEach { tab ->
             composeTestRule.onNodeWithText(tab).performClick()
@@ -378,7 +378,7 @@ class FullAppRegressionTest {
         composeTestRule.waitForIdle()
 
         // Simulate rapid interactions that could trigger multiple attempts
-        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Active").performClick()
         composeTestRule.waitForIdle()
@@ -397,11 +397,11 @@ class FullAppRegressionTest {
         composeTestRule.waitForIdle()
 
         // Navigate through different sections
-        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
 
         // Should maintain accessibility and not crash
-        composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
         composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
     }
 
@@ -419,8 +419,8 @@ class FullAppRegressionTest {
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
 
-        // Switch to completed to test point award scenarios
-        composeTestRule.onNodeWithText("Completed").performClick()
+        // Switch to history to test point award scenarios
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Active").performClick()
         composeTestRule.waitForIdle()
@@ -532,7 +532,7 @@ class FullAppRegressionTest {
         // Verify Dares screen has all expected elements
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
         composeTestRule.onNodeWithText("Sort: Creation Date").assertIsDisplayed()
 
         // Test tab switching

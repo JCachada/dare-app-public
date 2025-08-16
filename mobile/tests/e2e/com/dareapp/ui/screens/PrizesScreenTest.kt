@@ -130,6 +130,7 @@ class PrizesScreenTest {
             PrizesScreenContent(
                 prizes = mockPrizes,
                 onCreatePrize = { createPrizeClicked = true },
+                isDarer = true, // Only DARER can see the create button
             )
         }
 
@@ -173,5 +174,53 @@ class PrizesScreenTest {
         // Switch to Redeemed tab
         composeTestRule.onNodeWithText("Redeemed").performClick()
         composeTestRule.onNodeWithText("No Redeemed Prizes").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizesScreen_createButton_onlyVisibleForDarerInAvailableTab() {
+        // Test DARER sees create button only in Available tab
+        composeTestRule.setContent {
+            PrizesScreenContent(
+                prizes = mockPrizes,
+                isDarer = true,
+            )
+        }
+
+        // Available tab (default) - DARER should see create button
+        composeTestRule.onNodeWithContentDescription("Add Prize").assertIsDisplayed()
+
+        // Switch to Proposed tab - DARER should NOT see create button
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.onNodeWithContentDescription("Add Prize").assertIsNotDisplayed()
+
+        // Switch to Redeemed tab - DARER should NOT see create button
+        composeTestRule.onNodeWithText("Redeemed").performClick()
+        composeTestRule.onNodeWithContentDescription("Add Prize").assertIsNotDisplayed()
+
+        // Switch back to Available tab - DARER should see create button again
+        composeTestRule.onNodeWithText("Available").performClick()
+        composeTestRule.onNodeWithContentDescription("Add Prize").assertIsDisplayed()
+    }
+
+    @Test
+    fun prizesScreen_createButton_notVisibleForDoer() {
+        // Test DOER never sees create button in any tab
+        composeTestRule.setContent {
+            PrizesScreenContent(
+                prizes = mockPrizes,
+                isDarer = false, // DOER role
+            )
+        }
+
+        // Available tab (default) - DOER should NOT see create button
+        composeTestRule.onNodeWithContentDescription("Add Prize").assertIsNotDisplayed()
+
+        // Switch to Proposed tab - DOER should NOT see create button
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.onNodeWithContentDescription("Add Prize").assertIsNotDisplayed()
+
+        // Switch to Redeemed tab - DOER should NOT see create button
+        composeTestRule.onNodeWithText("Redeemed").performClick()
+        composeTestRule.onNodeWithContentDescription("Add Prize").assertIsNotDisplayed()
     }
 }

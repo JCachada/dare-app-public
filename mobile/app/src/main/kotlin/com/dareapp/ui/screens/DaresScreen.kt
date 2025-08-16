@@ -41,11 +41,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.dareapp.data.common.DeviceRole
 import com.dareapp.data.dares.Dare
+import com.dareapp.data.dares.DareAttempt
 import com.dareapp.data.dares.DareState
 import com.dareapp.data.dares.DaresRepository
 import com.dareapp.data.points.PointsRepository
-import com.dareapp.ui.components.AwardPointsDialog
 import com.dareapp.ui.components.CreateDareDialog
+import com.dareapp.ui.components.DareAttemptCard
 import com.dareapp.ui.components.DareCard
 import com.dareapp.ui.components.EmptyState
 import com.dareapp.ui.components.EmptyStateType
@@ -80,11 +81,11 @@ fun DaresScreenWithRepository(
     val scope = rememberCoroutineScope()
 
     val dares by repository.dares.collectAsState()
+    val dareAttempts by repository.dareAttempts.collectAsState()
     val isLoading by repository.isLoading.collectAsState()
     val error by repository.error.collectAsState()
 
     val points by pointsRepository.points.collectAsState()
-    val isPointsLoading by pointsRepository.isLoading.collectAsState()
     val currentPoints = points?.currentTotal ?: 0
 
     val isDarer = role == DeviceRole.DARER
@@ -94,11 +95,13 @@ fun DaresScreenWithRepository(
 
     LaunchedEffect(sessionId) {
         repository.loadDares(sessionId)
+        repository.loadDareAttemptsBySession(sessionId)
         pointsRepository.loadPoints(sessionId)
     }
 
     DaresScreenContent(
         dares = dares,
+        dareAttempts = dareAttempts,
         currentPoints = currentPoints,
         onCreateDare = {
             showCreateDialog = true
@@ -106,19 +109,35 @@ fun DaresScreenWithRepository(
         onApproveDare = { dare ->
             scope.launch {
                 try {
+                    // Check if dare still exists in current list to prevent stale operations
+                    val currentDare = dares.find { it.id == dare.id }
+                    if (currentDare == null) {
+                        android.util.Log.w("DaresScreen", "Attempted to approve non-existent dare: ${dare.id}")
+                        return@launch
+                    }
+
                     val targetState =
-                        when (dare.state) {
+                        when (currentDare.state) {
                             DareState.PROPOSED -> DareState.ACTIVE
                             DareState.IN_REVIEW -> DareState.COMPLETED
                             else -> DareState.ACTIVE // fallback
                         }
                     val result =
                         repository.updateDare(
-                            dareId = dare.id,
+                            dareId = currentDare.id,
                             state = targetState,
                             deviceId = deviceId,
                         )
-                    if (result.isFailure) {
+                    if (result.isSuccess) {
+                        // Auto-award points when completing a dare (IN_REVIEW -> COMPLETED)
+                        if (currentDare.state == DareState.IN_REVIEW && targetState == DareState.COMPLETED) {
+                            try {
+                                pointsRepository.awardPoints(deviceId, sessionId, currentDare.id, currentDare.points)
+                            } catch (e: Exception) {
+                                android.util.Log.e("DaresScreen", "Exception auto-awarding points", e)
+                            }
+                        }
+                    } else {
                         // Error is already set in repository, just log for debugging
                         android.util.Log.e("DaresScreen", "Failed to approve dare: ${result.exceptionOrNull()?.message}")
                     }
@@ -130,6 +149,13 @@ fun DaresScreenWithRepository(
         onRejectDare = { dareId ->
             scope.launch {
                 try {
+                    // Check if dare still exists to prevent duplicate operations
+                    val currentDare = dares.find { it.id == dareId }
+                    if (currentDare == null) {
+                        android.util.Log.w("DaresScreen", "Attempted to reject non-existent dare: $dareId")
+                        return@launch
+                    }
+
                     val result = repository.deleteDare(dareId, deviceId)
                     if (result.isFailure) {
                         android.util.Log.e("DaresScreen", "Failed to reject dare: ${result.exceptionOrNull()?.message}")
@@ -142,6 +168,17 @@ fun DaresScreenWithRepository(
         onCompleteDare = { dareId ->
             scope.launch {
                 try {
+                    // Check if dare still exists and is in valid state
+                    val currentDare = dares.find { it.id == dareId }
+                    if (currentDare == null) {
+                        android.util.Log.w("DaresScreen", "Attempted to complete non-existent dare: $dareId")
+                        return@launch
+                    }
+                    if (currentDare.state != DareState.ACTIVE) {
+                        android.util.Log.w("DaresScreen", "Attempted to complete dare in invalid state: ${currentDare.state}")
+                        return@launch
+                    }
+
                     val result =
                         repository.updateDare(
                             dareId = dareId,
@@ -163,6 +200,13 @@ fun DaresScreenWithRepository(
         onDeleteDare = { dareId ->
             scope.launch {
                 try {
+                    // Check if dare still exists to prevent duplicate operations
+                    val currentDare = dares.find { it.id == dareId }
+                    if (currentDare == null) {
+                        android.util.Log.w("DaresScreen", "Attempted to delete non-existent dare: $dareId")
+                        return@launch
+                    }
+
                     val result = repository.deleteDare(dareId, deviceId)
                     if (result.isFailure) {
                         android.util.Log.e("DaresScreen", "Failed to delete dare: ${result.exceptionOrNull()?.message}")
@@ -172,18 +216,80 @@ fun DaresScreenWithRepository(
                 }
             }
         },
-        onAwardPoints = { dareId, pointsToAward ->
+        onApproveAttempt = { attempt ->
             scope.launch {
                 try {
-                    pointsRepository.awardPoints(deviceId, sessionId, dareId, pointsToAward)
+                    // Check if attempt still exists and is in valid state
+                    val currentAttempt = dareAttempts.find { it.id == attempt.id }
+                    if (currentAttempt == null) {
+                        android.util.Log.w("DaresScreen", "Attempted to approve non-existent attempt: ${attempt.id}")
+                        return@launch
+                    }
+                    if (currentAttempt.state != com.dareapp.data.dares.DareAttemptState.PENDING) {
+                        android.util.Log.w("DaresScreen", "Attempted to approve attempt in invalid state: ${currentAttempt.state}")
+                        return@launch
+                    }
+
+                    // Check if associated dare still exists
+                    val dare = dares.find { it.id == currentAttempt.dareId }
+                    if (dare == null) {
+                        android.util.Log.w("DaresScreen", "Attempted to approve attempt for non-existent dare: ${currentAttempt.dareId}")
+                        return@launch
+                    }
+
+                    val result =
+                        repository.reviewDareAttempt(
+                            attemptId = currentAttempt.id,
+                            state = com.dareapp.data.dares.DareAttemptState.APPROVED,
+                            reviewNotes = null,
+                            deviceId = deviceId,
+                        )
+                    if (result.isSuccess) {
+                        // Auto-award points when approving an attempt
+                        try {
+                            pointsRepository.awardPoints(deviceId, sessionId, currentAttempt.dareId, dare.points)
+                        } catch (e: Exception) {
+                            android.util.Log.e("DaresScreen", "Exception auto-awarding points for attempt", e)
+                        }
+                    } else {
+                        android.util.Log.e("DaresScreen", "Failed to approve attempt: ${result.exceptionOrNull()?.message}")
+                    }
                 } catch (e: Exception) {
-                    android.util.Log.e("DaresScreen", "Exception awarding points", e)
+                    android.util.Log.e("DaresScreen", "Exception approving attempt", e)
+                }
+            }
+        },
+        onRejectAttempt = { attempt ->
+            scope.launch {
+                try {
+                    // Check if attempt still exists and is in valid state
+                    val currentAttempt = dareAttempts.find { it.id == attempt.id }
+                    if (currentAttempt == null) {
+                        android.util.Log.w("DaresScreen", "Attempted to reject non-existent attempt: ${attempt.id}")
+                        return@launch
+                    }
+                    if (currentAttempt.state != com.dareapp.data.dares.DareAttemptState.PENDING) {
+                        android.util.Log.w("DaresScreen", "Attempted to reject attempt in invalid state: ${currentAttempt.state}")
+                        return@launch
+                    }
+
+                    val result =
+                        repository.reviewDareAttempt(
+                            attemptId = currentAttempt.id,
+                            state = com.dareapp.data.dares.DareAttemptState.REJECTED,
+                            reviewNotes = null,
+                            deviceId = deviceId,
+                        )
+                    if (result.isFailure) {
+                        android.util.Log.e("DaresScreen", "Failed to reject attempt: ${result.exceptionOrNull()?.message}")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("DaresScreen", "Exception rejecting attempt", e)
                 }
             }
         },
         isDarer = isDarer,
         isLoading = isLoading,
-        isPointsLoading = isPointsLoading,
         error = error,
     )
 
@@ -194,6 +300,7 @@ fun DaresScreenWithRepository(
         CreateDareDialog(
             onDismiss = { showCreateDialog = false },
             onConfirm = { title, conditions, darePoints, comments, isRepeatable ->
+                showCreateDialog = false // Close dialog immediately to prevent multiple submissions
                 scope.launch {
                     try {
                         val result =
@@ -213,7 +320,6 @@ fun DaresScreenWithRepository(
                         android.util.Log.e("DaresScreen", "Exception creating dare", e)
                     }
                 }
-                showCreateDialog = false
             },
             desiredState = desiredState,
         )
@@ -228,6 +334,8 @@ fun DaresScreenWithRepository(
                     selectedDareForAttempt = null
                 },
                 onConfirm = { submissionNotes ->
+                    showSubmitAttemptDialog = false // Close dialog immediately to prevent multiple submissions
+                    selectedDareForAttempt = null
                     scope.launch {
                         try {
                             val result =
@@ -243,8 +351,6 @@ fun DaresScreenWithRepository(
                             android.util.Log.e("DaresScreen", "Exception creating dare attempt", e)
                         }
                     }
-                    showSubmitAttemptDialog = false
-                    selectedDareForAttempt = null
                 },
             )
         }
@@ -255,6 +361,7 @@ fun DaresScreenWithRepository(
 @Composable
 fun DaresScreenContent(
     dares: List<Dare> = emptyList(),
+    dareAttempts: List<DareAttempt> = emptyList(),
     currentPoints: Int = 0,
     onCreateDare: () -> Unit = {},
     onApproveDare: (Dare) -> Unit = {},
@@ -262,16 +369,14 @@ fun DaresScreenContent(
     onCompleteDare: (String) -> Unit = {},
     onSubmitAttempt: (Dare) -> Unit = {},
     onDeleteDare: (String) -> Unit = {},
-    onAwardPoints: (String, Int) -> Unit = { _, _ -> },
+    onApproveAttempt: (DareAttempt) -> Unit = {},
+    onRejectAttempt: (DareAttempt) -> Unit = {},
     isDarer: Boolean = false,
     isLoading: Boolean = false,
-    isPointsLoading: Boolean = false,
     error: String? = null,
 ) {
     var selectedTab by remember { mutableStateOf(0) }
-    val tabs = listOf("Active", "Proposed", "Completed")
-    var showAwardDialog by remember { mutableStateOf(false) }
-    var selectedDareForAward by remember { mutableStateOf<Dare?>(null) }
+    val tabs = listOf("Active", "Proposed", "History")
 
     // Sort state
     var currentSort by remember { mutableStateOf(SortOption.CREATION_DATE) }
@@ -372,6 +477,7 @@ fun DaresScreenContent(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxHeight(),
                     ) {
+                        // Show dares for all tabs
                         items(sortedDares) { dare ->
                             DareCard(
                                 dare = dare,
@@ -380,23 +486,39 @@ fun DaresScreenContent(
                                 onComplete = { onCompleteDare(dare.id) },
                                 onSubmitAttempt = { onSubmitAttempt(dare) },
                                 onDelete = { onDeleteDare(dare.id) },
-                                onAwardPoints = { selectedDare ->
-                                    selectedDareForAward = selectedDare
-                                    showAwardDialog = true
-                                },
                                 isDarer = isDarer,
                             )
                         }
 
-                        if (sortedDares.isEmpty()) {
+                        // For History tab, also show dare attempts
+                        if (selectedTab == 2) {
+                            items(dareAttempts.sortedByDescending { it.createdAt }) { attempt ->
+                                val dareName = dares.find { it.id == attempt.dareId }?.title ?: "Unknown Dare"
+                                DareAttemptCard(
+                                    attempt = attempt,
+                                    dareName = dareName,
+                                    onApprove = { onApproveAttempt(attempt) },
+                                    onReject = { onRejectAttempt(attempt) },
+                                    isDarer = isDarer,
+                                )
+                            }
+                        }
+
+                        // Show empty state when both dares and attempts are empty (for History tab)
+                        if (selectedTab == 2 && sortedDares.isEmpty() && dareAttempts.isEmpty()) {
+                            item {
+                                EmptyState(
+                                    type = EmptyStateType.NO_COMPLETED_DARES,
+                                    isDarer = isDarer,
+                                )
+                            }
+                        } else if (selectedTab != 2 && sortedDares.isEmpty()) {
+                            // Show empty state for other tabs when no dares
                             item {
                                 val emptyStateType =
                                     when {
-                                        // Check which tab is active
                                         selectedTab == 0 -> EmptyStateType.NO_ACTIVE_DARES
                                         selectedTab == 1 -> EmptyStateType.NO_PROPOSED_DARES
-                                        selectedTab == 2 -> EmptyStateType.NO_COMPLETED_DARES
-                                        // Fallback for all empty
                                         else -> EmptyStateType.NO_DARES
                                     }
 
@@ -408,25 +530,6 @@ fun DaresScreenContent(
                         }
                     }
                 }
-            }
-        }
-
-        // Award Points Dialog
-        selectedDareForAward?.let { dare ->
-            if (showAwardDialog) {
-                AwardPointsDialog(
-                    dare = dare,
-                    isLoading = isPointsLoading,
-                    onAward = { points ->
-                        onAwardPoints(dare.id, points)
-                        showAwardDialog = false
-                        selectedDareForAward = null
-                    },
-                    onDismiss = {
-                        showAwardDialog = false
-                        selectedDareForAward = null
-                    },
-                )
             }
         }
     }

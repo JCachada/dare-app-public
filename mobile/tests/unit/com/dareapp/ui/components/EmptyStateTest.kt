@@ -40,12 +40,12 @@ class EmptyStateTest {
     }
 
     @Test
-    fun emptyStateType_noCompletedDares_hasCorrectProperties() {
+    fun emptyStateType_noHistoryDares_hasCorrectProperties() {
         val type = EmptyStateType.NO_COMPLETED_DARES
 
         assertEquals(Icons.Default.Star, type.icon)
-        assertEquals("No Completed Dares", type.title)
-        assertEquals("Complete some dares to see your achievements here.", type.description)
+        assertEquals("No History Dares", type.title)
+        assertEquals("Complete some dares and submit attempts to see your history here.", type.description)
     }
 
     @Test

@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dareapp.data.dares.Dare
 import com.dareapp.data.dares.DareState
+import com.dareapp.utils.DateUtils
 
 @Composable
 fun DareCard(
@@ -39,7 +40,6 @@ fun DareCard(
     onComplete: () -> Unit = {},
     onSubmitAttempt: () -> Unit = {},
     onDelete: () -> Unit = {},
-    onAwardPoints: (Dare) -> Unit = {},
     isDarer: Boolean = false,
 ) {
     Card(
@@ -84,6 +84,16 @@ fun DareCard(
             }
 
             Spacer(modifier = Modifier.height(8.dp))
+
+            // Add completion timestamp for completed dares
+            if (dare.state == DareState.COMPLETED) {
+                Text(
+                    text = "Completed: ${DateUtils.formatUserFriendly(dare.updatedAt)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -183,15 +193,8 @@ fun DareCard(
                             }
                         }
                         DareState.COMPLETED -> {
-                            if (isDarer) {
-                                Button(
-                                    onClick = { onAwardPoints(dare) },
-                                    modifier = Modifier.height(32.dp),
-                                ) {
-                                    Text("Award Points")
-                                }
-                            }
-                            // DOER cannot delete completed dares - only DARER can manage them
+                            // Points are automatically awarded when DARER approves completion
+                            // No additional actions needed for completed dares
                         }
                         else -> {
                             // Rejected dares can be deleted

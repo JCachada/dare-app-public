@@ -116,13 +116,13 @@ class CompleteUserFlowE2ETest {
         // Test Dares screen has proper tab structure
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
 
         // Test tab switching
         composeTestRule.onNodeWithText("Proposed").performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Active").performClick()

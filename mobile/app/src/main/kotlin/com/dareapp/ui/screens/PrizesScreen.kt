@@ -101,6 +101,17 @@ fun PrizesScreenWithRepository(
         onApprovePrize = { prizeId ->
             scope.launch {
                 try {
+                    // Check if prize still exists and is in valid state
+                    val currentPrize = prizes.find { it.id == prizeId }
+                    if (currentPrize == null) {
+                        android.util.Log.w("PrizesScreen", "Attempted to approve non-existent prize: $prizeId")
+                        return@launch
+                    }
+                    if (currentPrize.state != PrizeState.PROPOSED) {
+                        android.util.Log.w("PrizesScreen", "Attempted to approve prize in invalid state: ${currentPrize.state}")
+                        return@launch
+                    }
+
                     val result =
                         repository.updatePrize(
                             prizeId = prizeId,
@@ -118,6 +129,13 @@ fun PrizesScreenWithRepository(
         onRejectPrize = { prizeId ->
             scope.launch {
                 try {
+                    // Check if prize still exists to prevent duplicate operations
+                    val currentPrize = prizes.find { it.id == prizeId }
+                    if (currentPrize == null) {
+                        android.util.Log.w("PrizesScreen", "Attempted to reject non-existent prize: $prizeId")
+                        return@launch
+                    }
+
                     val result = repository.deletePrize(prizeId, deviceId)
                     if (result.isFailure) {
                         android.util.Log.e("PrizesScreen", "Failed to reject prize: ${result.exceptionOrNull()?.message}")
@@ -130,6 +148,21 @@ fun PrizesScreenWithRepository(
         onRedeemPrize = { prizeId ->
             scope.launch {
                 try {
+                    // Check if prize still exists and is in valid state
+                    val currentPrize = prizes.find { it.id == prizeId }
+                    if (currentPrize == null) {
+                        android.util.Log.w("PrizesScreen", "Attempted to redeem non-existent prize: $prizeId")
+                        return@launch
+                    }
+                    if (currentPrize.state != PrizeState.AVAILABLE) {
+                        android.util.Log.w("PrizesScreen", "Attempted to redeem prize in invalid state: ${currentPrize.state}")
+                        return@launch
+                    }
+                    if (currentPoints < currentPrize.cost) {
+                        android.util.Log.w("PrizesScreen", "Insufficient points to redeem prize: $currentPoints < ${currentPrize.cost}")
+                        return@launch
+                    }
+
                     val result =
                         repository.updatePrize(
                             prizeId = prizeId,
@@ -147,6 +180,13 @@ fun PrizesScreenWithRepository(
         onDeletePrize = { prizeId ->
             scope.launch {
                 try {
+                    // Check if prize still exists to prevent duplicate operations
+                    val currentPrize = prizes.find { it.id == prizeId }
+                    if (currentPrize == null) {
+                        android.util.Log.w("PrizesScreen", "Attempted to delete non-existent prize: $prizeId")
+                        return@launch
+                    }
+
                     val result = repository.deletePrize(prizeId, deviceId)
                     if (result.isFailure) {
                         android.util.Log.e("PrizesScreen", "Failed to delete prize: ${result.exceptionOrNull()?.message}")
@@ -164,6 +204,7 @@ fun PrizesScreenWithRepository(
         CreatePrizeDialog(
             onDismiss = { showCreateDialog = false },
             onConfirm = { title, description, cost ->
+                showCreateDialog = false // Close dialog immediately to prevent multiple submissions
                 scope.launch {
                     try {
                         val result =
@@ -182,7 +223,6 @@ fun PrizesScreenWithRepository(
                         android.util.Log.e("PrizesScreen", "Exception creating prize", e)
                     }
                 }
-                showCreateDialog = false
             },
         )
     }
@@ -222,10 +262,15 @@ fun PrizesScreenContent(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onCreatePrize,
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add Prize")
+            // Only DARER can create prizes and only in Available tab (index 0)
+            val shouldShowCreateButton = isDarer && selectedTab == 0
+
+            if (shouldShowCreateButton) {
+                FloatingActionButton(
+                    onClick = onCreatePrize,
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Add Prize")
+                }
             }
         },
     ) { paddingValues ->

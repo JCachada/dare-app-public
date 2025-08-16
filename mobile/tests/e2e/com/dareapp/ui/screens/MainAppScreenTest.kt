@@ -81,6 +81,6 @@ class MainAppScreenTest {
         // Dares screen should be shown by default (check for unique Dares screen element)
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
     }
 }

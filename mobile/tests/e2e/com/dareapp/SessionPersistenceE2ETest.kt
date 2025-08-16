@@ -76,7 +76,7 @@ class SessionPersistenceE2ETest {
         // 5. Should be in main app now
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
 
         // 6. Restart the activity to simulate app restart
         composeTestRule.activityRule.scenario.recreate()
@@ -86,7 +86,7 @@ class SessionPersistenceE2ETest {
         // (Should NOT see "Choose Your Role" again due to session persistence)
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
     }
 
     @Test

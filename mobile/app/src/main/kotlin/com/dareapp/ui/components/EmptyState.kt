@@ -49,8 +49,8 @@ enum class EmptyStateType(
     ),
     NO_COMPLETED_DARES(
         icon = Icons.Default.Star,
-        title = "No Completed Dares",
-        description = "Complete some dares to see your achievements here.",
+        title = "No History Dares",
+        description = "Complete some dares and submit attempts to see your history here.",
     ),
     NO_PRIZES(
         icon = Icons.Default.Inventory,
@@ -86,9 +86,9 @@ private fun getRoleAwareDescription(
     when (type) {
         EmptyStateType.NO_COMPLETED_DARES -> {
             if (isDarer) {
-                "Wait for the dare doer to complete dares to see achievements here."
+                "Wait for the dare doer to complete dares and submit attempts to see history here."
             } else {
-                "Complete some dares to see your achievements here."
+                "Complete some dares and submit attempts to see your history here."
             }
         }
         EmptyStateType.NO_PROPOSED_DARES -> {

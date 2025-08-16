@@ -77,13 +77,13 @@ class DareFlowE2ETest {
         composeTestRule.onAllNodesWithText("Dares")[0].assertIsDisplayed()
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
 
         // 4. Test dare management features
         // Test tab navigation
         composeTestRule.onNodeWithText("Proposed").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Active").performClick()
         composeTestRule.waitForIdle()
@@ -163,7 +163,7 @@ class DareFlowE2ETest {
         composeTestRule.onNodeWithText("Active").assertIsDisplayed()
         composeTestRule.onNodeWithText("Proposed").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("Completed").performClick()
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
 
         // Test Prizes from Doer perspective
@@ -281,7 +281,7 @@ class DareFlowE2ETest {
             // App should remain stable
             composeTestRule.onNodeWithText("Active").assertIsDisplayed()
             composeTestRule.onNodeWithText("Proposed").assertIsDisplayed()
-            composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+            composeTestRule.onNodeWithText("History").assertIsDisplayed()
         }
     }
 }

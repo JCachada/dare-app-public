@@ -1,5 +1,5 @@
-// ABOUTME: Tests for AwardPointsDialog loading states and user interactions
-// ABOUTME: Verifies dialog doesn't freeze during points awarding operations
+// ABOUTME: Tests for AwardPointsDialog component (currently unused - points are auto-awarded)
+// ABOUTME: Tests kept for potential future use with repeatable dares or other features
 package com.dareapp.ui.components
 
 import androidx.compose.ui.test.assertIsDisplayed

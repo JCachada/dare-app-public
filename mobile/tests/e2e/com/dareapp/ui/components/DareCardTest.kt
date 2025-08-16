@@ -135,37 +135,34 @@ class DareCardTest {
     }
 
     @Test
-    fun dareCard_completedState_showsAwardPointsButtonForDarer() {
+    fun dareCard_completedState_noActionsForHistory() {
         val completedDare = mockDare.copy(state = DareState.COMPLETED)
-        var awardPointsClicked = false
 
         composeTestRule.setContent {
             DareCard(
                 dare = completedDare,
-                onAwardPoints = { awardPointsClicked = true },
                 isDarer = true,
             )
         }
 
-        composeTestRule.onNodeWithText("Award Points").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Award Points").performClick()
-        assert(awardPointsClicked)
+        // History dares should have no action buttons - points are auto-awarded
+        composeTestRule.onNodeWithText("Award Points").assertIsNotDisplayed()
+        composeTestRule.onNodeWithContentDescription("Delete").assertIsNotDisplayed()
     }
 
     @Test
-    fun dareCard_completedState_hidesDeleteButtonForDoer() {
+    fun dareCard_historyState_hidesDeleteButtonForDoer() {
         val completedDare = mockDare.copy(state = DareState.COMPLETED)
 
         composeTestRule.setContent {
             DareCard(
                 dare = completedDare,
-                isDarer = false, // DOER should NOT see delete button for completed dares
+                isDarer = false, // DOER should NOT see delete button for dares in history
             )
         }
 
-        // DOER should not see delete button for completed dares
+        // DOER should not see any action buttons for history dares
         composeTestRule.onNodeWithContentDescription("Delete").assertIsNotDisplayed()
-        // DOER should not see Award Points button either
         composeTestRule.onNodeWithText("Award Points").assertIsNotDisplayed()
     }
 

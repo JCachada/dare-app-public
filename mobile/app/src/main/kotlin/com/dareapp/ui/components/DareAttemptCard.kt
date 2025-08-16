@@ -27,10 +27,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dareapp.data.dares.DareAttempt
 import com.dareapp.data.dares.DareAttemptState
+import com.dareapp.utils.DateUtils
 
 @Composable
 fun DareAttemptCard(
     attempt: DareAttempt,
+    dareName: String,
     onApprove: () -> Unit = {},
     onReject: () -> Unit = {},
     isDarer: Boolean = false,
@@ -49,9 +51,17 @@ fun DareAttemptCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Attempt ID: ${attempt.id.take(8)}...",
+                        text = dareName,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
+                    )
+
+                    Spacer(modifier = Modifier.height(2.dp))
+
+                    Text(
+                        text = "Attempt",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.secondary,
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
@@ -90,7 +100,7 @@ fun DareAttemptCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Submitted: ${attempt.createdAt}",
+                    text = "Submitted: ${DateUtils.formatUserFriendly(attempt.createdAt)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

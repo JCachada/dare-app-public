@@ -232,6 +232,7 @@ fun DareAttemptsScreenContent(
                         items(attempts.sortedByDescending { it.createdAt }) { attempt ->
                             DareAttemptCard(
                                 attempt = attempt,
+                                dareName = dare.title,
                                 onApprove = { onReviewAttempt(attempt) },
                                 onReject = { onReviewAttempt(attempt) },
                                 isDarer = isDarer,

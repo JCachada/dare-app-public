@@ -42,7 +42,7 @@ class DaresScreenCrashTest {
     }
 
     @Test
-    fun daresScreen_darerCanInteractWithCompletedDares() {
+    fun daresScreen_darerCanInteractWithHistoryDares() {
         composeTestRule.setContent {
             DaresScreenWithRepository(
                 repository = daresRepository,
@@ -56,24 +56,14 @@ class DaresScreenCrashTest {
         // Wait for content to load
         composeTestRule.waitForIdle()
 
-        // Switch to Completed tab (test dares might be here)
-        composeTestRule.onNodeWithText("Completed").performClick()
+        // Switch to History tab (test dares might be here)
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
 
-        // For DARER role, Award Points button should be available if there are completed dares
-        // Test that clicking Award Points opens dialog without crashing
-        try {
-            composeTestRule.onNodeWithText("Award Points").assertIsDisplayed()
-            composeTestRule.onNodeWithText("Award Points").performClick()
-            composeTestRule.waitForIdle()
-
-            // Dialog should appear without crashing
-            composeTestRule.onNodeWithText("Award Points").assertIsDisplayed()
-        } catch (e: AssertionError) {
-            // Award Points button might not be visible if no completed dares
-            // This is acceptable - just verify the screen doesn't crash
-            composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
-        }
+        // History dares no longer have Award Points buttons - points are auto-awarded
+        // Just verify the screen doesn't crash when viewing history dares
+        composeTestRule.onNodeWithText("Award Points").assertIsNotDisplayed()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
     }
 
     @Test
@@ -185,17 +175,17 @@ class DaresScreenCrashTest {
 
         composeTestRule.waitForIdle()
 
-        // Switch to Completed tab
-        composeTestRule.onNodeWithText("Completed").performClick()
+        // Switch to History tab
+        composeTestRule.onNodeWithText("History").performClick()
         composeTestRule.waitForIdle()
 
-        // DOER should NOT see delete buttons for completed dares (prevents 403 errors)
+        // DOER should NOT see delete buttons for history dares (prevents 403 errors)
         composeTestRule.onNodeWithContentDescription("Delete").assertIsNotDisplayed()
 
-        // DOER should NOT see Award Points buttons
+        // No one should see Award Points buttons anymore - points are auto-awarded
         composeTestRule.onNodeWithText("Award Points").assertIsNotDisplayed()
 
         // Verify screen remains functional
-        composeTestRule.onNodeWithText("Completed").assertIsDisplayed()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
     }
 }
