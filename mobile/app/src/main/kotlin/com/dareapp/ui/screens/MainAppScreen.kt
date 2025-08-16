@@ -29,7 +29,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import com.dareapp.data.common.DeviceRole
-import com.dareapp.data.dares.DaresRepository
+import com.dareapp.data.dares.DaresRepositoryFactory
 import com.dareapp.data.notifications.NotificationPreferenceRepository
 import com.dareapp.data.notifications.NotificationRepository
 import com.dareapp.data.points.PointsRepository
@@ -56,7 +56,7 @@ fun MainAppScreen(
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
     // Create shared repositories and WebSocket manager
-    val daresRepository = remember { DaresRepository(context) }
+    val daresRepository = remember { DaresRepositoryFactory.create(context) }
     val prizesRepository = remember { PrizesRepository(context) }
     val pointsRepository = remember { PointsRepository(context) }
     val notificationRepository = remember { NotificationRepository() }

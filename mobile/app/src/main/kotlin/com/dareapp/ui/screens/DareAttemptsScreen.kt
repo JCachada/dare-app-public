@@ -40,7 +40,8 @@ import androidx.compose.ui.unit.dp
 import com.dareapp.data.common.DeviceRole
 import com.dareapp.data.dares.Dare
 import com.dareapp.data.dares.DareAttempt
-import com.dareapp.data.dares.DaresRepository
+import com.dareapp.data.dares.DaresRepositoryFactory
+import com.dareapp.data.dares.IDaresRepository
 import com.dareapp.ui.components.DareAttemptCard
 import com.dareapp.ui.components.EmptyState
 import com.dareapp.ui.components.EmptyStateType
@@ -55,7 +56,7 @@ fun DareAttemptsScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val repository = remember { DaresRepository(context) }
+    val repository = remember { DaresRepositoryFactory.create(context) }
     DareAttemptsScreenWithRepository(
         repository = repository,
         dare = dare,
@@ -67,7 +68,7 @@ fun DareAttemptsScreen(
 
 @Composable
 fun DareAttemptsScreenWithRepository(
-    repository: DaresRepository,
+    repository: IDaresRepository,
     dare: Dare,
     deviceId: String,
     role: DeviceRole?,

@@ -19,41 +19,35 @@ import java.net.URL
 
 class DaresRepository(
     private val context: Context,
-) {
+) : IDaresRepository {
     private val gson = Gson()
     private val backendUrl = AppConfig.getBackendBaseUrl(context).removeSuffix("/")
 
     private val _dares = MutableStateFlow<List<Dare>>(emptyList())
-    val dares: StateFlow<List<Dare>> = _dares.asStateFlow()
+    override val dares: StateFlow<List<Dare>> = _dares.asStateFlow()
 
     private val _dareAttempts = MutableStateFlow<List<DareAttempt>>(emptyList())
-    val dareAttempts: StateFlow<List<DareAttempt>> = _dareAttempts.asStateFlow()
+    override val dareAttempts: StateFlow<List<DareAttempt>> = _dareAttempts.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    override val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error.asStateFlow()
+    override val error: StateFlow<String?> = _error.asStateFlow()
 
     init {
         Log.d("DaresRepository", "Initializing with backend URL: $backendUrl")
     }
 
-    suspend fun loadDares(
+    override suspend fun loadDares(
         sessionId: String,
-        state: DareState? = null,
+        state: DareState?,
     ) {
         try {
             _isLoading.value = true
             _error.value = null
 
-            val daresList =
-                if (AppConfig.isTestMode) {
-                    // Return mock test dares for UI testing
-                    createTestDares(sessionId, state)
-                } else {
-                    getDaresBySessionHttp(sessionId, state)
-                }
+            val daresList = getDaresBySessionHttp(sessionId, state)
             _dares.value = daresList
         } catch (e: Exception) {
             _error.value = "Failed to load dares: ${e.message}"
@@ -62,69 +56,14 @@ class DaresRepository(
         }
     }
 
-    private fun createTestDares(
-        sessionId: String,
-        state: DareState?,
-    ): List<Dare> {
-        val testDares =
-            listOf(
-                // Test PROPOSED dare for role-based UI testing
-                Dare(
-                    id = "test-proposed-dare-1",
-                    sessionId = sessionId,
-                    title = "Test Proposed Dare",
-                    conditions = "Complete this test dare to verify UI behavior",
-                    points = 50,
-                    comments = "Test dare for UI testing",
-                    state = DareState.PROPOSED,
-                    isRepeatable = false,
-                    createdAt = "2024-01-01T10:00:00Z",
-                    updatedAt = "2024-01-01T10:00:00Z",
-                ),
-                // Test ACTIVE dare
-                Dare(
-                    id = "test-active-dare-1",
-                    sessionId = sessionId,
-                    title = "Test Active Dare",
-                    conditions = "Complete this active dare",
-                    points = 100,
-                    comments = null,
-                    state = DareState.ACTIVE,
-                    isRepeatable = false,
-                    createdAt = "2024-01-01T09:00:00Z",
-                    updatedAt = "2024-01-01T09:00:00Z",
-                ),
-                // Test REPEATABLE ACTIVE dare
-                Dare(
-                    id = "test-repeatable-dare-1",
-                    sessionId = sessionId,
-                    title = "Test Repeatable Dare",
-                    conditions = "Complete this repeatable dare multiple times",
-                    points = 25,
-                    comments = "This can be done multiple times",
-                    state = DareState.ACTIVE,
-                    isRepeatable = true,
-                    createdAt = "2024-01-01T08:00:00Z",
-                    updatedAt = "2024-01-01T08:00:00Z",
-                ),
-            )
-
-        // Filter by state if specified
-        return if (state != null) {
-            testDares.filter { it.state == state }
-        } else {
-            testDares
-        }
-    }
-
-    suspend fun createDare(
+    override suspend fun createDare(
         sessionId: String,
         title: String,
         conditions: String,
         points: Int,
         comments: String?,
         deviceId: String,
-        isRepeatable: Boolean = false,
+        isRepeatable: Boolean,
     ): Result<Dare> =
         try {
             _isLoading.value = true
@@ -155,13 +94,13 @@ class DaresRepository(
             _isLoading.value = false
         }
 
-    suspend fun updateDare(
+    override suspend fun updateDare(
         dareId: String,
-        title: String? = null,
-        conditions: String? = null,
-        points: Int? = null,
-        comments: String? = null,
-        state: DareState? = null,
+        title: String?,
+        conditions: String?,
+        points: Int?,
+        comments: String?,
+        state: DareState?,
         deviceId: String,
     ): Result<Dare> =
         try {
@@ -195,7 +134,7 @@ class DaresRepository(
             _isLoading.value = false
         }
 
-    suspend fun deleteDare(
+    override suspend fun deleteDare(
         dareId: String,
         deviceId: String,
     ): Result<Unit> =
@@ -218,7 +157,7 @@ class DaresRepository(
             _isLoading.value = false
         }
 
-    suspend fun createDareAttempt(
+    override suspend fun createDareAttempt(
         dareId: String,
         submissionNotes: String?,
         deviceId: String,
@@ -248,7 +187,7 @@ class DaresRepository(
             _isLoading.value = false
         }
 
-    suspend fun reviewDareAttempt(
+    override suspend fun reviewDareAttempt(
         attemptId: String,
         state: DareAttemptState,
         reviewNotes: String?,
@@ -282,9 +221,9 @@ class DaresRepository(
             _isLoading.value = false
         }
 
-    suspend fun loadDareAttemptsBySession(
+    override suspend fun loadDareAttemptsBySession(
         sessionId: String,
-        state: DareAttemptState? = null,
+        state: DareAttemptState?,
     ) {
         try {
             _isLoading.value = true
@@ -299,7 +238,7 @@ class DaresRepository(
         }
     }
 
-    suspend fun loadDareAttemptsByDare(dareId: String): Result<List<DareAttempt>> =
+    override suspend fun loadDareAttemptsByDare(dareId: String): Result<List<DareAttempt>> =
         try {
             _isLoading.value = true
             _error.value = null
@@ -313,7 +252,7 @@ class DaresRepository(
             _isLoading.value = false
         }
 
-    fun clearError() {
+    override fun clearError() {
         _error.value = null
     }
 

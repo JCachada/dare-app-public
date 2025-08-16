@@ -43,7 +43,8 @@ import com.dareapp.data.common.DeviceRole
 import com.dareapp.data.dares.Dare
 import com.dareapp.data.dares.DareAttempt
 import com.dareapp.data.dares.DareState
-import com.dareapp.data.dares.DaresRepository
+import com.dareapp.data.dares.DaresRepositoryFactory
+import com.dareapp.data.dares.IDaresRepository
 import com.dareapp.data.points.PointsRepository
 import com.dareapp.ui.components.CreateDareDialog
 import com.dareapp.ui.components.DareAttemptCard
@@ -59,7 +60,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun DaresScreen() {
     val context = LocalContext.current
-    val daresRepository = remember { DaresRepository(context) }
+    val daresRepository = remember { DaresRepositoryFactory.create(context) }
     val pointsRepository = remember { PointsRepository(context) }
     DaresScreenWithRepository(
         repository = daresRepository,
@@ -72,7 +73,7 @@ fun DaresScreen() {
 
 @Composable
 fun DaresScreenWithRepository(
-    repository: DaresRepository,
+    repository: IDaresRepository,
     pointsRepository: PointsRepository,
     sessionId: String,
     deviceId: String,

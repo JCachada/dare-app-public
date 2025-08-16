@@ -4,7 +4,7 @@ package com.dareapp.data.websocket
 
 import android.content.Context
 import com.dareapp.AppConfig
-import com.dareapp.data.dares.DaresRepository
+import com.dareapp.data.dares.IDaresRepository
 import com.dareapp.data.notifications.InAppNotification
 import com.dareapp.data.notifications.NotificationRepository
 import com.dareapp.data.notifications.NotificationType
@@ -20,7 +20,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 class WebSocketManager(
     private val context: Context,
-    private val daresRepository: DaresRepository,
+    private val daresRepository: IDaresRepository,
     private val prizesRepository: PrizesRepository,
     private val notificationRepository: NotificationRepository,
 ) {
