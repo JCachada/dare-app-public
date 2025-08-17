@@ -32,6 +32,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dareapp.data.prizes.Prize
 import com.dareapp.data.prizes.PrizeState
+import com.dareapp.ui.theme.NoirColors
+import com.dareapp.ui.theme.NoirDimens
+import com.dareapp.ui.theme.seductivePulse
 
 @Composable
 fun PrizeCard(
@@ -45,10 +48,11 @@ fun PrizeCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = NoirDimens.elevationCard),
+        shape = MaterialTheme.shapes.small,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(NoirDimens.cardPad),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -62,7 +66,7 @@ fun PrizeCard(
                         fontWeight = FontWeight.Bold,
                     )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(NoirDimens.gutter / 3))
 
                     Text(
                         text = "Cost: ${prize.cost} points",
@@ -75,7 +79,7 @@ fun PrizeCard(
             }
 
             if (prize.description.isNotBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(NoirDimens.gutter))
                 Text(
                     text = prize.description,
                     style = MaterialTheme.typography.bodyMedium,
@@ -85,7 +89,7 @@ fun PrizeCard(
 
             prize.comments?.let { comments ->
                 if (comments.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(NoirDimens.gutter))
                     Text(
                         text = "Comments: $comments",
                         style = MaterialTheme.typography.bodySmall,
@@ -95,7 +99,7 @@ fun PrizeCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(NoirDimens.rowGap))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -106,11 +110,14 @@ fun PrizeCard(
                         // Only Darers can approve/reject proposed prizes
                         if (isDarer) {
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(NoirDimens.gutter),
                             ) {
                                 IconButton(
                                     onClick = onApprove,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(NoirDimens.hitArea * 0.67f)
+                                            .seductivePulse(),
                                 ) {
                                     Icon(
                                         Icons.Default.Check,
@@ -120,7 +127,10 @@ fun PrizeCard(
                                 }
                                 IconButton(
                                     onClick = onReject,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(NoirDimens.hitArea * 0.67f)
+                                            .seductivePulse(),
                                 ) {
                                     Icon(
                                         Icons.Default.Close,
@@ -138,14 +148,17 @@ fun PrizeCard(
                             Button(
                                 onClick = { if (hasEnoughPoints) onRedeem() },
                                 enabled = hasEnoughPoints,
-                                modifier = Modifier.height(36.dp),
+                                modifier =
+                                    Modifier
+                                        .height(NoirDimens.hitArea * 0.75f)
+                                        .seductivePulse(),
                             ) {
                                 Icon(
                                     Icons.Default.ShoppingCart,
                                     contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
+                                    modifier = Modifier.size(NoirDimens.iconChip),
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
+                                Spacer(modifier = Modifier.width(NoirDimens.gutter / 3))
                                 Text(if (hasEnoughPoints) "Redeem" else "Not enough points")
                             }
                         }
@@ -155,7 +168,10 @@ fun PrizeCard(
                         if (isDarer) {
                             IconButton(
                                 onClick = onDelete,
-                                modifier = Modifier.size(32.dp),
+                                modifier =
+                                    Modifier
+                                        .size(32.dp)
+                                        .seductivePulse(),
                             ) {
                                 Icon(
                                     Icons.Default.Delete,
@@ -173,23 +189,23 @@ fun PrizeCard(
 
 @Composable
 private fun StateChip(state: String) {
-    val color =
+    val (color, satinTint) =
         when (state) {
-            "PROPOSED" -> MaterialTheme.colorScheme.tertiary
-            "AVAILABLE" -> MaterialTheme.colorScheme.primary
-            "REDEEMED" -> MaterialTheme.colorScheme.secondary
-            "REJECTED" -> MaterialTheme.colorScheme.error
-            else -> MaterialTheme.colorScheme.outline
+            "PROPOSED" -> MaterialTheme.colorScheme.secondary to NoirColors.GoldTint
+            "AVAILABLE" -> MaterialTheme.colorScheme.primary to NoirColors.SecondaryTint
+            "REDEEMED" -> NoirColors.Gold to NoirColors.GoldTint
+            "REJECTED" -> NoirColors.ErrorFg to NoirColors.ErrorTint
+            else -> MaterialTheme.colorScheme.onSurfaceVariant to NoirColors.SecondaryTint
         }
 
     Surface(
-        color = color.copy(alpha = 0.1f),
+        color = satinTint,
         shape = MaterialTheme.shapes.small,
-        modifier = Modifier.padding(4.dp),
+        modifier = Modifier.padding(NoirDimens.gutter / 3),
     ) {
         Text(
             text = state,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = NoirDimens.gutter, vertical = NoirDimens.gutter / 3),
             style = MaterialTheme.typography.labelSmall,
             color = color,
         )

@@ -25,11 +25,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dareapp.data.dares.Dare
 import com.dareapp.data.dares.DareState
+import com.dareapp.ui.theme.NoirColors
+import com.dareapp.ui.theme.NoirDimens
+import com.dareapp.ui.theme.seductivePulse
 import com.dareapp.utils.DateUtils
 
 @Composable
@@ -45,10 +47,11 @@ fun DareCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = NoirDimens.elevationCard),
+        shape = MaterialTheme.shapes.small,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(NoirDimens.cardPad),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -62,7 +65,7 @@ fun DareCard(
                         fontWeight = FontWeight.Bold,
                     )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(NoirDimens.gutter / 3))
 
                     Text(
                         text = dare.conditions,
@@ -71,7 +74,7 @@ fun DareCard(
                     )
 
                     if (dare.isRepeatable) {
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(NoirDimens.gutter / 3))
                         Text(
                             text = "⟳ Repeatable",
                             style = MaterialTheme.typography.bodySmall,
@@ -83,7 +86,7 @@ fun DareCard(
                 StateChip(state = dare.state.name)
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(NoirDimens.gutter))
 
             // Add completion timestamp for completed dares
             if (dare.state == DareState.COMPLETED) {
@@ -107,7 +110,7 @@ fun DareCard(
                 )
 
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(NoirDimens.gutter),
                 ) {
                     when (dare.state) {
                         DareState.PROPOSED -> {
@@ -115,17 +118,23 @@ fun DareCard(
                                 // DARER can approve/reject proposed dares
                                 IconButton(
                                     onClick = onApprove,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(NoirDimens.hitArea * 0.67f)
+                                            .seductivePulse(),
                                 ) {
                                     Icon(
                                         Icons.Default.Check,
                                         contentDescription = "Approve",
-                                        tint = Color(0xFF4CAF50),
+                                        tint = NoirColors.SuccessFg,
                                     )
                                 }
                                 IconButton(
                                     onClick = onReject,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(NoirDimens.hitArea * 0.67f)
+                                            .seductivePulse(),
                                 ) {
                                     Icon(
                                         Icons.Default.Close,
@@ -138,7 +147,10 @@ fun DareCard(
                                 if (dare.proposerDeviceId == deviceId) {
                                     IconButton(
                                         onClick = onDelete,
-                                        modifier = Modifier.size(32.dp),
+                                        modifier =
+                                            Modifier
+                                                .size(NoirDimens.hitArea * 0.67f)
+                                                .seductivePulse(),
                                     ) {
                                         Icon(
                                             Icons.Default.Delete,
@@ -155,7 +167,10 @@ fun DareCard(
                                 if (!isDarer) {
                                     Button(
                                         onClick = onSubmitAttempt,
-                                        modifier = Modifier.height(32.dp),
+                                        modifier =
+                                            Modifier
+                                                .height(NoirDimens.hitArea * 0.67f)
+                                                .seductivePulse(),
                                     ) {
                                         Text("Submit Attempt")
                                     }
@@ -163,7 +178,10 @@ fun DareCard(
                                     // DARER can delete active dares
                                     IconButton(
                                         onClick = onDelete,
-                                        modifier = Modifier.size(32.dp),
+                                        modifier =
+                                            Modifier
+                                                .size(NoirDimens.hitArea * 0.67f)
+                                                .seductivePulse(),
                                     ) {
                                         Icon(
                                             Icons.Default.Delete,
@@ -177,7 +195,10 @@ fun DareCard(
                                 if (!isDarer) {
                                     Button(
                                         onClick = onComplete,
-                                        modifier = Modifier.height(32.dp),
+                                        modifier =
+                                            Modifier
+                                                .height(NoirDimens.hitArea * 0.67f)
+                                                .seductivePulse(),
                                     ) {
                                         Text("Complete")
                                     }
@@ -185,7 +206,10 @@ fun DareCard(
                                     // DARER can delete active dares
                                     IconButton(
                                         onClick = onDelete,
-                                        modifier = Modifier.size(32.dp),
+                                        modifier =
+                                            Modifier
+                                                .size(NoirDimens.hitArea * 0.67f)
+                                                .seductivePulse(),
                                     ) {
                                         Icon(
                                             Icons.Default.Delete,
@@ -201,17 +225,23 @@ fun DareCard(
                                 // DARER can approve (complete) or reject submitted dares
                                 IconButton(
                                     onClick = onApprove,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(NoirDimens.hitArea * 0.67f)
+                                            .seductivePulse(),
                                 ) {
                                     Icon(
                                         Icons.Default.Check,
                                         contentDescription = "Approve",
-                                        tint = Color(0xFF4CAF50),
+                                        tint = NoirColors.SuccessFg,
                                     )
                                 }
                                 IconButton(
                                     onClick = onReject,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(NoirDimens.hitArea * 0.67f)
+                                            .seductivePulse(),
                                 ) {
                                     Icon(
                                         Icons.Default.Close,
@@ -234,7 +264,10 @@ fun DareCard(
                             if (isDarer) {
                                 IconButton(
                                     onClick = onDelete,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(NoirDimens.hitArea * 0.67f)
+                                            .seductivePulse(),
                                 ) {
                                     Icon(
                                         Icons.Default.Delete,
@@ -249,7 +282,10 @@ fun DareCard(
                             if (isDarer) {
                                 IconButton(
                                     onClick = onDelete,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier =
+                                        Modifier
+                                            .size(NoirDimens.hitArea * 0.67f)
+                                            .seductivePulse(),
                                 ) {
                                     Icon(
                                         Icons.Default.Delete,
@@ -265,7 +301,7 @@ fun DareCard(
 
             dare.comments?.let { comments ->
                 if (comments.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(NoirDimens.gutter))
                     Text(
                         text = "Comments: $comments",
                         style = MaterialTheme.typography.bodySmall,
@@ -279,24 +315,24 @@ fun DareCard(
 
 @Composable
 private fun StateChip(state: String) {
-    val (displayText, color) =
+    val (displayText, color, satinTint) =
         when (state) {
-            "PROPOSED" -> "PROPOSED" to MaterialTheme.colorScheme.secondary
-            "ACTIVE" -> "ACTIVE" to MaterialTheme.colorScheme.primary
-            "IN_REVIEW" -> "IN REVIEW" to MaterialTheme.colorScheme.outline
-            "COMPLETED" -> "COMPLETED" to Color(0xFF34C759) // Success green from our theme
-            "REJECTED" -> "REJECTED" to MaterialTheme.colorScheme.error
-            else -> state to MaterialTheme.colorScheme.outline
+            "PROPOSED" -> Triple("PROPOSED", MaterialTheme.colorScheme.secondary, NoirColors.GoldTint)
+            "ACTIVE" -> Triple("ACTIVE", MaterialTheme.colorScheme.primary, NoirColors.SecondaryTint)
+            "IN_REVIEW" -> Triple("IN REVIEW", NoirColors.Gold, NoirColors.GoldTint)
+            "COMPLETED" -> Triple("COMPLETED", NoirColors.SuccessFg, NoirColors.SuccessTint)
+            "REJECTED" -> Triple("REJECTED", NoirColors.ErrorFg, NoirColors.ErrorTint)
+            else -> Triple(state, MaterialTheme.colorScheme.onSurfaceVariant, NoirColors.SecondaryTint)
         }
 
     Surface(
-        color = color.copy(alpha = 0.1f),
+        color = satinTint,
         shape = MaterialTheme.shapes.small,
-        modifier = Modifier.padding(4.dp),
+        modifier = Modifier.padding(NoirDimens.gutter / 3),
     ) {
         Text(
             text = displayText,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = NoirDimens.gutter, vertical = NoirDimens.gutter / 3),
             style = MaterialTheme.typography.labelSmall,
             color = color,
         )

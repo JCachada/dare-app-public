@@ -27,12 +27,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dareapp.data.notifications.NotificationPreference
+import com.dareapp.ui.theme.NoirDimens
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,7 +52,17 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = {
+                    Text(
+                        text = "Settings",
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                },
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    ),
             )
         },
     ) { paddingValues ->
@@ -59,11 +71,11 @@ fun SettingsScreen(
                 modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .padding(horizontal = NoirDimens.margin),
+            verticalArrangement = Arrangement.spacedBy(NoirDimens.margin),
         ) {
             item {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(NoirDimens.gutter))
             }
 
             // Session Information
@@ -93,7 +105,7 @@ fun SettingsScreen(
             }
 
             item {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(NoirDimens.margin))
             }
         }
     }
@@ -113,9 +125,10 @@ private fun SessionInfoCard(
             CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
             ),
+        shape = MaterialTheme.shapes.small,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(NoirDimens.cardPad),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -125,7 +138,7 @@ private fun SessionInfoCard(
                     contentDescription = "Session Info",
                     tint = MaterialTheme.colorScheme.primary,
                 )
-                Spacer(modifier = Modifier.padding(4.dp))
+                Spacer(modifier = Modifier.padding(NoirDimens.gutter / 3))
                 Text(
                     text = "Session Information",
                     style = MaterialTheme.typography.titleMedium,
@@ -133,7 +146,7 @@ private fun SessionInfoCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(NoirDimens.rowGap))
 
             if (sessionId != null) {
                 Row(
@@ -163,7 +176,7 @@ private fun SessionInfoCard(
             }
 
             if (deviceId != null) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(NoirDimens.gutter))
                 Text(
                     text = "Device ID",
                     style = MaterialTheme.typography.bodySmall,
@@ -176,7 +189,7 @@ private fun SessionInfoCard(
             }
 
             if (deviceRole != null) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(NoirDimens.gutter))
                 Text(
                     text = "Role",
                     style = MaterialTheme.typography.bodySmall,
@@ -194,7 +207,7 @@ private fun SessionInfoCard(
             }
 
             if (friendlyName != null) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(NoirDimens.gutter))
                 Text(
                     text = "Device Name",
                     style = MaterialTheme.typography.bodySmall,
@@ -216,9 +229,10 @@ private fun NotificationPreferencesCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(NoirDimens.cardPad),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -228,7 +242,7 @@ private fun NotificationPreferencesCard(
                     contentDescription = "Notifications",
                     tint = MaterialTheme.colorScheme.primary,
                 )
-                Spacer(modifier = Modifier.padding(4.dp))
+                Spacer(modifier = Modifier.padding(NoirDimens.gutter / 3))
                 Text(
                     text = "In App Notifications",
                     style = MaterialTheme.typography.titleMedium,
@@ -236,7 +250,7 @@ private fun NotificationPreferencesCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(NoirDimens.rowGap))
 
             // Default notification types if no preferences loaded
             val defaultTypes =
@@ -280,9 +294,10 @@ private fun NotificationPreferencesCard(
 private fun AppActionsCard(onResetPairing: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(NoirDimens.cardPad),
         ) {
             Text(
                 text = "App Actions",
@@ -290,7 +305,7 @@ private fun AppActionsCard(onResetPairing: () -> Unit) {
                 fontWeight = FontWeight.Bold,
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(NoirDimens.rowGap))
 
             OutlinedButton(
                 onClick = onResetPairing,
@@ -300,7 +315,7 @@ private fun AppActionsCard(onResetPairing: () -> Unit) {
                     imageVector = Icons.AutoMirrored.Filled.ExitToApp,
                     contentDescription = "Reset Pairing",
                 )
-                Spacer(modifier = Modifier.padding(4.dp))
+                Spacer(modifier = Modifier.padding(NoirDimens.gutter / 3))
                 Text("Reset Pairing")
             }
 

@@ -2,13 +2,16 @@
 // ABOUTME: Central hub for the paired app experience with tab navigation
 package com.dareapp.ui.screens
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -28,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
 import com.dareapp.data.common.DeviceRole
 import com.dareapp.data.dares.DaresRepositoryFactory
 import com.dareapp.data.notifications.NotificationPreferenceRepository
@@ -36,6 +40,8 @@ import com.dareapp.data.points.PointsRepository
 import com.dareapp.data.prizes.PrizesRepository
 import com.dareapp.data.websocket.WebSocketManager
 import com.dareapp.ui.components.NotificationBanner
+import com.dareapp.ui.theme.NoirColors
+import com.dareapp.ui.theme.NoirDimens
 import kotlinx.coroutines.launch
 
 data class BottomNavItem(
@@ -111,11 +117,31 @@ fun MainAppScreen(
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                tonalElevation = 0.dp,
+                modifier =
+                    Modifier.border(
+                        width = NoirDimens.borderWidth,
+                        color = NoirColors.BorderSubtle,
+                    ),
+            ) {
                 navigationItems.forEachIndexed { index, item ->
                     NavigationBarItem(
-                        icon = { Icon(item.icon, contentDescription = item.title) },
-                        label = { Text(item.title) },
+                        icon = {
+                            Icon(
+                                item.icon,
+                                contentDescription = item.title,
+                                modifier = Modifier.size(NoirDimens.iconNav),
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = item.title,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        },
                         selected = selectedTabIndex == index,
                         onClick = { selectedTabIndex = index },
                     )
@@ -148,7 +174,6 @@ private fun SettingsScreenWithRepository(
     onResetPairing: () -> Unit = {},
 ) {
     val preferences by notificationPreferenceRepository.preferences.collectAsState()
-    val isLoading by notificationPreferenceRepository.isLoading.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val clipboardManager = LocalClipboardManager.current
 

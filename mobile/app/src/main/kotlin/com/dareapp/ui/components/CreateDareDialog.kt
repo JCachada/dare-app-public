@@ -21,8 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.dareapp.data.dares.DareState
+import com.dareapp.ui.theme.NoirDimens
+import com.dareapp.ui.theme.seductivePulse
 
 @Composable
 fun CreateDareDialog(
@@ -41,7 +42,7 @@ fun CreateDareDialog(
         title = { Text("Create New Dare") },
         text = {
             Column(
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(NoirDimens.margin),
             ) {
                 OutlinedTextField(
                     value = title,
@@ -88,7 +89,7 @@ fun CreateDareDialog(
                     )
                     Text(
                         text = "Repeatable (can be completed multiple times)",
-                        modifier = Modifier.padding(start = 8.dp),
+                        modifier = Modifier.padding(start = NoirDimens.gutter),
                     )
                 }
             }
@@ -103,12 +104,16 @@ fun CreateDareDialog(
                     }
                 },
                 enabled = title.isNotBlank() && conditions.isNotBlank(),
+                modifier = Modifier.seductivePulse(),
             ) {
                 Text("Create")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.seductivePulse(),
+            ) {
                 Text("Cancel")
             }
         },

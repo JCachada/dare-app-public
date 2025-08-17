@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.dareapp.ui.theme.seductivePulse
 
 @Composable
 fun CreatePrizeDialog(
@@ -72,12 +73,16 @@ fun CreatePrizeDialog(
                     }
                 },
                 enabled = title.isNotBlank() && description.isNotBlank(),
+                modifier = Modifier.seductivePulse(),
             ) {
                 Text("Create")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.seductivePulse(),
+            ) {
                 Text("Cancel")
             }
         },

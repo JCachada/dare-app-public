@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -27,6 +28,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -55,6 +57,9 @@ import com.dareapp.ui.components.EmptyStateType
 import com.dareapp.ui.components.SortBar
 import com.dareapp.ui.components.SortOption
 import com.dareapp.ui.components.SubmitAttemptDialog
+import com.dareapp.ui.theme.NoirColors
+import com.dareapp.ui.theme.NoirDimens
+import com.dareapp.ui.theme.seductivePulse
 import com.dareapp.utils.ListUtils
 import kotlinx.coroutines.launch
 
@@ -391,21 +396,33 @@ fun DaresScreenContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Dares") },
+                title = {
+                    Text(
+                        text = "Dares",
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                },
                 actions = {
                     Avatar(
                         deviceId = deviceId,
                         deviceFriendlyName = deviceFriendlyName,
-                        size = 32.dp,
+                        size = NoirDimens.iconHeader + 14.dp,
                         clickable = true,
-                        modifier = Modifier.padding(end = 8.dp),
+                        modifier = Modifier.padding(end = NoirDimens.gutter),
                     )
                     Text(
                         text = "$currentPoints pts",
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(end = 16.dp),
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.padding(end = NoirDimens.margin),
                     )
                 },
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        actionIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    ),
             )
         },
         floatingActionButton = {
@@ -420,8 +437,17 @@ fun DaresScreenContent(
             if (shouldShowCreateButton) {
                 FloatingActionButton(
                     onClick = onCreateDare,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.seductivePulse(),
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Dare")
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = "Add Dare",
+                        modifier = Modifier.size(NoirDimens.iconHeader + 6.dp),
+                        tint = NoirColors.Gold,
+                    )
                 }
             }
         },
@@ -432,25 +458,36 @@ fun DaresScreenContent(
                     .fillMaxSize()
                     .padding(paddingValues),
         ) {
-            // TabRow spans full width (no horizontal padding)
-            TabRow(selectedTabIndex = selectedTab) {
+            TabRow(
+                selectedTabIndex = selectedTab,
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                indicator = { },
+                divider = { },
+            ) {
                 tabs.forEachIndexed { index, title ->
                     Tab(
                         selected = selectedTab == index,
                         onClick = { selectedTab = index },
-                        text = { Text(title) },
+                        text = {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        },
+                        selectedContentColor = MaterialTheme.colorScheme.primary,
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
 
-            // Sort Bar with horizontal padding
             SortBar(
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = NoirDimens.margin),
                 currentSort = currentSort,
                 onSortChange = { currentSort = it },
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(NoirDimens.gutter))
 
             when {
                 isLoading -> {
@@ -466,16 +503,18 @@ fun DaresScreenContent(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
+                                .padding(horizontal = NoirDimens.margin),
                         colors =
                             CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                             ),
+                        shape = MaterialTheme.shapes.small,
                     ) {
                         Text(
                             text = "Error: $error",
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(NoirDimens.cardPad),
                             color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
@@ -492,11 +531,11 @@ fun DaresScreenContent(
                     val sortedDares = ListUtils.sortDares(tabFilteredDares, currentSort)
 
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(NoirDimens.gutter),
                         modifier =
                             Modifier
                                 .fillMaxHeight()
-                                .padding(horizontal = 16.dp),
+                                .padding(horizontal = NoirDimens.margin),
                     ) {
                         // Show dares for all tabs
                         items(sortedDares) { dare ->

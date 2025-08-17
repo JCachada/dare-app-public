@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.dareapp.data.notifications.InAppNotification
 import com.dareapp.data.notifications.NotificationType
+import com.dareapp.ui.theme.NoirColors
+import com.dareapp.ui.theme.seductivePulse
 import kotlinx.coroutines.delay
 
 @Composable
@@ -78,7 +80,7 @@ fun NotificationBanner(
                     Icon(
                         imageVector = getNotificationIcon(notif.type),
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = getNotificationTextColor(notif.type),
                     )
 
                     Column(
@@ -87,22 +89,23 @@ fun NotificationBanner(
                         Text(
                             text = notif.title,
                             style = MaterialTheme.typography.titleSmall,
-                            color = Color.White,
+                            color = getNotificationTextColor(notif.type),
                         )
                         Text(
                             text = notif.message,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.9f),
+                            color = getNotificationTextColor(notif.type).copy(alpha = 0.9f),
                         )
                     }
 
                     IconButton(
                         onClick = { onDismiss(notif.id) },
+                        modifier = Modifier.seductivePulse(),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Dismiss",
-                            tint = Color.White,
+                            tint = getNotificationTextColor(notif.type),
                         )
                     }
                 }
@@ -114,11 +117,21 @@ fun NotificationBanner(
 @Composable
 private fun getNotificationColor(type: NotificationType): Color =
     when (type) {
+        NotificationType.DARE_COMPLETED -> NoirColors.SecondaryTint
+        NotificationType.POINTS_AWARDED -> NoirColors.SuccessTint
+        NotificationType.PRIZE_REDEEMED -> NoirColors.GoldTint
+        NotificationType.SESSION_UPDATE -> NoirColors.InfoTint
+        NotificationType.ERROR -> NoirColors.ErrorTint
+    }
+
+@Composable
+private fun getNotificationTextColor(type: NotificationType): Color =
+    when (type) {
         NotificationType.DARE_COMPLETED -> MaterialTheme.colorScheme.primary
-        NotificationType.POINTS_AWARDED -> Color(0xFF4CAF50) // Green
-        NotificationType.PRIZE_REDEEMED -> Color(0xFFFF9800) // Orange
-        NotificationType.SESSION_UPDATE -> MaterialTheme.colorScheme.secondary
-        NotificationType.ERROR -> MaterialTheme.colorScheme.error
+        NotificationType.POINTS_AWARDED -> NoirColors.SuccessFg
+        NotificationType.PRIZE_REDEEMED -> NoirColors.Gold
+        NotificationType.SESSION_UPDATE -> NoirColors.InfoFg
+        NotificationType.ERROR -> NoirColors.ErrorFg
     }
 
 private fun getNotificationIcon(type: NotificationType): ImageVector =
