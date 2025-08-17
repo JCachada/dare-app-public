@@ -186,7 +186,6 @@ fun DareAttemptsScreenContent(
                     Text(
                         text = "${dare.points} points",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium,
                     )
                 }

@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -15,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
@@ -136,9 +138,45 @@ fun DareAppNavigation() {
 
 @Composable
 fun DareAppTheme(content: @Composable () -> Unit) {
-    MaterialTheme {
-        content()
-    }
+    val darkSensualColors =
+        darkColorScheme(
+            // Primary - Bronze/gold accent, warmer but not flashy
+            primary = Color(0xFFB08D57), // Bronze/gold accent
+            onPrimary = Color(0xFF1E1E1E), // Dark grey for text/icons on bronze
+            primaryContainer = Color(0xFF8A6F43), // Darker bronze container
+            onPrimaryContainer = Color(0xFFE0E0E0), // Light grey on bronze container
+            // Secondary - Muted wine red, elegant but restrained
+            secondary = Color(0xFF7E223D), // Muted wine red
+            onSecondary = Color(0xFFE6E6E6), // Light grey for readability on red
+            secondaryContainer = Color(0xFF5D1A2E), // Darker wine container
+            onSecondaryContainer = Color(0xFFE6E6E6), // Light grey on wine container
+            // Tertiary - Copper/earthy bronze supporting accent
+            tertiary = Color(0xFF8C5A3C), // Copper/earthy bronze
+            onTertiary = Color(0xFFE6E6E6), // Light grey for readability
+            tertiaryContainer = Color(0xFF6B442D), // Darker copper container
+            onTertiaryContainer = Color(0xFFE6E6E6), // Light grey on copper container
+            // Background - Standard dark grey for comfort
+            background = Color(0xFF121212), // Standard dark grey
+            onBackground = Color(0xFFE0E0E0), // Light grey for body text
+            // Surface - Material 3 standard card surfaces
+            surface = Color(0xFF1E1E1E), // Slightly lighter card surfaces
+            onSurface = Color(0xFFE0E0E0), // Text/icons on surface
+            surfaceVariant = Color(0xFF2A2A2A), // Surface variant
+            onSurfaceVariant = Color(0xFFB0B0B0), // Text on surface variants
+            // Outline - Neutral divider lines
+            outline = Color(0xFF8E8E8E), // Neutral divider lines
+            outlineVariant = Color(0xFF6E6E6E), // Subtle variant borders
+            // Error colors - keep semantic red
+            error = Color(0xFFF44336), // Standard red for errors
+            onError = Color(0xFFFFFFFF), // White text on error
+            errorContainer = Color(0xFF5D1A2E), // Dark wine for error containers
+            onErrorContainer = Color(0xFFFFB3C1), // Light text on error containers
+        )
+
+    MaterialTheme(
+        colorScheme = darkSensualColors,
+        content = content,
+    )
 }
 
 @Preview(showBackground = true)

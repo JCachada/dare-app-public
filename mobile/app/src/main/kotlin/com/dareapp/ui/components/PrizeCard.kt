@@ -67,7 +67,6 @@ fun PrizeCard(
                     Text(
                         text = "Cost: ${prize.cost} points",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium,
                     )
                 }

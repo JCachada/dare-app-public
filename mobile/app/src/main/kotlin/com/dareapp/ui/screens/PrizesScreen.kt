@@ -278,9 +278,9 @@ fun PrizesScreenContent(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(horizontal = 16.dp),
+                    .padding(paddingValues),
         ) {
+            // TabRow spans full width (no horizontal padding)
             TabRow(selectedTabIndex = selectedTab) {
                 tabs.forEachIndexed { index, title ->
                     Tab(
@@ -291,8 +291,9 @@ fun PrizesScreenContent(
                 }
             }
 
-            // Sort Bar
+            // Sort Bar with horizontal padding
             SortBar(
+                modifier = Modifier.padding(horizontal = 16.dp),
                 currentSort = currentSort,
                 onSortChange = { currentSort = it },
             )
@@ -310,7 +311,10 @@ fun PrizesScreenContent(
                 }
                 error != null -> {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
                         colors =
                             CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -337,7 +341,10 @@ fun PrizesScreenContent(
 
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxHeight(),
+                        modifier =
+                            Modifier
+                                .fillMaxHeight()
+                                .padding(horizontal = 16.dp),
                     ) {
                         items(sortedPrizes) { prize ->
                             PrizeCard(

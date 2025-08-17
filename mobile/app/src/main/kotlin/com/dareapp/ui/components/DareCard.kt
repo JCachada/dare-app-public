@@ -75,7 +75,6 @@ fun DareCard(
                         Text(
                             text = "⟳ Repeatable",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium,
                         )
                     }
@@ -105,7 +104,6 @@ fun DareCard(
                     text = "${dare.points} points",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary,
                 )
 
                 Row(
@@ -122,7 +120,7 @@ fun DareCard(
                                     Icon(
                                         Icons.Default.Check,
                                         contentDescription = "Approve",
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = Color(0xFF4CAF50),
                                     )
                                 }
                                 IconButton(
@@ -208,7 +206,7 @@ fun DareCard(
                                     Icon(
                                         Icons.Default.Check,
                                         contentDescription = "Approve",
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = Color(0xFF4CAF50),
                                     )
                                 }
                                 IconButton(
@@ -283,10 +281,10 @@ fun DareCard(
 private fun StateChip(state: String) {
     val (displayText, color) =
         when (state) {
-            "PROPOSED" -> "PROPOSED" to MaterialTheme.colorScheme.tertiary
+            "PROPOSED" -> "PROPOSED" to MaterialTheme.colorScheme.secondary
             "ACTIVE" -> "ACTIVE" to MaterialTheme.colorScheme.primary
-            "IN_REVIEW" -> "IN REVIEW" to Color.Gray
-            "COMPLETED" -> "COMPLETED" to Color(0xFF4CAF50) // Green
+            "IN_REVIEW" -> "IN REVIEW" to MaterialTheme.colorScheme.outline
+            "COMPLETED" -> "COMPLETED" to Color(0xFF34C759) // Success green from our theme
             "REJECTED" -> "REJECTED" to MaterialTheme.colorScheme.error
             else -> state to MaterialTheme.colorScheme.outline
         }

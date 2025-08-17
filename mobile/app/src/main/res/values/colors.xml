@@ -1,12 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dare App Brand Colors -->
-    <color name="dare_primary">#2E86AB</color>
-    <color name="dare_primary_dark">#1A5F7A</color>
-    <color name="dare_accent">#FF6B35</color>
-    <color name="dare_background">#F7F9FC</color>
-    <color name="dare_surface">#FFFFFF</color>
-    <color name="dare_secondary">#E8F4F8</color>
+    <!-- Dare App Material3 Theme - Refined Bronze & Wine -->
+    <color name="dare_primary">#B08D57</color>          <!-- Bronze/gold accent -->
+    <color name="dare_on_primary">#1E1E1E</color>       <!-- Dark grey on bronze -->
+    <color name="dare_primary_container">#8A6F43</color><!-- Darker bronze container -->
+
+    <color name="dare_secondary">#7E223D</color>        <!-- Muted wine red -->
+    <color name="dare_on_secondary">#E6E6E6</color>     <!-- Light grey on wine -->
+    <color name="dare_secondary_container">#5D1A2E</color><!-- Darker wine container -->
+
+    <color name="dare_tertiary">#8C5A3C</color>         <!-- Copper/earthy bronze -->
+    <color name="dare_on_tertiary">#E6E6E6</color>      <!-- Light grey on copper -->
+    <color name="dare_tertiary_container">#6B442D</color><!-- Darker copper container -->
+
+    <color name="dare_background">#121212</color>       <!-- Standard dark grey -->
+    <color name="dare_on_background">#E0E0E0</color>    <!-- Light grey body text -->
+
+    <color name="dare_surface">#1E1E1E</color>          <!-- Card surfaces -->
+    <color name="dare_on_surface">#E0E0E0</color>       <!-- Text on surfaces -->
+    <color name="dare_surface_variant">#2A2A2A</color>  <!-- Surface variant -->
+    <color name="dare_on_surface_variant">#B0B0B0</color><!-- Text on surface variants -->
+
+    <color name="dare_outline">#8E8E8E</color>          <!-- Neutral divider lines -->
+    <color name="dare_outline_variant">#6E6E6E</color>  <!-- Subtle borders -->
+
+    <!-- Semantic colors -->
+    <color name="dare_success">#4CAF50</color>          <!-- Green for success -->
+    <color name="dare_warning">#FF9800</color>          <!-- Orange for warnings -->
+    <color name="dare_error">#F44336</color>            <!-- Red for errors -->
 
     <!-- Standard Material Colors -->
     <color name="black">#FF000000</color>
