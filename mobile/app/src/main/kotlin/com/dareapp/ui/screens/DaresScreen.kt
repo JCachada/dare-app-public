@@ -46,6 +46,7 @@ import com.dareapp.data.dares.DareState
 import com.dareapp.data.dares.DaresRepositoryFactory
 import com.dareapp.data.dares.IDaresRepository
 import com.dareapp.data.points.PointsRepository
+import com.dareapp.ui.components.Avatar
 import com.dareapp.ui.components.CreateDareDialog
 import com.dareapp.ui.components.DareAttemptCard
 import com.dareapp.ui.components.DareCard
@@ -78,6 +79,7 @@ fun DaresScreenWithRepository(
     sessionId: String,
     deviceId: String,
     role: DeviceRole?,
+    deviceFriendlyName: String? = null,
 ) {
     val scope = rememberCoroutineScope()
 
@@ -293,6 +295,7 @@ fun DaresScreenWithRepository(
         isDarer = isDarer,
         isLoading = isLoading,
         error = error,
+        deviceFriendlyName = deviceFriendlyName,
     )
 
     if (showCreateDialog) {
@@ -377,6 +380,7 @@ fun DaresScreenContent(
     isLoading: Boolean = false,
     error: String? = null,
     deviceId: String = "",
+    deviceFriendlyName: String? = null,
 ) {
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf("Active", "Proposed", "History")
@@ -389,10 +393,17 @@ fun DaresScreenContent(
             TopAppBar(
                 title = { Text("Dares") },
                 actions = {
+                    Avatar(
+                        deviceId = deviceId,
+                        deviceFriendlyName = deviceFriendlyName,
+                        size = 32.dp,
+                        clickable = true,
+                        modifier = Modifier.padding(end = 8.dp),
+                    )
                     Text(
                         text = "$currentPoints pts",
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(end = 16.dp),
                     )
                 },
             )

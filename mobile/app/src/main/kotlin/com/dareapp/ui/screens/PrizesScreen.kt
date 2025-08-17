@@ -44,6 +44,7 @@ import com.dareapp.data.points.PointsRepository
 import com.dareapp.data.prizes.Prize
 import com.dareapp.data.prizes.PrizeState
 import com.dareapp.data.prizes.PrizesRepository
+import com.dareapp.ui.components.Avatar
 import com.dareapp.ui.components.CreatePrizeDialog
 import com.dareapp.ui.components.EmptyState
 import com.dareapp.ui.components.EmptyStateType
@@ -74,6 +75,7 @@ fun PrizesScreenWithRepository(
     sessionId: String,
     deviceId: String,
     role: DeviceRole?,
+    deviceFriendlyName: String? = null,
 ) {
     val scope = rememberCoroutineScope()
 
@@ -198,6 +200,8 @@ fun PrizesScreenWithRepository(
         },
         isLoading = isLoading,
         error = error,
+        deviceId = deviceId,
+        deviceFriendlyName = deviceFriendlyName,
     )
 
     if (showCreateDialog) {
@@ -241,6 +245,8 @@ fun PrizesScreenContent(
     onDeletePrize: (String) -> Unit = {},
     isLoading: Boolean = false,
     error: String? = null,
+    deviceId: String = "",
+    deviceFriendlyName: String? = null,
 ) {
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf("Available", "Proposed", "Redeemed")
@@ -253,10 +259,17 @@ fun PrizesScreenContent(
             TopAppBar(
                 title = { Text("Prizes") },
                 actions = {
+                    Avatar(
+                        deviceId = deviceId,
+                        deviceFriendlyName = deviceFriendlyName,
+                        size = 32.dp,
+                        clickable = true,
+                        modifier = Modifier.padding(end = 8.dp),
+                    )
                     Text(
                         text = "$currentPoints pts",
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(end = 16.dp),
                     )
                 },
             )

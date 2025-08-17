@@ -1,0 +1,317 @@
+// ABOUTME: End-to-end tests for avatar upload functionality
+// ABOUTME: Tests complete avatar upload workflow from UI interaction to storage
+package com.dareapp
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.dareapp.data.avatar.AvatarRepository
+import com.dareapp.data.common.DeviceRole
+import com.dareapp.data.dares.DaresRepositoryFactory
+import com.dareapp.data.points.PointsRepository
+import com.dareapp.data.prizes.PrizesRepository
+import com.dareapp.ui.screens.DaresScreenWithRepository
+import com.dareapp.ui.screens.MainAppScreen
+import com.dareapp.ui.screens.PrizesScreenWithRepository
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+@RunWith(AndroidJUnit4::class)
+class AvatarUploadE2ETest {
+    @get:Rule
+    val composeTestRule = createAndroidComposeRule<MainActivity>()
+
+    private lateinit var avatarRepository: AvatarRepository
+    private val testDeviceId = "test-device-avatar"
+    private val testSessionId = "test-session-avatar"
+    private val testFriendlyName = "Avatar Test Device"
+
+    @Before
+    fun setup() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        avatarRepository = AvatarRepository(context)
+
+        // Clean up any existing avatar for test device
+        avatarRepository.deleteAvatar(testDeviceId)
+    }
+
+    @Test
+    fun avatarUpload_daresScreen_showsInitialsFallback() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val daresRepository = DaresRepositoryFactory.create(context)
+        val pointsRepository = PointsRepository(context)
+
+        composeTestRule.setContent {
+            DaresScreenWithRepository(
+                repository = daresRepository,
+                pointsRepository = pointsRepository,
+                sessionId = testSessionId,
+                deviceId = testDeviceId,
+                role = DeviceRole.DARER,
+                deviceFriendlyName = testFriendlyName,
+            )
+        }
+
+        // Should show initials fallback "AT" for "Avatar Test Device"
+        composeTestRule.onNodeWithText("AT").assertIsDisplayed()
+
+        // Should display points
+        composeTestRule.onNodeWithText("0 pts").assertIsDisplayed()
+    }
+
+    @Test
+    fun avatarUpload_prizesScreen_showsInitialsFallback() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val prizesRepository = PrizesRepository(context)
+        val pointsRepository = PointsRepository(context)
+
+        composeTestRule.setContent {
+            PrizesScreenWithRepository(
+                repository = prizesRepository,
+                pointsRepository = pointsRepository,
+                sessionId = testSessionId,
+                deviceId = testDeviceId,
+                role = DeviceRole.DARER,
+                deviceFriendlyName = testFriendlyName,
+            )
+        }
+
+        // Should show initials fallback "AT" for "Avatar Test Device"
+        composeTestRule.onNodeWithText("AT").assertIsDisplayed()
+
+        // Should display points
+        composeTestRule.onNodeWithText("0 pts").assertIsDisplayed()
+    }
+
+    @Test
+    fun avatarUpload_mainAppScreen_avatarVisibleInAllTabs() {
+        composeTestRule.setContent {
+            MainAppScreen(
+                sessionId = testSessionId,
+                deviceId = testDeviceId,
+                role = DeviceRole.DARER,
+                friendlyName = testFriendlyName,
+            )
+        }
+
+        // Test avatar in Dares tab (default)
+        composeTestRule.onNodeWithText("AT").assertIsDisplayed()
+
+        // Navigate to Prizes tab
+        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.onNodeWithText("AT").assertIsDisplayed()
+
+        // Navigate to Settings tab
+        composeTestRule.onNodeWithText("Settings").performClick()
+        // Settings tab doesn't have avatar, so we just verify navigation worked
+        composeTestRule.onNodeWithText("Settings").assertIsDisplayed()
+
+        // Navigate back to Dares tab
+        composeTestRule.onNodeWithText("Dares").performClick()
+        composeTestRule.onNodeWithText("AT").assertIsDisplayed()
+    }
+
+    @Test
+    fun avatarUpload_clickableAvatarTriggersImagePicker() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val daresRepository = DaresRepositoryFactory.create(context)
+        val pointsRepository = PointsRepository(context)
+
+        composeTestRule.setContent {
+            DaresScreenWithRepository(
+                repository = daresRepository,
+                pointsRepository = pointsRepository,
+                sessionId = testSessionId,
+                deviceId = testDeviceId,
+                role = DeviceRole.DARER,
+                deviceFriendlyName = testFriendlyName,
+            )
+        }
+
+        // Click on avatar should trigger image picker
+        // Note: In a real test environment, this would open the system image picker
+        // Here we just verify the click doesn't crash the app
+        composeTestRule.onNodeWithText("AT").performClick()
+
+        // Verify app is still functional after click
+        composeTestRule.onNodeWithText("AT").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Dares").assertIsDisplayed()
+    }
+
+    @Test
+    fun avatarUpload_handlesDeviceWithoutFriendlyName() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val daresRepository = DaresRepositoryFactory.create(context)
+        val pointsRepository = PointsRepository(context)
+
+        composeTestRule.setContent {
+            DaresScreenWithRepository(
+                repository = daresRepository,
+                pointsRepository = pointsRepository,
+                sessionId = testSessionId,
+                deviceId = testDeviceId,
+                role = DeviceRole.DARER,
+                deviceFriendlyName = null, // No friendly name
+            )
+        }
+
+        // Should show default person icon
+        composeTestRule.onNodeWithContentDescription("Default avatar").assertIsDisplayed()
+    }
+
+    @Test
+    fun avatarUpload_handlesEmptyFriendlyName() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val daresRepository = DaresRepositoryFactory.create(context)
+        val pointsRepository = PointsRepository(context)
+
+        composeTestRule.setContent {
+            DaresScreenWithRepository(
+                repository = daresRepository,
+                pointsRepository = pointsRepository,
+                sessionId = testSessionId,
+                deviceId = testDeviceId,
+                role = DeviceRole.DARER,
+                deviceFriendlyName = "", // Empty friendly name
+            )
+        }
+
+        // Should show default person icon
+        composeTestRule.onNodeWithContentDescription("Default avatar").assertIsDisplayed()
+    }
+
+    @Test
+    fun avatarUpload_roleDoesNotAffectAvatarDisplay() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val daresRepository = DaresRepositoryFactory.create(context)
+        val pointsRepository = PointsRepository(context)
+
+        // Test DOER role
+        composeTestRule.setContent {
+            DaresScreenWithRepository(
+                repository = daresRepository,
+                pointsRepository = pointsRepository,
+                sessionId = testSessionId,
+                deviceId = testDeviceId,
+                role = DeviceRole.DOER, // DOER role
+                deviceFriendlyName = testFriendlyName,
+            )
+        }
+
+        // Should show same avatar regardless of role
+        composeTestRule.onNodeWithText("AT").assertIsDisplayed()
+    }
+
+    @Test
+    fun avatarUpload_consistentAcrossMultipleScreens() {
+        composeTestRule.setContent {
+            MainAppScreen(
+                sessionId = testSessionId,
+                deviceId = testDeviceId,
+                role = DeviceRole.DARER,
+                friendlyName = testFriendlyName,
+            )
+        }
+
+        // Verify avatar is consistent across tabs
+        // Start in Dares tab
+        composeTestRule.onNodeWithText("AT").assertIsDisplayed()
+
+        // Switch to Prizes tab
+        composeTestRule.onNodeWithText("Prizes").performClick()
+        composeTestRule.onNodeWithText("AT").assertIsDisplayed()
+
+        // Switch back to Dares tab
+        composeTestRule.onNodeWithText("Dares").performClick()
+        composeTestRule.onNodeWithText("AT").assertIsDisplayed()
+
+        // The same device should show the same avatar in all screens
+    }
+
+    @Test
+    fun avatarUpload_repository_fileSystemIntegration() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val repository = AvatarRepository(context)
+
+        // Initially no avatar should exist
+        val initialPath = repository.getAvatarPath(testDeviceId)
+        assert(initialPath == null)
+
+        // Delete should succeed even when no avatar exists
+        val deleteResult = repository.deleteAvatar(testDeviceId)
+        assert(deleteResult)
+
+        // Verify avatars directory exists
+        val avatarsDir = File(context.filesDir, "avatars")
+        assert(avatarsDir.exists())
+        assert(avatarsDir.isDirectory)
+    }
+
+    @Test
+    fun avatarUpload_multipleDifferentDevices() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val daresRepository = DaresRepositoryFactory.create(context)
+        val pointsRepository = PointsRepository(context)
+
+        // Test first device
+        composeTestRule.setContent {
+            DaresScreenWithRepository(
+                repository = daresRepository,
+                pointsRepository = pointsRepository,
+                sessionId = testSessionId,
+                deviceId = "device-1",
+                role = DeviceRole.DARER,
+                deviceFriendlyName = "First Device",
+            )
+        }
+
+        composeTestRule.onNodeWithText("FD").assertIsDisplayed()
+
+        // Test second device
+        composeTestRule.setContent {
+            DaresScreenWithRepository(
+                repository = daresRepository,
+                pointsRepository = pointsRepository,
+                sessionId = testSessionId,
+                deviceId = "device-2",
+                role = DeviceRole.DOER,
+                deviceFriendlyName = "Second Device",
+            )
+        }
+
+        composeTestRule.onNodeWithText("SD").assertIsDisplayed()
+    }
+
+    @Test
+    fun avatarUpload_handlesSpecialCharactersInDeviceId() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val daresRepository = DaresRepositoryFactory.create(context)
+        val pointsRepository = PointsRepository(context)
+        val specialDeviceId = "device-123!@#$%^&*()"
+
+        composeTestRule.setContent {
+            DaresScreenWithRepository(
+                repository = daresRepository,
+                pointsRepository = pointsRepository,
+                sessionId = testSessionId,
+                deviceId = specialDeviceId,
+                role = DeviceRole.DARER,
+                deviceFriendlyName = "Special Device",
+            )
+        }
+
+        // Should handle special characters in device ID without crashing
+        composeTestRule.onNodeWithText("SD").assertIsDisplayed()
+
+        // Clean up
+        val repository = AvatarRepository(context)
+        repository.deleteAvatar(specialDeviceId)
+    }
+}

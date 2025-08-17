@@ -86,12 +86,12 @@ fun MainAppScreen(
             BottomNavItem(
                 title = "Dares",
                 icon = Icons.AutoMirrored.Filled.Assignment,
-                screen = { DaresScreenWithRepository(daresRepository, pointsRepository, sessionId, deviceId, role) },
+                screen = { DaresScreenWithRepository(daresRepository, pointsRepository, sessionId, deviceId, role, friendlyName) },
             ),
             BottomNavItem(
                 title = "Prizes",
                 icon = Icons.Default.Inventory,
-                screen = { PrizesScreenWithRepository(prizesRepository, pointsRepository, sessionId, deviceId, role) },
+                screen = { PrizesScreenWithRepository(prizesRepository, pointsRepository, sessionId, deviceId, role, friendlyName) },
             ),
             BottomNavItem(
                 title = "Settings",
