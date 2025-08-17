@@ -55,29 +55,21 @@ export class SessionsService {
       throw new NotFoundException('Session not found');
     }
 
-    // Check if role is already taken
+    // Check if device with same friendly name already exists (allow rejoining)
     const existingDevice = await this.devicesRepository.findOne({
       where: {
         sessionId: createDeviceDto.sessionId,
-        role: createDeviceDto.role,
+        friendlyName: createDeviceDto.friendlyName,
       },
     });
 
     if (existingDevice) {
-      // Allow rejoining if the friendly name matches
-      if (existingDevice.friendlyName === createDeviceDto.friendlyName) {
-        // Return existing device details (rejoin)
-        return {
-          sessionId: existingDevice.sessionId,
-          deviceId: existingDevice.id,
-          role: existingDevice.role,
-        };
-      }
-
-      // Reject if different friendly name is trying to use same role
-      throw new ConflictException(
-        `Role ${createDeviceDto.role} is already taken in this session`,
-      );
+      // Return existing device details (rejoin with same device name)
+      return {
+        sessionId: existingDevice.sessionId,
+        deviceId: existingDevice.id,
+        role: existingDevice.role,
+      };
     }
 
     const device = this.devicesRepository.create({

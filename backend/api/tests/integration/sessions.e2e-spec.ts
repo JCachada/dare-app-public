@@ -120,11 +120,15 @@ describe('Sessions (e2e)', () => {
         .expect(400);
     });
 
-    it('should return 409 when role is already taken', () => {
+    it('should allow multiple devices with same role but different names', () => {
       const validSessionId = '123e4567-e89b-12d3-a456-426614174000';
-      mockSessionsService.createDevice.mockRejectedValue(
-        new ConflictException('Role DARER is already taken in this session'),
-      );
+      const mockResponse = {
+        sessionId: validSessionId,
+        deviceId: 'device-3',
+        role: DeviceRole.DARER,
+      };
+
+      mockSessionsService.createDevice.mockResolvedValue(mockResponse);
 
       return request(app.getHttpServer())
         .post('/devices')
@@ -133,7 +137,29 @@ describe('Sessions (e2e)', () => {
           role: DeviceRole.DARER,
           friendlyName: 'Another Darer',
         })
-        .expect(409);
+        .expect(201)
+        .expect(mockResponse);
+    });
+
+    it('should rejoin existing device when same friendly name is used', () => {
+      const validSessionId = '123e4567-e89b-12d3-a456-426614174000';
+      const mockResponse = {
+        sessionId: validSessionId,
+        deviceId: 'existing-device-id',
+        role: DeviceRole.DARER,
+      };
+
+      mockSessionsService.createDevice.mockResolvedValue(mockResponse);
+
+      return request(app.getHttpServer())
+        .post('/devices')
+        .send({
+          sessionId: validSessionId,
+          role: DeviceRole.DARER,
+          friendlyName: 'Existing Darer',
+        })
+        .expect(201)
+        .expect(mockResponse);
     });
   });
 });

@@ -38,19 +38,16 @@ export class DevicesController {
   @Post()
   @ApiOperation({
     summary: 'Join a session',
-    description: 'Registers a new device to an existing session',
+    description:
+      'Registers a new device to an existing session or rejoins with existing device name',
   })
   @ApiResponse({
     status: 201,
-    description: 'Device registered successfully',
+    description: 'Device registered successfully or rejoined existing device',
     type: Device,
   })
   @ApiResponse({ status: 400, description: 'Invalid input data' })
   @ApiResponse({ status: 404, description: 'Session not found' })
-  @ApiResponse({
-    status: 409,
-    description: 'Session already has a device with this role',
-  })
   createDevice(@Body() createDeviceDto: CreateDeviceDto) {
     return this.sessionsService.createDevice(createDeviceDto);
   }

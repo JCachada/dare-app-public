@@ -143,7 +143,7 @@ describe('SessionsService', () => {
       );
     });
 
-    it('should throw ConflictException if role is already taken', async () => {
+    it('should allow multiple devices with same role but different names', async () => {
       const createDeviceDto = {
         sessionId: '123e4567-e89b-12d3-a456-426614174000',
         role: DeviceRole.DARER,
@@ -151,18 +151,25 @@ describe('SessionsService', () => {
       };
 
       const mockSession = { id: '123e4567-e89b-12d3-a456-426614174000' };
-      const existingDevice = {
-        id: '123e4567-e89b-12d3-a456-426614174001',
+      const newDevice = {
+        id: '123e4567-e89b-12d3-a456-426614174003',
         sessionId: '123e4567-e89b-12d3-a456-426614174000',
         role: DeviceRole.DARER,
+        friendlyName: 'Another Darer',
       };
 
       mockSessionRepository.findOne.mockResolvedValue(mockSession);
-      mockDeviceRepository.findOne.mockResolvedValue(existingDevice);
+      mockDeviceRepository.findOne.mockResolvedValue(null); // No existing device with same name
+      mockDeviceRepository.create.mockReturnValue(newDevice);
+      mockDeviceRepository.save.mockResolvedValue(newDevice);
 
-      await expect(service.createDevice(createDeviceDto)).rejects.toThrow(
-        ConflictException,
-      );
+      const result = await service.createDevice(createDeviceDto);
+
+      expect(result).toEqual({
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
+        deviceId: '123e4567-e89b-12d3-a456-426614174003',
+        role: DeviceRole.DARER,
+      });
     });
 
     it('should allow rejoining with same role and friendly name', async () => {
@@ -196,27 +203,42 @@ describe('SessionsService', () => {
       expect(mockDeviceRepository.save).not.toHaveBeenCalled();
     });
 
-    it('should throw ConflictException if role is taken by different friendly name', async () => {
+    it('should create new device for different name even if role exists', async () => {
       const createDeviceDto = {
         sessionId: '123e4567-e89b-12d3-a456-426614174000',
         role: DeviceRole.DARER,
-        friendlyName: 'Different Darer', // Different name
+        friendlyName: 'New Person',
       };
 
       const mockSession = { id: '123e4567-e89b-12d3-a456-426614174000' };
-      const existingDevice = {
-        id: '123e4567-e89b-12d3-a456-426614174001',
+      const newDevice = {
+        id: '123e4567-e89b-12d3-a456-426614174004',
         sessionId: '123e4567-e89b-12d3-a456-426614174000',
         role: DeviceRole.DARER,
-        friendlyName: 'Original Darer', // Different name - should conflict
+        friendlyName: 'New Person',
       };
 
       mockSessionRepository.findOne.mockResolvedValue(mockSession);
-      mockDeviceRepository.findOne.mockResolvedValue(existingDevice);
+      // Mock findOne to return null (no device with this friendly name exists)
+      mockDeviceRepository.findOne.mockResolvedValue(null);
+      mockDeviceRepository.create.mockReturnValue(newDevice);
+      mockDeviceRepository.save.mockResolvedValue(newDevice);
 
-      await expect(service.createDevice(createDeviceDto)).rejects.toThrow(
-        ConflictException,
-      );
+      const result = await service.createDevice(createDeviceDto);
+
+      expect(result).toEqual({
+        sessionId: '123e4567-e89b-12d3-a456-426614174000',
+        deviceId: '123e4567-e89b-12d3-a456-426614174004',
+        role: DeviceRole.DARER,
+      });
+
+      // Verify it's searching by friendlyName, not role
+      expect(mockDeviceRepository.findOne).toHaveBeenCalledWith({
+        where: {
+          sessionId: '123e4567-e89b-12d3-a456-426614174000',
+          friendlyName: 'New Person',
+        },
+      });
     });
   });
 });
