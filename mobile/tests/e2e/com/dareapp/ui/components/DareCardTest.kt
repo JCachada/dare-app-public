@@ -135,19 +135,20 @@ class DareCardTest {
     }
 
     @Test
-    fun dareCard_completedState_noActionsForHistory() {
+    fun dareCard_completedState_showsDeleteButtonForDarer() {
         val completedDare = mockDare.copy(state = DareState.COMPLETED)
 
         composeTestRule.setContent {
             DareCard(
                 dare = completedDare,
                 isDarer = true,
+                deviceId = "device-2", // Different device to test role-based permission
             )
         }
 
-        // History dares should have no action buttons - points are auto-awarded
+        // DARER can delete completed dares
         composeTestRule.onNodeWithText("Award Points").assertIsNotDisplayed()
-        composeTestRule.onNodeWithContentDescription("Delete").assertIsNotDisplayed()
+        composeTestRule.onNodeWithContentDescription("Delete").assertIsDisplayed()
     }
 
     @Test
@@ -167,7 +168,7 @@ class DareCardTest {
     }
 
     @Test
-    fun dareCard_rejectedState_showsDeleteButton() {
+    fun dareCard_rejectedState_showsDeleteButtonForDarer() {
         val rejectedDare = mockDare.copy(state = DareState.REJECTED)
         var deleteClicked = false
 
@@ -175,12 +176,85 @@ class DareCardTest {
             DareCard(
                 dare = rejectedDare,
                 onDelete = { deleteClicked = true },
+                isDarer = true, // DARER can delete rejected dares
+                deviceId = "device-2", // Different device to test role-based permission
             )
         }
 
         composeTestRule.onNodeWithContentDescription("Delete").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Delete").performClick()
         assert(deleteClicked)
+    }
+
+    @Test
+    fun dareCard_proposedState_showsDeleteButtonForProposerDoer() {
+        val proposedDare = mockDare.copy(state = DareState.PROPOSED, proposerDeviceId = "device-1")
+        var deleteClicked = false
+
+        composeTestRule.setContent {
+            DareCard(
+                dare = proposedDare,
+                onDelete = { deleteClicked = true },
+                isDarer = false, // DOER role
+                deviceId = "device-1", // Same device as proposer
+            )
+        }
+
+        // DOER can withdraw (delete) their own proposed dares
+        composeTestRule.onNodeWithContentDescription("Withdraw").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Withdraw").performClick()
+        assert(deleteClicked)
+    }
+
+    @Test
+    fun dareCard_proposedState_hidesDeleteButtonForNonProposerDoer() {
+        val proposedDare = mockDare.copy(state = DareState.PROPOSED, proposerDeviceId = "device-1")
+
+        composeTestRule.setContent {
+            DareCard(
+                dare = proposedDare,
+                isDarer = false, // DOER role
+                deviceId = "device-2", // Different device from proposer
+            )
+        }
+
+        // DOER cannot delete someone else's proposed dare
+        composeTestRule.onNodeWithContentDescription("Delete").assertIsNotDisplayed()
+        composeTestRule.onNodeWithContentDescription("Withdraw").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun dareCard_activeState_showsDeleteButtonForDarer() {
+        val activeDare = mockDare.copy(state = DareState.ACTIVE, isRepeatable = false)
+        var deleteClicked = false
+
+        composeTestRule.setContent {
+            DareCard(
+                dare = activeDare,
+                onDelete = { deleteClicked = true },
+                isDarer = true, // DARER can delete active dares
+                deviceId = "device-2",
+            )
+        }
+
+        composeTestRule.onNodeWithContentDescription("Delete").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Delete").performClick()
+        assert(deleteClicked)
+    }
+
+    @Test
+    fun dareCard_rejectedState_hidesDeleteButtonForDoer() {
+        val rejectedDare = mockDare.copy(state = DareState.REJECTED)
+
+        composeTestRule.setContent {
+            DareCard(
+                dare = rejectedDare,
+                isDarer = false, // DOER cannot delete rejected dares
+                deviceId = "device-2",
+            )
+        }
+
+        composeTestRule.onNodeWithContentDescription("Delete").assertIsNotDisplayed()
     }
 
     @Test
@@ -344,14 +418,16 @@ class DareCardTest {
     fun dareCard_activeRegularDare_hidesCompleteButtonForDarer() {
         val activeDare = mockDare.copy(state = DareState.ACTIVE, isRepeatable = false)
 
-        // Test DARER does NOT see Complete button
+        // Test DARER does NOT see Complete button but DOES see Delete button
         composeTestRule.setContent {
             DareCard(
                 dare = activeDare,
-                isDarer = true, // DARER should NOT see Complete button
+                isDarer = true, // DARER should NOT see Complete button but SHOULD see Delete
+                deviceId = "device-2",
             )
         }
 
         composeTestRule.onNodeWithText("Complete").assertIsNotDisplayed()
+        // DARER should see delete button for active dares (this is covered in another test)
     }
 }

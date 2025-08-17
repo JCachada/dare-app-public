@@ -41,6 +41,7 @@ fun DareCard(
     onSubmitAttempt: () -> Unit = {},
     onDelete: () -> Unit = {},
     isDarer: Boolean = false,
+    deviceId: String = "",
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -112,8 +113,8 @@ fun DareCard(
                 ) {
                     when (dare.state) {
                         DareState.PROPOSED -> {
-                            // Only DARER can approve/reject proposed dares
                             if (isDarer) {
+                                // DARER can approve/reject proposed dares
                                 IconButton(
                                     onClick = onApprove,
                                     modifier = Modifier.size(32.dp),
@@ -134,18 +135,43 @@ fun DareCard(
                                         tint = MaterialTheme.colorScheme.error,
                                     )
                                 }
+                            } else {
+                                // DOER can withdraw (delete) their own proposed dares
+                                if (dare.proposerDeviceId == deviceId) {
+                                    IconButton(
+                                        onClick = onDelete,
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Delete,
+                                            contentDescription = "Withdraw",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
                             }
                         }
                         DareState.ACTIVE -> {
                             if (dare.isRepeatable) {
                                 // For repeatable dares, only DOER can submit attempts
-                                // DARER does not have any actions (View Attempts not implemented)
                                 if (!isDarer) {
                                     Button(
                                         onClick = onSubmitAttempt,
                                         modifier = Modifier.height(32.dp),
                                     ) {
                                         Text("Submit Attempt")
+                                    }
+                                } else {
+                                    // DARER can delete active dares
+                                    IconButton(
+                                        onClick = onDelete,
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Delete,
+                                            contentDescription = "Delete",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
                                     }
                                 }
                             } else {
@@ -156,6 +182,18 @@ fun DareCard(
                                         modifier = Modifier.height(32.dp),
                                     ) {
                                         Text("Complete")
+                                    }
+                                } else {
+                                    // DARER can delete active dares
+                                    IconButton(
+                                        onClick = onDelete,
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Delete,
+                                            contentDescription = "Delete",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
                                     }
                                 }
                             }
@@ -194,19 +232,33 @@ fun DareCard(
                         }
                         DareState.COMPLETED -> {
                             // Points are automatically awarded when DARER approves completion
-                            // No additional actions needed for completed dares
+                            // DARER can delete completed dares
+                            if (isDarer) {
+                                IconButton(
+                                    onClick = onDelete,
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Delete,
+                                        contentDescription = "Delete",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
                         }
                         else -> {
-                            // Rejected dares can be deleted
-                            IconButton(
-                                onClick = onDelete,
-                                modifier = Modifier.size(32.dp),
-                            ) {
-                                Icon(
-                                    Icons.Default.Delete,
-                                    contentDescription = "Delete",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                            // Rejected dares can be deleted by DARER only
+                            if (isDarer) {
+                                IconButton(
+                                    onClick = onDelete,
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Delete,
+                                        contentDescription = "Delete",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }

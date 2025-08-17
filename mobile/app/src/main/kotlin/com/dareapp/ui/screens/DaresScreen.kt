@@ -104,6 +104,7 @@ fun DaresScreenWithRepository(
         dares = dares,
         dareAttempts = dareAttempts,
         currentPoints = currentPoints,
+        deviceId = deviceId,
         onCreateDare = {
             showCreateDialog = true
         },
@@ -375,6 +376,7 @@ fun DaresScreenContent(
     isDarer: Boolean = false,
     isLoading: Boolean = false,
     error: String? = null,
+    deviceId: String = "",
 ) {
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf("Active", "Proposed", "History")
@@ -488,6 +490,7 @@ fun DaresScreenContent(
                                 onSubmitAttempt = { onSubmitAttempt(dare) },
                                 onDelete = { onDeleteDare(dare.id) },
                                 isDarer = isDarer,
+                                deviceId = deviceId,
                             )
                         }
 
