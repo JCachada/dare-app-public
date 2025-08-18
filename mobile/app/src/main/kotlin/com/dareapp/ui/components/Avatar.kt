@@ -139,7 +139,8 @@ private fun AvatarFallback(
         // Show initials
         val initials =
             deviceFriendlyName
-                .split(" ")
+                .trim()
+                .split("\\s+".toRegex())
                 .take(2)
                 .mapNotNull { it.firstOrNull()?.uppercase() }
                 .joinToString("")
