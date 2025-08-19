@@ -2,8 +2,8 @@
 // ABOUTME: Central hub for the paired app experience with tab navigation
 package com.dareapp.ui.screens
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -31,11 +31,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,7 +83,7 @@ fun MainAppScreen(
 
     val realtimeNotifications by notificationRepository.notifications.collectAsState()
     val currentNotification = realtimeNotifications.firstOrNull()
-    
+
     val unreadCount by notificationHistoryRepository.unreadCount.collectAsState()
 
     // Set up callback to mark banner notifications as read in persistent list
@@ -99,12 +99,12 @@ fun MainAppScreen(
     LaunchedEffect(sessionId, deviceId) {
         webSocketManager.connect(sessionId, deviceId)
     }
-    
+
     // Fetch notification history when screen starts
     LaunchedEffect(sessionId, deviceId) {
         notificationHistoryRepository.fetchNotifications(sessionId, deviceId)
     }
-    
+
     // Auto-fetch notifications when navigating between tabs
     LaunchedEffect(selectedTabIndex) {
         // Fetch notifications when switching to any tab (to catch updates that happened while on other tabs)
@@ -137,7 +137,7 @@ fun MainAppScreen(
                     NotificationsScreenWithRepository(
                         notificationHistoryRepository,
                         sessionId,
-                        deviceId
+                        deviceId,
                     )
                 },
             ),
@@ -181,20 +181,21 @@ fun MainAppScreen(
                                 // Show unread badge for notifications tab
                                 if (item.title == "Notifications" && unreadCount > 0) {
                                     Box(
-                                        modifier = Modifier
-                                            .size(16.dp)
-                                            .offset(x = 12.dp, y = (-4).dp)
-                                            .background(
-                                                color = NoirColors.Accent,
-                                                shape = CircleShape
-                                            ),
-                                        contentAlignment = Alignment.Center
+                                        modifier =
+                                            Modifier
+                                                .size(16.dp)
+                                                .offset(x = 12.dp, y = (-4).dp)
+                                                .background(
+                                                    color = NoirColors.Accent,
+                                                    shape = CircleShape,
+                                                ),
+                                        contentAlignment = Alignment.Center,
                                     ) {
                                         Text(
                                             text = if (unreadCount > 99) "99+" else unreadCount.toString(),
                                             color = Color.White,
                                             fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
                                         )
                                     }
                                 }
@@ -274,14 +275,14 @@ private fun NotificationsScreenWithRepository(
     val unreadCount by notificationHistoryRepository.unreadCount.collectAsState()
     val isLoading by notificationHistoryRepository.isLoading.collectAsState()
     val coroutineScope = rememberCoroutineScope()
-    
+
     // Auto-mark all notifications as read when this screen is displayed
     LaunchedEffect(Unit) {
         if (unreadCount > 0) {
             notificationHistoryRepository.markAllAsRead(sessionId, deviceId)
         }
     }
-    
+
     NotificationsScreen(
         notifications = notifications,
         unreadCount = unreadCount,
@@ -300,6 +301,6 @@ private fun NotificationsScreenWithRepository(
             coroutineScope.launch {
                 notificationHistoryRepository.markAllAsRead(sessionId, deviceId)
             }
-        }
+        },
     )
 }

@@ -3,7 +3,6 @@
 package com.dareapp
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -22,14 +21,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.dareapp.AppConfig
 import com.dareapp.data.common.DeviceRole
 import com.dareapp.data.dares.DaresRepositoryFactory
@@ -44,7 +41,6 @@ import com.dareapp.ui.screens.DaresScreenWithRepository
 import com.dareapp.ui.screens.PrizesScreenWithRepository
 import com.dareapp.ui.screens.SettingsScreen
 import com.dareapp.ui.theme.VelvetNoirTheme
-import kotlinx.coroutines.delay
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -89,9 +85,10 @@ class WebSocketNotificationE2ETest {
         val daresRepository = remember { DaresRepositoryFactory.create(context) }
         val prizesRepository = remember { PrizesRepository(context) }
         val pointsRepository = remember { PointsRepository(context) }
-        val notificationRepository = testNotificationRepository ?: remember { 
-            NotificationRepository().also { onNotificationRepositoryCreated(it) }
-        }
+        val notificationRepository =
+            testNotificationRepository ?: remember {
+                NotificationRepository().also { onNotificationRepositoryCreated(it) }
+            }
         val webSocketManager =
             remember {
                 WebSocketManager(context, daresRepository, prizesRepository, notificationRepository)
@@ -123,7 +120,7 @@ class WebSocketNotificationE2ETest {
                             icon = { Text(title) },
                             label = { Text(title) },
                             selected = selectedTabIndex == index,
-                            onClick = { selectedTabIndex = index }
+                            onClick = { selectedTabIndex = index },
                         )
                     }
                 }
@@ -161,7 +158,7 @@ class WebSocketNotificationE2ETest {
                     friendlyName = testFriendlyName,
                     onNotificationRepositoryCreated = { repo ->
                         capturedNotificationRepository = repo
-                    }
+                    },
                 )
             }
         }
@@ -176,12 +173,13 @@ class WebSocketNotificationE2ETest {
         composeTestRule.onNodeWithText("New Dare Proposed!").assertDoesNotExist()
 
         // Artificially trigger a notification
-        val testNotification = InAppNotification(
-            id = "test-dare-notification",
-            title = "New Dare Proposed!",
-            message = "Someone dared you to do 10 push-ups",
-            type = NotificationType.DARE_COMPLETED
-        )
+        val testNotification =
+            InAppNotification(
+                id = "test-dare-notification",
+                title = "New Dare Proposed!",
+                message = "Someone dared you to do 10 push-ups",
+                type = NotificationType.DARE_COMPLETED,
+            )
 
         composeTestRule.runOnUiThread {
             capturedNotificationRepository?.addNotification(testNotification)
@@ -207,7 +205,7 @@ class WebSocketNotificationE2ETest {
                     friendlyName = testFriendlyName,
                     onNotificationRepositoryCreated = { repo ->
                         capturedNotificationRepository = repo
-                    }
+                    },
                 )
             }
         }
@@ -215,12 +213,13 @@ class WebSocketNotificationE2ETest {
         composeTestRule.waitForIdle()
 
         // Trigger a points awarded notification
-        val pointsNotification = InAppNotification(
-            id = "test-points-notification",
-            title = "Points Awarded!",
-            message = "You've been awarded 25 points",
-            type = NotificationType.POINTS_AWARDED
-        )
+        val pointsNotification =
+            InAppNotification(
+                id = "test-points-notification",
+                title = "Points Awarded!",
+                message = "You've been awarded 25 points",
+                type = NotificationType.POINTS_AWARDED,
+            )
 
         composeTestRule.runOnUiThread {
             capturedNotificationRepository?.addNotification(pointsNotification)
@@ -246,7 +245,7 @@ class WebSocketNotificationE2ETest {
                     friendlyName = testFriendlyName,
                     onNotificationRepositoryCreated = { repo ->
                         capturedNotificationRepository = repo
-                    }
+                    },
                 )
             }
         }
@@ -254,12 +253,13 @@ class WebSocketNotificationE2ETest {
         composeTestRule.waitForIdle()
 
         // Add a notification
-        val testNotification = InAppNotification(
-            id = "dismissible-notification",
-            title = "Test Notification",
-            message = "This should be dismissible",
-            type = NotificationType.SESSION_UPDATE
-        )
+        val testNotification =
+            InAppNotification(
+                id = "dismissible-notification",
+                title = "Test Notification",
+                message = "This should be dismissible",
+                type = NotificationType.SESSION_UPDATE,
+            )
 
         composeTestRule.runOnUiThread {
             capturedNotificationRepository?.addNotification(testNotification)
@@ -292,7 +292,7 @@ class WebSocketNotificationE2ETest {
                     friendlyName = testFriendlyName,
                     onNotificationRepositoryCreated = { repo ->
                         capturedNotificationRepository = repo
-                    }
+                    },
                 )
             }
         }
@@ -300,12 +300,13 @@ class WebSocketNotificationE2ETest {
         composeTestRule.waitForIdle()
 
         // Add first notification
-        val firstNotification = InAppNotification(
-            id = "first-notification",
-            title = "First Notification",
-            message = "This was sent first",
-            type = NotificationType.SESSION_UPDATE
-        )
+        val firstNotification =
+            InAppNotification(
+                id = "first-notification",
+                title = "First Notification",
+                message = "This was sent first",
+                type = NotificationType.SESSION_UPDATE,
+            )
 
         composeTestRule.runOnUiThread {
             capturedNotificationRepository?.addNotification(firstNotification)
@@ -317,12 +318,13 @@ class WebSocketNotificationE2ETest {
         composeTestRule.onNodeWithText("First Notification").assertIsDisplayed()
 
         // Add second notification
-        val secondNotification = InAppNotification(
-            id = "second-notification",
-            title = "Second Notification",
-            message = "This was sent second",
-            type = NotificationType.POINTS_AWARDED
-        )
+        val secondNotification =
+            InAppNotification(
+                id = "second-notification",
+                title = "Second Notification",
+                message = "This was sent second",
+                type = NotificationType.POINTS_AWARDED,
+            )
 
         composeTestRule.runOnUiThread {
             capturedNotificationRepository?.addNotification(secondNotification)
@@ -348,7 +350,7 @@ class WebSocketNotificationE2ETest {
                     friendlyName = testFriendlyName,
                     onNotificationRepositoryCreated = { repo ->
                         capturedNotificationRepository = repo
-                    }
+                    },
                 )
             }
         }
@@ -356,12 +358,13 @@ class WebSocketNotificationE2ETest {
         composeTestRule.waitForIdle()
 
         // Add a notification
-        val testNotification = InAppNotification(
-            id = "persistent-notification",
-            title = "Persistent Notification",
-            message = "Should persist during navigation",
-            type = NotificationType.PRIZE_REDEEMED
-        )
+        val testNotification =
+            InAppNotification(
+                id = "persistent-notification",
+                title = "Persistent Notification",
+                message = "Should persist during navigation",
+                type = NotificationType.PRIZE_REDEEMED,
+            )
 
         composeTestRule.runOnUiThread {
             capturedNotificationRepository?.addNotification(testNotification)
@@ -405,12 +408,12 @@ class WebSocketNotificationE2ETest {
         // Test framework for WebSocket connection failure handling
         // Should not crash the app or prevent UI interaction
         composeTestRule.onAllNodesWithText("Dares").assertCountEquals(2) // Navigation and content
-        
+
         // Should be able to navigate normally even with connection failure
         composeTestRule.onAllNodesWithText("Prizes")[0].performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onAllNodesWithText("Prizes").assertCountEquals(2)
-        
+
         composeTestRule.onAllNodesWithText("Settings")[0].performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onAllNodesWithText("Settings").assertCountEquals(2)
