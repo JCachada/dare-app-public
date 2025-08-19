@@ -28,6 +28,9 @@ class NotificationRepository {
 
     private val _hasUnreadNotifications = MutableStateFlow(false)
     val hasUnreadNotifications: StateFlow<Boolean> = _hasUnreadNotifications.asStateFlow()
+    
+    // Callback for when a notification is displayed as a banner (to mark as read in persistent list)
+    var onNotificationDisplayed: ((InAppNotification) -> Unit)? = null
 
     fun addNotification(notification: InAppNotification) {
         val current = _notifications.value.toMutableList()
@@ -40,6 +43,9 @@ class NotificationRepository {
 
         _notifications.value = current
         _hasUnreadNotifications.value = true
+        
+        // Notify that this notification is being displayed as a banner
+        onNotificationDisplayed?.invoke(notification)
     }
 
     fun markAllAsRead() {

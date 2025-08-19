@@ -3,12 +3,16 @@
 package com.dareapp.ui.screens
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.Inventory
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,9 +35,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dareapp.data.common.DeviceRole
 import com.dareapp.data.dares.DaresRepositoryFactory
+import com.dareapp.data.notifications.NotificationHistoryRepository
 import com.dareapp.data.notifications.NotificationPreferenceRepository
 import com.dareapp.data.notifications.NotificationRepository
 import com.dareapp.data.points.PointsRepository
@@ -66,18 +74,41 @@ fun MainAppScreen(
     val prizesRepository = remember { PrizesRepository(context) }
     val pointsRepository = remember { PointsRepository(context) }
     val notificationRepository = remember { NotificationRepository() }
+    val notificationHistoryRepository = remember { NotificationHistoryRepository(context) }
     val notificationPreferenceRepository = remember { NotificationPreferenceRepository(context) }
     val webSocketManager =
         remember {
             WebSocketManager(context, daresRepository, prizesRepository, notificationRepository)
         }
 
-    val notifications by notificationRepository.notifications.collectAsState()
-    val currentNotification = notifications.firstOrNull()
+    val realtimeNotifications by notificationRepository.notifications.collectAsState()
+    val currentNotification = realtimeNotifications.firstOrNull()
+    
+    val unreadCount by notificationHistoryRepository.unreadCount.collectAsState()
+
+    // Set up callback to mark banner notifications as read in persistent list
+    LaunchedEffect(notificationRepository, notificationHistoryRepository) {
+        notificationRepository.onNotificationDisplayed = { inAppNotification ->
+            kotlinx.coroutines.MainScope().launch {
+                notificationHistoryRepository.markAsReadByMessage(inAppNotification.message, deviceId)
+            }
+        }
+    }
 
     // Connect WebSocket when screen starts
     LaunchedEffect(sessionId, deviceId) {
         webSocketManager.connect(sessionId, deviceId)
+    }
+    
+    // Fetch notification history when screen starts
+    LaunchedEffect(sessionId, deviceId) {
+        notificationHistoryRepository.fetchNotifications(sessionId, deviceId)
+    }
+    
+    // Auto-fetch notifications when navigating between tabs
+    LaunchedEffect(selectedTabIndex) {
+        // Fetch notifications when switching to any tab (to catch updates that happened while on other tabs)
+        notificationHistoryRepository.fetchNotifications(sessionId, deviceId)
     }
 
     // Disconnect WebSocket when screen is disposed
@@ -98,6 +129,17 @@ fun MainAppScreen(
                 title = "Prizes",
                 icon = Icons.Default.Inventory,
                 screen = { PrizesScreenWithRepository(prizesRepository, pointsRepository, sessionId, deviceId, role, friendlyName) },
+            ),
+            BottomNavItem(
+                title = "Notifications",
+                icon = Icons.Default.Notifications,
+                screen = {
+                    NotificationsScreenWithRepository(
+                        notificationHistoryRepository,
+                        sessionId,
+                        deviceId
+                    )
+                },
             ),
             BottomNavItem(
                 title = "Settings",
@@ -130,11 +172,33 @@ fun MainAppScreen(
                 navigationItems.forEachIndexed { index, item ->
                     NavigationBarItem(
                         icon = {
-                            Icon(
-                                item.icon,
-                                contentDescription = item.title,
-                                modifier = Modifier.size(NoirDimens.iconNav),
-                            )
+                            Box {
+                                Icon(
+                                    item.icon,
+                                    contentDescription = item.title,
+                                    modifier = Modifier.size(NoirDimens.iconNav),
+                                )
+                                // Show unread badge for notifications tab
+                                if (item.title == "Notifications" && unreadCount > 0) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .offset(x = 12.dp, y = (-4).dp)
+                                            .background(
+                                                color = NoirColors.Accent,
+                                                shape = CircleShape
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = if (unreadCount > 99) "99+" else unreadCount.toString(),
+                                            color = Color.White,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
                         },
                         label = {
                             Text(
@@ -197,5 +261,45 @@ private fun SettingsScreenWithRepository(
             }
         },
         onResetPairing = onResetPairing,
+    )
+}
+
+@Composable
+private fun NotificationsScreenWithRepository(
+    notificationHistoryRepository: NotificationHistoryRepository,
+    sessionId: String,
+    deviceId: String,
+) {
+    val notifications by notificationHistoryRepository.notifications.collectAsState()
+    val unreadCount by notificationHistoryRepository.unreadCount.collectAsState()
+    val isLoading by notificationHistoryRepository.isLoading.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
+    
+    // Auto-mark all notifications as read when this screen is displayed
+    LaunchedEffect(Unit) {
+        if (unreadCount > 0) {
+            notificationHistoryRepository.markAllAsRead(sessionId, deviceId)
+        }
+    }
+    
+    NotificationsScreen(
+        notifications = notifications,
+        unreadCount = unreadCount,
+        isLoading = isLoading,
+        onRefresh = {
+            coroutineScope.launch {
+                notificationHistoryRepository.fetchNotifications(sessionId, deviceId)
+            }
+        },
+        onMarkAsRead = { notificationId ->
+            coroutineScope.launch {
+                notificationHistoryRepository.markAsRead(notificationId, deviceId)
+            }
+        },
+        onMarkAllAsRead = {
+            coroutineScope.launch {
+                notificationHistoryRepository.markAllAsRead(sessionId, deviceId)
+            }
+        }
     )
 }
