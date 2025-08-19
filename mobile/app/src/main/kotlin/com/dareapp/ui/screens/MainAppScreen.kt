@@ -111,6 +111,18 @@ fun MainAppScreen(
         notificationHistoryRepository.fetchNotifications(sessionId, deviceId)
     }
 
+    // Track previous tab to handle marking notifications as read when navigating away
+    var previousTabIndex by remember { mutableIntStateOf(0) }
+
+    // Mark notifications as read when navigating away from notifications tab
+    LaunchedEffect(selectedTabIndex) {
+        // If we're navigating away from notifications tab (index 2) and there were unread notifications
+        if (previousTabIndex == 2 && selectedTabIndex != 2 && unreadCount > 0) {
+            notificationHistoryRepository.markAllAsRead(sessionId, deviceId)
+        }
+        previousTabIndex = selectedTabIndex
+    }
+
     // Disconnect WebSocket when screen is disposed
     DisposableEffect(Unit) {
         onDispose {
@@ -276,12 +288,7 @@ private fun NotificationsScreenWithRepository(
     val isLoading by notificationHistoryRepository.isLoading.collectAsState()
     val coroutineScope = rememberCoroutineScope()
 
-    // Auto-mark all notifications as read when this screen is displayed
-    LaunchedEffect(Unit) {
-        if (unreadCount > 0) {
-            notificationHistoryRepository.markAllAsRead(sessionId, deviceId)
-        }
-    }
+    // Notifications are now marked as read when navigating away from this tab (handled in MainAppScreen)
 
     NotificationsScreen(
         notifications = notifications,
