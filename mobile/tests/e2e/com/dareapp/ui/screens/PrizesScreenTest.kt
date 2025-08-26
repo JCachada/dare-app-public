@@ -203,8 +203,8 @@ class PrizesScreenTest {
     }
 
     @Test
-    fun prizesScreen_createButton_notVisibleForDoer() {
-        // Test DOER never sees create button in any tab
+    fun prizesScreen_createButton_correctlyVisibleForDoer() {
+        // Test DOER sees create button only in Proposed tab (can propose prizes)
         composeTestRule.setContent {
             PrizesScreenContent(
                 prizes = mockPrizes,
@@ -215,9 +215,9 @@ class PrizesScreenTest {
         // Available tab (default) - DOER should NOT see create button
         composeTestRule.onNodeWithContentDescription("Add Prize").assertIsNotDisplayed()
 
-        // Switch to Proposed tab - DOER should NOT see create button
+        // Switch to Proposed tab - DOER SHOULD see create button (can propose prizes)
         composeTestRule.onNodeWithText("Proposed").performClick()
-        composeTestRule.onNodeWithContentDescription("Add Prize").assertIsNotDisplayed()
+        composeTestRule.onNodeWithContentDescription("Add Prize").assertIsDisplayed()
 
         // Switch to Redeemed tab - DOER should NOT see create button
         composeTestRule.onNodeWithText("Redeemed").performClick()

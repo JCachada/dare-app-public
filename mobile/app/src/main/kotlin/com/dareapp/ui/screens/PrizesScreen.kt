@@ -292,8 +292,12 @@ fun PrizesScreenContent(
             )
         },
         floatingActionButton = {
-            // Only DARER can create prizes and only in Available tab (index 0)
-            val shouldShowCreateButton = isDarer && selectedTab == 0
+            // DARER can create in Available tab (index 0), DOER can propose in Proposed tab (index 1)
+            val shouldShowCreateButton = when {
+                isDarer && selectedTab == 0 -> true // DARER can create in Available tab
+                !isDarer && selectedTab == 1 -> true // DOER can propose in Proposed tab
+                else -> false
+            }
 
             if (shouldShowCreateButton) {
                 FloatingActionButton(
