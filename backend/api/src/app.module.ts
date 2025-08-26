@@ -31,6 +31,7 @@ import { CreateAuditLogTable1735020000000 } from './database/migrations/17350200
 import { AddRepeatableDareSupport1754870464000 } from './database/migrations/1754870464000-AddRepeatableDareSupport';
 import { AddInReviewDareState1754870465000 } from './database/migrations/1754870465000-AddInReviewDareState';
 import { RemoveUnusedSessionFriendlyNames1754870466000 } from './database/migrations/1754870466000-RemoveUnusedSessionFriendlyNames';
+import { RemoveSessionRoleUniqueConstraint1754870467000 } from './database/migrations/1754870467000-RemoveSessionRoleUniqueConstraint';
 
 const migrations = [
   CreateSessionAndDevice1734994800000,
@@ -45,6 +46,7 @@ const migrations = [
   AddRepeatableDareSupport1754870464000,
   AddInReviewDareState1754870465000,
   RemoveUnusedSessionFriendlyNames1754870466000,
+  RemoveSessionRoleUniqueConstraint1754870467000,
 ];
 
 console.log('TypeORM migrations configuration:');

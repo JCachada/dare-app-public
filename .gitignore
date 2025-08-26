@@ -59,3 +59,4 @@ Thumbs.db
 # Test coverage
 coverage/
 *.lcov
+backend/api/.env.test
