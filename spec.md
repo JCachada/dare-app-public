@@ -84,7 +84,9 @@ An Android application for two users to engage in a structured dare-based intera
 
 ### Sync Strategy
 
-- Real-time: Pull-based on screen open, using query params (e.g. `GET /dares?state=active&session_id=...`).
+- **Polling-based**: Fresh data loaded on screen navigation and app startup
+- **Local updates**: Immediate UI response for user actions  
+- **Simple & reliable**: No real-time complexity, eliminates race conditions
 - Minimal payloads to reduce DB costs.
 - Actions must include device_id for traceability.
 
