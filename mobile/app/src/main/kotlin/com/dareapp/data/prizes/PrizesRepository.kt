@@ -84,8 +84,10 @@ class PrizesRepository(
 
             val newPrize = api.createPrize(request, deviceId)
 
-            // Local list update is handled by WebSocket event to prevent race conditions
-            // WebSocketManager will call loadPrizes() when it receives "prize.created" event
+            // Update local list
+            val currentPrizes = _prizes.value.toMutableList()
+            currentPrizes.add(0, newPrize) // Add to beginning
+            _prizes.value = currentPrizes
 
             Result.success(newPrize)
         } catch (e: Exception) {
@@ -117,8 +119,13 @@ class PrizesRepository(
 
             val updatedPrize = api.updatePrize(prizeId, request, deviceId)
 
-            // Local list update is handled by WebSocket event to prevent race conditions
-            // WebSocketManager will call loadPrizes() when it receives "prize.updated" event
+            // Update local list
+            val currentPrizes = _prizes.value.toMutableList()
+            val index = currentPrizes.indexOfFirst { it.id == prizeId }
+            if (index != -1) {
+                currentPrizes[index] = updatedPrize
+                _prizes.value = currentPrizes
+            }
 
             Result.success(updatedPrize)
         } catch (e: Exception) {
@@ -138,8 +145,10 @@ class PrizesRepository(
 
             api.deletePrize(prizeId, deviceId)
 
-            // Local list update is handled by WebSocket event to prevent race conditions
-            // WebSocketManager will call loadPrizes() when it receives "prize.deleted" event
+            // Update local list
+            val currentPrizes = _prizes.value.toMutableList()
+            currentPrizes.removeAll { it.id == prizeId }
+            _prizes.value = currentPrizes
 
             Result.success(Unit)
         } catch (e: Exception) {
