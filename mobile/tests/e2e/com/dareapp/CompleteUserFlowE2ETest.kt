@@ -1,5 +1,5 @@
 // ABOUTME: Comprehensive end-to-end tests covering complete user flows
-// ABOUTME: Tests navigation, API integration, WebSocket sync, and full app functionality
+// ABOUTME: Tests navigation, API integration, and full app functionality
 package com.dareapp
 
 import android.content.Context

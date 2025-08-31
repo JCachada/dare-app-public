@@ -43,10 +43,4 @@ object AppConfig {
         return if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
     }
 
-    fun getBackendWebSocketUrl(context: Context): String =
-        if (isTestMode) {
-            "ws://10.0.2.2:3000" // Test mode URL for emulator (maps to host localhost)
-        } else {
-            loadProperties(context).getProperty("backend.ws.url", "wss://REDACTED-URL.example.com")
-        }
 }

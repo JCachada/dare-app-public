@@ -46,7 +46,6 @@ import com.dareapp.data.notifications.NotificationPreferenceRepository
 import com.dareapp.data.notifications.NotificationRepository
 import com.dareapp.data.points.PointsRepository
 import com.dareapp.data.prizes.PrizesRepository
-import com.dareapp.data.websocket.WebSocketManager
 import com.dareapp.ui.components.NotificationBanner
 import com.dareapp.ui.theme.NoirColors
 import com.dareapp.ui.theme.NoirDimens
@@ -69,17 +68,13 @@ fun MainAppScreen(
     val context = LocalContext.current
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
-    // Create shared repositories and WebSocket manager
+    // Create shared repositories
     val daresRepository = remember { DaresRepositoryFactory.create(context) }
     val prizesRepository = remember { PrizesRepository(context) }
     val pointsRepository = remember { PointsRepository(context) }
     val notificationRepository = remember { NotificationRepository() }
     val notificationHistoryRepository = remember { NotificationHistoryRepository(context) }
     val notificationPreferenceRepository = remember { NotificationPreferenceRepository(context) }
-    val webSocketManager =
-        remember {
-            WebSocketManager(context, daresRepository, prizesRepository, notificationRepository)
-        }
 
     val realtimeNotifications by notificationRepository.notifications.collectAsState()
     val currentNotification = realtimeNotifications.firstOrNull()
@@ -95,20 +90,26 @@ fun MainAppScreen(
         }
     }
 
-    // Connect WebSocket when screen starts
-    LaunchedEffect(sessionId, deviceId) {
-        webSocketManager.connect(sessionId, deviceId)
-    }
 
     // Fetch notification history when screen starts
     LaunchedEffect(sessionId, deviceId) {
         notificationHistoryRepository.fetchNotifications(sessionId, deviceId)
     }
 
-    // Auto-fetch notifications when navigating between tabs
+    // Auto-load data when navigating between tabs
     LaunchedEffect(selectedTabIndex) {
         // Fetch notifications when switching to any tab (to catch updates that happened while on other tabs)
         notificationHistoryRepository.fetchNotifications(sessionId, deviceId)
+        
+        // Also refresh specific screen data when navigating to that tab
+        when (selectedTabIndex) {
+            0 -> { // Dares tab
+                daresRepository.loadDares(sessionId)
+            }
+            1 -> { // Prizes tab  
+                prizesRepository.loadPrizes(sessionId)
+            }
+        }
     }
 
     // Track previous tab to handle marking notifications as read when navigating away
@@ -123,12 +124,6 @@ fun MainAppScreen(
         previousTabIndex = selectedTabIndex
     }
 
-    // Disconnect WebSocket when screen is disposed
-    DisposableEffect(Unit) {
-        onDispose {
-            webSocketManager.disconnect()
-        }
-    }
 
     val navigationItems =
         listOf(
