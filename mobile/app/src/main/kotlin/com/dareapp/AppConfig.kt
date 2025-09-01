@@ -36,7 +36,7 @@ object AppConfig {
             if (isTestMode) {
                 "http://10.0.2.2:3000" // Test mode URL for emulator (maps to host localhost)
             } else {
-                loadProperties(context).getProperty("backend.base.url", "https://REDACTED-URL.example.com")
+                loadProperties(context).getProperty("backend.base.url", "http://10.0.2.2:3000")
             }
         // Ensure trailing slash for Retrofit
         return if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
