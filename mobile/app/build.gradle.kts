@@ -73,7 +73,12 @@ tasks.register<Copy>("copyConfig") {
     
     // Replace environment variable placeholders with actual values
     filter { line ->
-        val backendUrl = rootProject.env.BACKEND_BASE_URL.orElse("")
+        val backendUrl = try {
+            rootProject.env.BACKEND_BASE_URL.orElse("")
+        } catch (e: Exception) {
+            System.getenv("BACKEND_BASE_URL") ?: ""
+        }
+        
         if (backendUrl.isEmpty()) {
             throw GradleException("BACKEND_BASE_URL must be set in .env file or as environment variable")
         }
