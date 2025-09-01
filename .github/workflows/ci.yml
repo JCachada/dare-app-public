@@ -308,8 +308,12 @@ jobs:
         run: |
           cd mobile
           ./gradlew assembleDebug
+        env:
+          BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL }}
 
       - name: Build test APK
         run: |
           cd mobile
           ./gradlew assembleDebugAndroidTest
+        env:
+          BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL }}
