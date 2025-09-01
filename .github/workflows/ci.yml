@@ -127,6 +127,8 @@ jobs:
         run: |
           cd mobile
           ./gradlew testDebugUnitTest --tests "com.dareapp.data.*" --tests "com.dareapp.ui.*" --tests "com.dareapp.utils.*"
+        env:
+          BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL }}
 
   contract-testing:
     runs-on: ubuntu-latest
@@ -203,6 +205,8 @@ jobs:
         run: |
           cd mobile
           ./gradlew testDebugUnitTest --tests "com.dareapp.contract.*"
+        env:
+          BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL }}
 
     env:
       DB_HOST: localhost
@@ -275,6 +279,8 @@ jobs:
           disable-animations: true
           working-directory: mobile
           script: ./gradlew connectedDebugAndroidTest
+        env:
+          BACKEND_BASE_URL: ${{ vars.BACKEND_BASE_URL }}
 
   android-build-apk:
     runs-on: ubuntu-latest
