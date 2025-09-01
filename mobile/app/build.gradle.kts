@@ -70,6 +70,15 @@ tasks.register<Copy>("copyConfig") {
     from("../mobile-config.properties")
     into("src/main/assets")
     rename("mobile-config.properties", "config.properties")
+    
+    // Replace environment variable placeholders with actual values
+    filter { line ->
+        val backendUrl = rootProject.env.BACKEND_BASE_URL.orElse("")
+        if (backendUrl.isEmpty()) {
+            throw GradleException("BACKEND_BASE_URL must be set in .env file or as environment variable")
+        }
+        line.replace("\${BACKEND_BASE_URL}", backendUrl)
+    }
 }
 
 tasks.named("preBuild") {

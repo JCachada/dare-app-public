@@ -14,7 +14,7 @@ This guide covers two deployment scenarios for the Dare App: hobby deployment fo
 The Dare App consists of:
 
 - **Mobile App**: Android app built with Kotlin and Jetpack Compose
-- **Backend API**: Node.js server with Express, WebSocket support, and SQLite database
+- **Backend API**: Node.js server with Express and SQLite database
 
 ## Perspective 1: Hobby Deployment (Cheapest & Simplest Way)
 
@@ -45,22 +45,37 @@ That's it! Your backend is running with a database and all tables created.
 
 1. **Copy your Railway URL** from the Railway dashboard
 
-2. **Edit the config file** in your project:
+2. **Set environment variables** for the mobile build:
 
-   Open `mobile/mobile-config.properties` and change:
-
-   ```properties
-   backend.base.url=https://your-app.up.railway.app
-   backend.ws.url=wss://your-app.up.railway.app
+   **Option A - For GitHub Actions/CI:**
+   Set this repository secret in your GitHub repository settings:
+   ```
+   BACKEND_BASE_URL=https://your-app.up.railway.app
    ```
 
-   **Important:** Edit `mobile-config.properties`, NOT `config.properties`! The build process copies this file.
+   **Option B - For local development:**
+   Create a `.env` file in the `mobile/` directory:
+   ```bash
+   cd mobile
+   cp .env .env  # Edit the .env file with your URL
+   ```
+   
+   Then edit `mobile/.env`:
+   ```properties
+   BACKEND_BASE_URL=https://your-app.up.railway.app
+   ```
 
 3. **Build the APK:**
    ```bash
    cd mobile
+   # If using local .env file:
+   source .env && ./gradlew assembleDebug
+   
+   # If environment variables already set:
    ./gradlew assembleDebug
    ```
+
+   **Important:** The mobile app now uses environment variables instead of hardcoded URLs. This allows you to build different APKs for different environments without changing code.
 
 ### Step 3: Install on Your Phones (5 minutes)
 
@@ -232,7 +247,6 @@ If you want to try for free first:
 
    ```properties
    backend.base.url=https://yourdomain.com
-   backend.ws.url=wss://yourdomain.com
    ```
 
 2. **Remove cleartext traffic allowance:**
@@ -430,9 +444,6 @@ If you want to try for free first:
 ```bash
 # Test backend accessibility
 curl -v http://your-server:3000/health
-
-# Test WebSocket connection
-npx wscat -c ws://your-server:3000
 
 # Check if port is listening
 telnet your-server 3000

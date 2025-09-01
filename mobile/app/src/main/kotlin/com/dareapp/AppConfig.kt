@@ -25,7 +25,6 @@ object AppConfig {
                     } catch (e: Exception) {
                         // Fallback to default values if config file not found
                         setProperty("backend.base.url", "http://10.0.2.2:3000")
-                        setProperty("backend.ws.url", "ws://10.0.2.2:3000")
                     }
                 }
         }
