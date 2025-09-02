@@ -11,6 +11,7 @@ import {
 import { PrizesService } from '../../../src/prizes/prizes.service';
 import { Prize, PrizeState } from '../../../src/entities/prize.entity';
 import { Device, DeviceRole } from '../../../src/entities/device.entity';
+import { NotificationsService } from '../../../src/notifications/notifications.service';
 
 describe('PrizesService', () => {
   let service: PrizesService;
@@ -30,6 +31,10 @@ describe('PrizesService', () => {
     findOne: jest.fn(),
   };
 
+  const mockNotificationsService = {
+    createNotificationForCrossRoleAction: jest.fn().mockResolvedValue(undefined),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -41,6 +46,10 @@ describe('PrizesService', () => {
         {
           provide: getRepositoryToken(Device),
           useValue: mockDevicesRepository,
+        },
+        {
+          provide: NotificationsService,
+          useValue: mockNotificationsService,
         },
       ],
     }).compile();
@@ -101,6 +110,14 @@ describe('PrizesService', () => {
         state: PrizeState.AVAILABLE,
         proposerDeviceId: undefined,
       });
+      expect(
+        mockNotificationsService.createNotificationForCrossRoleAction,
+      ).toHaveBeenCalledWith(
+        savedPrize.sessionId,
+        '123e4567-e89b-12d3-a456-426614174001',
+        'prize.created',
+        `New prize available: ${savedPrize.name}`,
+      );
     });
 
     it('should create prize with PROPOSED state for DOER role', async () => {
@@ -135,6 +152,14 @@ describe('PrizesService', () => {
         state: PrizeState.PROPOSED,
         proposerDeviceId: '123e4567-e89b-12d3-a456-426614174001',
       });
+      expect(
+        mockNotificationsService.createNotificationForCrossRoleAction,
+      ).toHaveBeenCalledWith(
+        savedPrize.sessionId,
+        '123e4567-e89b-12d3-a456-426614174001',
+        'prize.proposed',
+        `New prize proposed: ${savedPrize.name}`,
+      );
     });
 
     it('should throw NotFoundException when device not found', async () => {
@@ -184,6 +209,8 @@ describe('PrizesService', () => {
   describe('update', () => {
     const mockPrize = {
       id: '123e4567-e89b-12d3-a456-426614174020',
+      sessionId: '123e4567-e89b-12d3-a456-426614174000',
+      name: 'Test Prize',
       state: PrizeState.PROPOSED,
       proposerDeviceId: '123e4567-e89b-12d3-a456-426614174001',
     };
@@ -210,6 +237,14 @@ describe('PrizesService', () => {
       );
 
       expect(result.state).toBe(PrizeState.REDEEMED);
+      expect(
+        mockNotificationsService.createNotificationForCrossRoleAction,
+      ).toHaveBeenCalledWith(
+        availablePrize.sessionId,
+        '123e4567-e89b-12d3-a456-426614174001',
+        'prize.redeemed',
+        `Prize redeemed: ${availablePrize.name}`,
+      );
     });
 
     it('should allow DARER to approve proposed prize', async () => {
@@ -233,6 +268,14 @@ describe('PrizesService', () => {
       );
 
       expect(result.state).toBe(PrizeState.AVAILABLE);
+      expect(
+        mockNotificationsService.createNotificationForCrossRoleAction,
+      ).toHaveBeenCalledWith(
+        mockPrize.sessionId,
+        '123e4567-e89b-12d3-a456-426614174002',
+        'prize.approved',
+        `Prize approved: ${mockPrize.name}`,
+      );
     });
 
     it('should throw ForbiddenException when DOER tries to approve prize', async () => {
@@ -253,6 +296,37 @@ describe('PrizesService', () => {
           '123e4567-e89b-12d3-a456-426614174001',
         ),
       ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('should allow DARER to reject proposed prize and send notification', async () => {
+      const device = {
+        id: '123e4567-e89b-12d3-a456-426614174002',
+        role: DeviceRole.DARER,
+      };
+      const updateDto = { state: PrizeState.REJECTED };
+
+      mockPrizesRepository.findOne.mockResolvedValue(mockPrize);
+      mockDevicesRepository.findOne.mockResolvedValue(device);
+      mockPrizesRepository.save.mockResolvedValue({
+        ...mockPrize,
+        ...updateDto,
+      });
+
+      const result = await service.update(
+        '123e4567-e89b-12d3-a456-426614174020',
+        updateDto,
+        '123e4567-e89b-12d3-a456-426614174002',
+      );
+
+      expect(result.state).toBe(PrizeState.REJECTED);
+      expect(
+        mockNotificationsService.createNotificationForCrossRoleAction,
+      ).toHaveBeenCalledWith(
+        mockPrize.sessionId,
+        '123e4567-e89b-12d3-a456-426614174002',
+        'prize.rejected',
+        `Prize rejected: ${mockPrize.name}`,
+      );
     });
 
     it('should throw BadRequestException for invalid state transition', async () => {

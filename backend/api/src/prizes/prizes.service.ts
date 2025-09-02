@@ -5,6 +5,8 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -12,6 +14,7 @@ import { Prize, PrizeState } from '../entities/prize.entity';
 import { Device, DeviceRole } from '../entities/device.entity';
 import { CreatePrizeDto } from './dto/create-prize.dto';
 import { UpdatePrizeDto } from './dto/update-prize.dto';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class PrizesService {
@@ -20,6 +23,8 @@ export class PrizesService {
     private prizesRepository: Repository<Prize>,
     @InjectRepository(Device)
     private devicesRepository: Repository<Device>,
+    @Inject(forwardRef(() => NotificationsService))
+    private notificationsService: NotificationsService,
   ) {}
 
   async create(
@@ -75,7 +80,28 @@ export class PrizesService {
       proposerDeviceId,
     });
 
-    return await this.prizesRepository.save(prize);
+    const savedPrize = await this.prizesRepository.save(prize);
+
+    // Create notifications for prize events
+    if (device.role === DeviceRole.DOER && initialState === PrizeState.PROPOSED) {
+      // Prize proposed (DOER → DARER)
+      await this.notificationsService.createNotificationForCrossRoleAction(
+        savedPrize.sessionId,
+        deviceId,
+        'prize.proposed',
+        `New prize proposed: ${savedPrize.name}`,
+      );
+    } else if (device.role === DeviceRole.DARER && initialState === PrizeState.AVAILABLE) {
+      // Prize created (DARER → DOER)
+      await this.notificationsService.createNotificationForCrossRoleAction(
+        savedPrize.sessionId,
+        deviceId,
+        'prize.created',
+        `New prize available: ${savedPrize.name}`,
+      );
+    }
+
+    return savedPrize;
   }
 
   async findBySession(sessionId: string, state?: PrizeState): Promise<Prize[]> {
@@ -137,6 +163,7 @@ export class PrizesService {
       }
     }
 
+    const previousState = prize.state;
     Object.assign(prize, updatePrizeDto);
 
     // If prize is being redeemed, set awardedToDeviceId
@@ -144,7 +171,42 @@ export class PrizesService {
       prize.awardedToDeviceId = deviceId;
     }
 
-    return await this.prizesRepository.save(prize);
+    const updatedPrize = await this.prizesRepository.save(prize);
+
+    // Create notifications for state changes
+    if (updatePrizeDto.state && updatePrizeDto.state !== previousState) {
+      let message = '';
+      let eventType = '';
+
+      switch (updatePrizeDto.state) {
+        case PrizeState.AVAILABLE:
+          // Prize approved (DARER → DOER)
+          message = `Prize approved: ${updatedPrize.name}`;
+          eventType = 'prize.approved';
+          break;
+        case PrizeState.REJECTED:
+          // Prize rejected (DARER → DOER)
+          message = `Prize rejected: ${updatedPrize.name}`;
+          eventType = 'prize.rejected';
+          break;
+        case PrizeState.REDEEMED:
+          // Doer attempts to redeem prize (DOER → DARER)
+          message = `Prize redeemed: ${updatedPrize.name}`;
+          eventType = 'prize.redeemed';
+          break;
+      }
+
+      if (message) {
+        await this.notificationsService.createNotificationForCrossRoleAction(
+          updatedPrize.sessionId,
+          deviceId,
+          eventType,
+          message,
+        );
+      }
+    }
+
+    return updatedPrize;
   }
 
   async remove(id: string, deviceId: string): Promise<void> {
