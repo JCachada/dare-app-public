@@ -47,6 +47,6 @@ Mobile App lives in `mobile/`. The Backend API that powers it and interacts with
 
 ## License
 
-All the code here is built with Claude. Therefore, it was built (albeit with my guidance) by an LLM that was likely trained on stolen code. Because of this, I think it would be quite silly for me to try and claim any ownership over this code. Therefore, all code in this repo
-is available as is, and you can do with it whatever you want. The only limitation I put on this is that you cannot make this code proprietary and then sell it to other people - so please don't repackage this app and upload it to an app store.
+All the code here is built with Claude. Therefore, it was built (albeit with my guidance) by an LLM that was likely trained on stolen code. Because of this, I think it would be quite silly for me to try and claim any ownership over it. Therefore, all code in this repo
+is available as is, and you can do with it whatever you want. The only limitation I put on this is that you cannot make this code proprietary and then sell it to other people - so please don't repackage this app and upload it to an app store. It's also not available to companies. 
 You'll find the technical mumbo jumbo under the `license.md` file at the root of the repository.
