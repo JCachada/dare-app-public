@@ -5,7 +5,6 @@ import { Notification } from '../entities/notification.entity';
 import { NotificationPreference } from '../entities/notification-preference.entity';
 import { Device, DeviceRole } from '../entities/device.entity';
 import { CreateNotificationDto } from './dto/create-notification.dto';
-import { AppWebSocketGateway } from '../websocket/websocket.gateway';
 
 @Injectable()
 export class NotificationsService {
@@ -16,7 +15,6 @@ export class NotificationsService {
     private notificationPreferenceRepository: Repository<NotificationPreference>,
     @InjectRepository(Device)
     private deviceRepository: Repository<Device>,
-    private websocketGateway: AppWebSocketGateway,
   ) {}
 
   async createNotification(
@@ -29,18 +27,6 @@ export class NotificationsService {
       notification,
     );
 
-    // Emit real-time event to target device
-    this.websocketGateway.emitToDevice(
-      savedNotification.sessionId,
-      savedNotification.targetDeviceId,
-      'notification',
-      {
-        id: savedNotification.id,
-        message: savedNotification.message,
-        eventType: savedNotification.eventType,
-        createdAt: savedNotification.createdAt,
-      },
-    );
 
     return savedNotification;
   }

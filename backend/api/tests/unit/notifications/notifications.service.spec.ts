@@ -8,14 +8,12 @@ import { NotificationsService } from '../../../src/notifications/notifications.s
 import { Notification } from '../../../src/entities/notification.entity';
 import { NotificationPreference } from '../../../src/entities/notification-preference.entity';
 import { Device, DeviceRole } from '../../../src/entities/device.entity';
-import { AppWebSocketGateway } from '../../../src/websocket/websocket.gateway';
 import { CreateNotificationDto } from '../../../src/notifications/dto/create-notification.dto';
 
 describe('NotificationsService', () => {
   let service: NotificationsService;
   let notificationRepository: Repository<Notification>;
   let deviceRepository: Repository<Device>;
-  let websocketGateway: AppWebSocketGateway;
 
   const mockNotificationRepository = {
     create: jest.fn(),
@@ -37,9 +35,6 @@ describe('NotificationsService', () => {
     find: jest.fn(),
   };
 
-  const mockWebSocketGateway = {
-    emitToDevice: jest.fn(),
-  };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -57,10 +52,6 @@ describe('NotificationsService', () => {
           provide: getRepositoryToken(Device),
           useValue: mockDeviceRepository,
         },
-        {
-          provide: AppWebSocketGateway,
-          useValue: mockWebSocketGateway,
-        },
       ],
     }).compile();
 
@@ -71,7 +62,6 @@ describe('NotificationsService', () => {
     deviceRepository = module.get<Repository<Device>>(
       getRepositoryToken(Device),
     );
-    websocketGateway = module.get<AppWebSocketGateway>(AppWebSocketGateway);
   });
 
   beforeEach(() => {
@@ -159,20 +149,13 @@ describe('NotificationsService', () => {
         });
       });
 
-      // Verify WebSocket emissions for each target device
-      expect(mockWebSocketGateway.emitToDevice).toHaveBeenCalledTimes(3);
-      savedNotifications.forEach((notif) => {
-        expect(mockWebSocketGateway.emitToDevice).toHaveBeenCalledWith(
-          sessionId,
-          notif.targetDeviceId,
-          'notification',
-          {
-            id: notif.id,
-            message: notif.message,
-            eventType: notif.eventType,
-            createdAt: notif.createdAt,
-          },
-        );
+      // Verify all notifications were created correctly
+      expect(savedNotifications).toHaveLength(targetDevices.length);
+      savedNotifications.forEach((notif, index) => {
+        expect(notif.sessionId).toBe(sessionId);
+        expect(notif.targetDeviceId).toBe(targetDevices[index].id);
+        expect(notif.message).toBe(message);
+        expect(notif.eventType).toBe(eventType);
       });
     });
 
@@ -245,20 +228,13 @@ describe('NotificationsService', () => {
         });
       });
 
-      // Verify WebSocket emissions for each target device
-      expect(mockWebSocketGateway.emitToDevice).toHaveBeenCalledTimes(2);
-      savedNotifications.forEach((notif) => {
-        expect(mockWebSocketGateway.emitToDevice).toHaveBeenCalledWith(
-          sessionId,
-          notif.targetDeviceId,
-          'notification',
-          {
-            id: notif.id,
-            message: notif.message,
-            eventType: notif.eventType,
-            createdAt: notif.createdAt,
-          },
-        );
+      // Verify all notifications were created correctly
+      expect(savedNotifications).toHaveLength(targetDevices.length);
+      savedNotifications.forEach((notif, index) => {
+        expect(notif.sessionId).toBe(sessionId);
+        expect(notif.targetDeviceId).toBe(targetDevices[index].id);
+        expect(notif.message).toBe(message);
+        expect(notif.eventType).toBe(eventType);
       });
     });
 
@@ -295,7 +271,6 @@ describe('NotificationsService', () => {
       // Verify no notifications were created
       expect(mockNotificationRepository.create).not.toHaveBeenCalled();
       expect(mockNotificationRepository.save).not.toHaveBeenCalled();
-      expect(mockWebSocketGateway.emitToDevice).not.toHaveBeenCalled();
     });
 
     it('should handle case when actor device is not found', async () => {
@@ -319,7 +294,6 @@ describe('NotificationsService', () => {
       expect(mockDeviceRepository.find).not.toHaveBeenCalled();
       expect(mockNotificationRepository.create).not.toHaveBeenCalled();
       expect(mockNotificationRepository.save).not.toHaveBeenCalled();
-      expect(mockWebSocketGateway.emitToDevice).not.toHaveBeenCalled();
     });
 
     it('should create notification for single opposite role device', async () => {
@@ -363,7 +337,6 @@ describe('NotificationsService', () => {
       // Assert
       expect(mockNotificationRepository.create).toHaveBeenCalledTimes(1);
       expect(mockNotificationRepository.save).toHaveBeenCalledTimes(1);
-      expect(mockWebSocketGateway.emitToDevice).toHaveBeenCalledTimes(1);
 
       expect(mockNotificationRepository.create).toHaveBeenCalledWith({
         sessionId,
@@ -372,22 +345,11 @@ describe('NotificationsService', () => {
         targetDeviceId: targetDevices[0].id,
       });
 
-      expect(mockWebSocketGateway.emitToDevice).toHaveBeenCalledWith(
-        sessionId,
-        savedNotification.targetDeviceId,
-        'notification',
-        {
-          id: savedNotification.id,
-          message: savedNotification.message,
-          eventType: savedNotification.eventType,
-          createdAt: savedNotification.createdAt,
-        },
-      );
     });
   });
 
   describe('createNotification', () => {
-    it('should create notification and emit WebSocket event', async () => {
+    it('should create notification', async () => {
       // Arrange
       const createNotificationDto: CreateNotificationDto = {
         sessionId: '123e4567-e89b-12d3-a456-426614174000',
@@ -414,17 +376,6 @@ describe('NotificationsService', () => {
       );
       expect(mockNotificationRepository.save).toHaveBeenCalledWith(
         createNotificationDto,
-      );
-      expect(mockWebSocketGateway.emitToDevice).toHaveBeenCalledWith(
-        savedNotification.sessionId,
-        savedNotification.targetDeviceId,
-        'notification',
-        {
-          id: savedNotification.id,
-          message: savedNotification.message,
-          eventType: savedNotification.eventType,
-          createdAt: savedNotification.createdAt,
-        },
       );
       expect(result).toEqual(savedNotification);
     });
