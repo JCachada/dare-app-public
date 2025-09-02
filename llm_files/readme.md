@@ -86,7 +86,9 @@ cd backend && npm test
 ### Option 1: Hobby Deployment (15 minutes)
 
 1. Deploy backend to [Railway.app](https://railway.app) (1-click deploy)
-2. Set your Railway URL: `export BACKEND_BASE_URL=https://your-railway-url.up.railway.app`
+2. Set your Railway URL (choose one):
+   - **Environment variable:** `export BACKEND_BASE_URL=https://your-railway-url.up.railway.app`
+   - **Or .env file:** `echo "BACKEND_BASE_URL=https://your-railway-url.up.railway.app" > .env`
 3. Build APK: `cd mobile && ./gradlew assembleDebug`
 4. Install on both phones and start daring!
 
@@ -95,14 +97,15 @@ cd backend && npm test
 ### Option 2: Local Development
 
 ```bash
+# Set up local backend URL (choose one):
+export BACKEND_BASE_URL=http://10.0.2.2:3000
+# OR create .env file: echo "BACKEND_BASE_URL=http://10.0.2.2:3000" > .env
+
 # Start backend
-cd backend
-npm install
-npm start
+cd backend && npm install && npm start
 
 # Build mobile app
-cd mobile
-./gradlew assembleDebug
+cd mobile && ./gradlew assembleDebug
 ```
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed setup instructions.

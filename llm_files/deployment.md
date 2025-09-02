@@ -243,10 +243,14 @@ If you want to try for free first:
 
 1. **Update config for HTTPS:**
 
-   Set the environment variable before building:
+   Set the backend URL (choose one):
 
    ```bash
+   # Environment variable:
    export BACKEND_BASE_URL=https://yourdomain.com
+   
+   # Or .env file in project root:
+   echo "BACKEND_BASE_URL=https://yourdomain.com" > .env
    ```
 
 2. **Remove cleartext traffic allowance:**
