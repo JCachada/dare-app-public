@@ -86,7 +86,7 @@ cd backend && npm test
 ### Option 1: Hobby Deployment (15 minutes)
 
 1. Deploy backend to [Railway.app](https://railway.app) (1-click deploy)
-2. Copy your Railway URL to `mobile/app/src/main/assets/config.properties`
+2. Set your Railway URL: `export BACKEND_BASE_URL=https://your-railway-url.up.railway.app`
 3. Build APK: `cd mobile && ./gradlew assembleDebug`
 4. Install on both phones and start daring!
 

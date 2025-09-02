@@ -63,3 +63,6 @@ backend/api/.env.test
 
 # Temporary directories
 temp_*/
+
+# Generated mobile config with sensitive URLs
+mobile/app/src/main/assets/config.properties

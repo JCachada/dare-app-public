@@ -243,10 +243,10 @@ If you want to try for free first:
 
 1. **Update config for HTTPS:**
 
-   Edit `mobile/app/src/main/assets/config.properties`:
+   Set the environment variable before building:
 
-   ```properties
-   backend.base.url=https://yourdomain.com
+   ```bash
+   export BACKEND_BASE_URL=https://yourdomain.com
    ```
 
 2. **Remove cleartext traffic allowance:**
@@ -435,7 +435,7 @@ If you want to try for free first:
 
 **"Cannot find backend":**
 
-- Double-check URLs in `config.properties`
+- Double-check your BACKEND_BASE_URL environment variable
 - Test backend URL in browser first
 - Ensure no typos in protocol (http vs https)
 
