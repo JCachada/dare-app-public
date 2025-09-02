@@ -60,3 +60,6 @@ Thumbs.db
 coverage/
 *.lcov
 backend/api/.env.test
+
+# Temporary directories
+temp_*/
