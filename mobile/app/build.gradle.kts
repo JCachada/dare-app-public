@@ -25,7 +25,7 @@ android {
             java.srcDirs("../tests/unit", "../tests/integration")
         }
         getByName("androidTest") {
-            java.srcDirs("../tests/e2e", "../tests/regression")
+            java.srcDirs("../tests/e2e")
         }
     }
 

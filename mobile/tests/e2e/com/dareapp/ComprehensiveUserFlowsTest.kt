@@ -1,4 +1,4 @@
-// ABOUTME: Comprehensive regression test suite covering all major user flows
+// ABOUTME: Comprehensive end-to-end test suite covering all major user flows
 // ABOUTME: Tests critical paths, edge cases, and ensures no functionality breaks
 package com.dareapp
 
@@ -20,7 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class FullAppRegressionTest {
+class ComprehensiveUserFlowsTest {
     @get:Rule
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
