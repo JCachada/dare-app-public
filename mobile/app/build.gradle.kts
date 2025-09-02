@@ -73,11 +73,24 @@ tasks.register<Copy>("copyConfig") {
     
     // Replace environment variable placeholders with actual values
     filter { line ->
-        val backendUrl = System.getenv("BACKEND_BASE_URL") ?: ""
+        // Try to load from root .env file if environment variable is not set
+        var backendUrl = System.getenv("BACKEND_BASE_URL")
         
-        if (backendUrl.isEmpty()) {
-            throw GradleException("BACKEND_BASE_URL must be set as environment variable. For local development: 'source .env && ./gradlew assembleDebug'")
+        if (backendUrl.isNullOrEmpty()) {
+            val envFile = File(project.rootDir.parentFile, ".env")
+            if (envFile.exists()) {
+                envFile.readLines().forEach { envLine ->
+                    if (envLine.startsWith("BACKEND_BASE_URL=") && !envLine.startsWith("#")) {
+                        backendUrl = envLine.substringAfter("BACKEND_BASE_URL=").trim()
+                    }
+                }
+            }
         }
+        
+        if (backendUrl.isNullOrEmpty()) {
+            throw GradleException("BACKEND_BASE_URL must be set. Either:\n1. Set environment variable: export BACKEND_BASE_URL=...\n2. Create .env file in project root with: BACKEND_BASE_URL=...")
+        }
+        
         line.replace("\${BACKEND_BASE_URL}", backendUrl)
     }
 }

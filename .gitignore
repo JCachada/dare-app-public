@@ -66,3 +66,7 @@ temp_*/
 
 # Generated mobile config with sensitive URLs
 mobile/app/src/main/assets/config.properties
+
+# Environment files with sensitive URLs
+.env
+.env.*
