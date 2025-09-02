@@ -81,10 +81,8 @@ class DaresRepository(
 
             val newDare = createDareHttp(request, deviceId)
 
-            // Update local list
-            val currentDares = _dares.value.toMutableList()
-            currentDares.add(0, newDare) // Add to beginning
-            _dares.value = currentDares
+            // Refresh data from backend - single source of truth
+            loadDares(sessionId)
 
             Result.success(newDare)
         } catch (e: Exception) {
@@ -118,13 +116,9 @@ class DaresRepository(
 
             val updatedDare = updateDareHttp(dareId, request, deviceId)
 
-            // Update local list
-            val currentDares = _dares.value.toMutableList()
-            val index = currentDares.indexOfFirst { it.id == dareId }
-            if (index != -1) {
-                currentDares[index] = updatedDare
-                _dares.value = currentDares
-            }
+            // Refresh data from backend - single source of truth
+            // We need sessionId to refresh, let's get it from the updated dare
+            loadDares(updatedDare.sessionId)
 
             Result.success(updatedDare)
         } catch (e: Exception) {
@@ -142,12 +136,12 @@ class DaresRepository(
             _isLoading.value = true
             _error.value = null
 
+            // Get the dare first to get sessionId for refresh
+            val currentDare = _dares.value.find { it.id == dareId }
             deleteDareHttp(dareId, deviceId)
 
-            // Update local list
-            val currentDares = _dares.value.toMutableList()
-            currentDares.removeAll { it.id == dareId }
-            _dares.value = currentDares
+            // Refresh data from backend - single source of truth
+            currentDare?.let { loadDares(it.sessionId) }
 
             Result.success(Unit)
         } catch (e: Exception) {
@@ -174,10 +168,8 @@ class DaresRepository(
 
             val newAttempt = createDareAttemptHttp(request, deviceId)
 
-            // Update local list
-            val currentAttempts = _dareAttempts.value.toMutableList()
-            currentAttempts.add(0, newAttempt) // Add to beginning
-            _dareAttempts.value = currentAttempts
+            // Refresh data from backend - single source of truth
+            loadDareAttemptsBySession(newAttempt.sessionId)
 
             Result.success(newAttempt)
         } catch (e: Exception) {
@@ -205,13 +197,8 @@ class DaresRepository(
 
             val updatedAttempt = reviewDareAttemptHttp(attemptId, request, deviceId)
 
-            // Update local list
-            val currentAttempts = _dareAttempts.value.toMutableList()
-            val index = currentAttempts.indexOfFirst { it.id == attemptId }
-            if (index != -1) {
-                currentAttempts[index] = updatedAttempt
-                _dareAttempts.value = currentAttempts
-            }
+            // Refresh data from backend - single source of truth
+            loadDareAttemptsBySession(updatedAttempt.sessionId)
 
             Result.success(updatedAttempt)
         } catch (e: Exception) {

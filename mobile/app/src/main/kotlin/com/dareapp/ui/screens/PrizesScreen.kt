@@ -124,6 +124,7 @@ fun PrizesScreenWithRepository(
                             prizeId = prizeId,
                             state = PrizeState.AVAILABLE,
                             deviceId = deviceId,
+                            sessionId = sessionId,
                         )
                     if (result.isFailure) {
                         android.util.Log.e("PrizesScreen", "Failed to approve prize: ${result.exceptionOrNull()?.message}")
@@ -143,7 +144,7 @@ fun PrizesScreenWithRepository(
                         return@launch
                     }
 
-                    val result = repository.deletePrize(prizeId, deviceId)
+                    val result = repository.deletePrize(prizeId, deviceId, sessionId)
                     if (result.isFailure) {
                         android.util.Log.e("PrizesScreen", "Failed to reject prize: ${result.exceptionOrNull()?.message}")
                     }
@@ -175,6 +176,7 @@ fun PrizesScreenWithRepository(
                             prizeId = prizeId,
                             state = PrizeState.REDEEMED,
                             deviceId = deviceId,
+                            sessionId = sessionId,
                         )
                     if (result.isFailure) {
                         android.util.Log.e("PrizesScreen", "Failed to redeem prize: ${result.exceptionOrNull()?.message}")
@@ -194,7 +196,7 @@ fun PrizesScreenWithRepository(
                         return@launch
                     }
 
-                    val result = repository.deletePrize(prizeId, deviceId)
+                    val result = repository.deletePrize(prizeId, deviceId, sessionId)
                     if (result.isFailure) {
                         android.util.Log.e("PrizesScreen", "Failed to delete prize: ${result.exceptionOrNull()?.message}")
                     }

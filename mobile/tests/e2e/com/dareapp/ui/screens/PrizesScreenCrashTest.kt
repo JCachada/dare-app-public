@@ -192,4 +192,52 @@ class PrizesScreenCrashTest {
             composeTestRule.onNodeWithText(tabName).assertIsDisplayed()
         }
     }
+
+    @Test
+    fun prizesScreen_darerTabSwitchingAfterPrizeActionDoesNotCrash() {
+        // Test that tab switching after prize actions does not cause crashes
+        
+        composeTestRule.setContent {
+            PrizesScreenWithRepository(
+                repository = prizesRepository,
+                pointsRepository = pointsRepository,
+                sessionId = "test-session",
+                deviceId = "test-device",
+                role = DeviceRole.DARER,
+            )
+        }
+
+        composeTestRule.waitForIdle()
+
+        // Start on Proposed tab
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.waitForIdle()
+
+        // Simulate prize approval/rejection action
+        try {
+            composeTestRule.onNodeWithContentDescription("Approve").performClick()
+            composeTestRule.waitForIdle()
+        } catch (e: AssertionError) {
+            // No proposed prizes to approve - that's fine, continue test
+        }
+
+        try {
+            composeTestRule.onNodeWithContentDescription("Reject").performClick()
+            composeTestRule.waitForIdle()
+        } catch (e: AssertionError) {
+            // No proposed prizes to reject - that's fine, continue test
+        }
+
+        // Test that switching to Available tab works without crashing
+        composeTestRule.onNodeWithText("Available").performClick()
+        composeTestRule.waitForIdle()
+
+        // Verify we successfully switched to Available tab
+        composeTestRule.onNodeWithText("Available").assertIsDisplayed()
+        
+        // Test additional tab switches to ensure stability
+        composeTestRule.onNodeWithText("Redeemed").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Redeemed").assertIsDisplayed()
+    }
 }

@@ -188,4 +188,52 @@ class DaresScreenCrashTest {
         // Verify screen remains functional
         composeTestRule.onNodeWithText("History").assertIsDisplayed()
     }
+
+    @Test
+    fun daresScreen_darerTabSwitchingAfterDareActionDoesNotCrash() {
+        // Test that tab switching after dare actions does not cause crashes
+        
+        composeTestRule.setContent {
+            DaresScreenWithRepository(
+                repository = daresRepository,
+                pointsRepository = pointsRepository,
+                sessionId = "test-session",
+                deviceId = "test-device",
+                role = DeviceRole.DARER,
+            )
+        }
+
+        composeTestRule.waitForIdle()
+
+        // Start on Proposed tab
+        composeTestRule.onNodeWithText("Proposed").performClick()
+        composeTestRule.waitForIdle()
+
+        // Simulate dare approval/rejection action
+        try {
+            composeTestRule.onNodeWithContentDescription("Approve").performClick()
+            composeTestRule.waitForIdle()
+        } catch (e: AssertionError) {
+            // No proposed dares to approve - that's fine, continue test
+        }
+
+        try {
+            composeTestRule.onNodeWithContentDescription("Reject").performClick()
+            composeTestRule.waitForIdle()
+        } catch (e: AssertionError) {
+            // No proposed dares to reject - that's fine, continue test
+        }
+
+        // Test that switching to Active tab works without crashing
+        composeTestRule.onNodeWithText("Active").performClick()
+        composeTestRule.waitForIdle()
+
+        // Verify we successfully switched to Active tab
+        composeTestRule.onNodeWithText("Active").assertIsDisplayed()
+        
+        // Test additional tab switches to ensure stability
+        composeTestRule.onNodeWithText("History").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("History").assertIsDisplayed()
+    }
 }

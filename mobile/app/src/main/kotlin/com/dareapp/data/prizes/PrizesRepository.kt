@@ -84,10 +84,8 @@ class PrizesRepository(
 
             val newPrize = api.createPrize(request, deviceId)
 
-            // Update local list
-            val currentPrizes = _prizes.value.toMutableList()
-            currentPrizes.add(0, newPrize) // Add to beginning
-            _prizes.value = currentPrizes
+            // Refresh data from backend - single source of truth
+            loadPrizes(sessionId)
 
             Result.success(newPrize)
         } catch (e: Exception) {
@@ -104,6 +102,7 @@ class PrizesRepository(
         comments: String? = null,
         state: PrizeState? = null,
         deviceId: String,
+        sessionId: String,
     ): Result<Prize> =
         try {
             _isLoading.value = true
@@ -119,13 +118,8 @@ class PrizesRepository(
 
             val updatedPrize = api.updatePrize(prizeId, request, deviceId)
 
-            // Update local list
-            val currentPrizes = _prizes.value.toMutableList()
-            val index = currentPrizes.indexOfFirst { it.id == prizeId }
-            if (index != -1) {
-                currentPrizes[index] = updatedPrize
-                _prizes.value = currentPrizes
-            }
+            // Refresh data from backend - single source of truth
+            loadPrizes(sessionId)
 
             Result.success(updatedPrize)
         } catch (e: Exception) {
@@ -138,6 +132,7 @@ class PrizesRepository(
     suspend fun deletePrize(
         prizeId: String,
         deviceId: String,
+        sessionId: String,
     ): Result<Unit> =
         try {
             _isLoading.value = true
@@ -145,10 +140,8 @@ class PrizesRepository(
 
             api.deletePrize(prizeId, deviceId)
 
-            // Update local list
-            val currentPrizes = _prizes.value.toMutableList()
-            currentPrizes.removeAll { it.id == prizeId }
-            _prizes.value = currentPrizes
+            // Refresh data from backend - single source of truth
+            loadPrizes(sessionId)
 
             Result.success(Unit)
         } catch (e: Exception) {
