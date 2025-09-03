@@ -315,12 +315,17 @@ private fun Badge(count: Int) {
 
 private fun getNotificationTitle(eventType: String): String =
     when (eventType) {
-        "dare_proposed" -> "New Dare Proposed"
-        "dare_completed" -> "Dare Completed"
-        "dare_approved" -> "Dare Approved"
-        "points_awarded" -> "Points Awarded"
-        "prize_redeemed" -> "Prize Redeemed"
-        "session_joined" -> "Device Joined Session"
+        "dare.proposed" -> "New Dare Proposed"
+        "dare.completed" -> "Dare Completed"
+        "dare.approved" -> "Dare Approved"
+        "dare.rejected" -> "Dare Rejected"
+        "points.awarded" -> "Points Awarded"
+        "prize.proposed" -> "New Prize Proposed"
+        "prize.created" -> "New Prize Available"
+        "prize.approved" -> "Prize Approved"
+        "prize.rejected" -> "Prize Rejected"
+        "prize.redeemed" -> "Prize Redeemed"
+        "session.joined" -> "Device Joined Session"
         else -> "Notification"
     }
 

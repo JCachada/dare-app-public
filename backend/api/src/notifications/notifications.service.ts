@@ -85,35 +85,52 @@ export class NotificationsService {
     eventType: string,
     message: string,
   ): Promise<void> {
-    // Find the actor device to determine their role
-    const actorDevice = await this.deviceRepository.findOne({
-      where: { id: actorDeviceId },
-    });
-
-    if (!actorDevice) {
-      return;
-    }
-
-    // Find devices in the session with the opposite role
-    const targetRole =
-      actorDevice.role === DeviceRole.DARER
-        ? DeviceRole.DOER
-        : DeviceRole.DARER;
-    const targetDevices = await this.deviceRepository.find({
-      where: {
-        sessionId,
-        role: targetRole,
-      },
-    });
-
-    // Create notifications for all target devices
-    for (const targetDevice of targetDevices) {
-      await this.createNotification({
-        sessionId,
-        message,
-        eventType,
-        targetDeviceId: targetDevice.id,
+    try {
+      // Find the actor device to determine their role
+      const actorDevice = await this.deviceRepository.findOne({
+        where: { id: actorDeviceId },
       });
+
+      if (!actorDevice) {
+        console.log(`[NotificationsService] Actor device not found: ${actorDeviceId}`);
+        return;
+      }
+
+      console.log(`[NotificationsService] Actor device found: role=${actorDevice.role}, deviceId=${actorDeviceId}`);
+
+      // Find devices in the session with the opposite role
+      const targetRole =
+        actorDevice.role === DeviceRole.DARER
+          ? DeviceRole.DOER
+          : DeviceRole.DARER;
+      const targetDevices = await this.deviceRepository.find({
+        where: {
+          sessionId,
+          role: targetRole,
+        },
+      });
+
+      console.log(`[NotificationsService] Found ${targetDevices.length} target devices with role ${targetRole} in session ${sessionId}`);
+
+      if (targetDevices.length === 0) {
+        console.log(`[NotificationsService] No target devices found for opposite role ${targetRole} in session ${sessionId}`);
+        return;
+      }
+
+      // Create notifications for all target devices
+      for (const targetDevice of targetDevices) {
+        console.log(`[NotificationsService] Creating notification for target device: ${targetDevice.id}`);
+        await this.createNotification({
+          sessionId,
+          message,
+          eventType,
+          targetDeviceId: targetDevice.id,
+        });
+        console.log(`[NotificationsService] Notification created successfully for device: ${targetDevice.id}`);
+      }
+    } catch (error) {
+      console.error(`[NotificationsService] Error creating cross-role notification:`, error);
+      // Don't rethrow to avoid breaking the main operation
     }
   }
 
